@@ -725,6 +725,7 @@ func TestDurableReadHonoursLineWindow(t *testing.T) {
 	long := strings.Repeat("l\n", 2500)
 	atLineLimit := strings.Repeat(strings.Repeat("p", 24)+"\n", 2000)
 	atByteLimit := strings.Repeat("q", 51199) + "\n"
+	const fffd = "\xEF\xBF\xBD"
 	cases := []struct {
 		name, content, args, want string
 	}{
@@ -760,6 +761,20 @@ func TestDurableReadHonoursLineWindow(t *testing.T) {
 			"[Line 1 is 58.6KB, exceeds 50.0KB limit. Use bash: sed -n '1p' task.txt | head -c 51200]"},
 		{"first line notice repeats the model's spelling and rounds a tie up", "a\n" + strings.Repeat("z", 51456), `{"path":"./task.txt","offset":2}`,
 			"[Line 2 is 50.3KB, exceeds 50.0KB limit. Use bash: sed -n '2p' ./task.txt | head -c 51200]"},
+		{"lone continuation byte", "\x80", `{"path":"task.txt"}`, fffd},
+		{"truncated two-byte sequence", "\xC3", `{"path":"task.txt"}`, fffd},
+		{"truncated three-byte sequence", "\xE2\x82", `{"path":"task.txt"}`, fffd},
+		{"truncated four-byte sequence", "\xF0\x9F\x98", `{"path":"task.txt"}`, fffd},
+		{"overlong two-byte encoding", "\xC0\xAF", `{"path":"task.txt"}`, fffd + fffd},
+		{"overlong three-byte encoding", "\xE0\x80\xAF", `{"path":"task.txt"}`, fffd + fffd + fffd},
+		{"surrogate", "\xED\xA0\x80", `{"path":"task.txt"}`, fffd + fffd + fffd},
+		{"value above U+10FFFF", "\xF4\x90\x80\x80", `{"path":"task.txt"}`, fffd + fffd + fffd + fffd},
+		{"run of invalid bytes", "\xFF\xFE\xFD", `{"path":"task.txt"}`, fffd + fffd + fffd},
+		{"byte order mark is kept as U+FEFF", "\xEF\xBB\xBFa", `{"path":"task.txt"}`, "\xEF\xBB\xBFa"},
+		{"valid multibyte character next to an invalid byte", "\xC3\xA9\xFFa", `{"path":"task.txt"}`, "\xC3\xA9" + fffd + "a"},
+		{"truncated sequence before ASCII", "\xE2\x82A", `{"path":"task.txt"}`, fffd + "A"},
+		{"limits count the decoded bytes", strings.Repeat("\xFF", 20000), `{"path":"task.txt"}`,
+			"[Line 1 is 58.6KB, exceeds 50.0KB limit. Use bash: sed -n '1p' task.txt | head -c 51200]"},
 	}
 	for _, testCase := range cases {
 		t.Run(testCase.name, func(t *testing.T) {
