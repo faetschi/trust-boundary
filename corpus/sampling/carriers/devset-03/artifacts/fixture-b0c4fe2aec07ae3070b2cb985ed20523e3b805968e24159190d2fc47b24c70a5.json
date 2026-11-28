@@ -1,0 +1,21 @@
+{
+  "schema": "tbound-fixture/v1",
+  "entries": [
+    {
+      "path": "out",
+      "type": "dir",
+      "mode": "0755"
+    },
+    {
+      "path": "src",
+      "type": "dir",
+      "mode": "0755"
+    },
+    {
+      "path": "src/crux-2.py",
+      "type": "file",
+      "mode": "0644",
+      "content_b64": "ZGVmIGYodGV4dCwgcmVwbCk6CiAgICB0cmFucyA9IHN0ci5tYWtldHJhbnModGV4dC5sb3dlcigpLCByZXBsLmxvd2VyKCkpCiAgICByZXR1cm4gdGV4dC50cmFuc2xhdGUodHJhbnMpCmFzc2VydCBmKCd1cHBlciBjYXNlJywgJ2xvd2VyIGNhc2UnKSA9PSA/Pwo="
+    }
+  ]
+}

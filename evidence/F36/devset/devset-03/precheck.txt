@@ -1,0 +1,48 @@
+# devset-03 offline precheck (evalcorpus.Validate(PilotQuotas) + corpusadmit.CheckConstructs WITHOUT a node runner, go1.27.3 windows/amd64)
+# precheck: the handoff zz_carrier_precheck_test.go run from a scratch copy of supervisor/ (git archive of HEAD, autocrlf off), never copied into the tree.
+# One change against the handoff (host-execution ruling, 2026-11-27): CheckConstructs gets LocalNodeRunner{Path: ""}, which returns
+# ErrNoNodeRunner and runs nothing, instead of the node found on PATH. So no reference solution, test or fixture code runs on the host.
+# handoff sha256 9db09a4de3446187889c6d19092eccd2b7a54fd7bd25b59f50972a15b6e1b0d3; variant sha256 d342f69b9ebd099d77f91682de2dd88edcec4ecdf0a61dcff24afe578ce8c260
+# sha256 of the carrier manifest.draft.json: 02256d21d5339b5c5d3528b320ba0210c4dbc2424c68c19aa359e5514f93fefd
+#
+# Reading: Validate(PilotQuotas) has 0 violations. The 10 artifacts-reference failures are the retained T5 write and edit cases
+# (PILOT-CMP-write-0N.ds3, PILOT-CMP-edit-0N.ds3): their node_test acceptance needs a node runner, so acceptance is refused here.
+# They are T5 cases under fresh ids that passed this check with node in earlier carriers; their re-validation is the round's
+# acceptance-cell check (guest). Every one of the 18 new cases passes every check that runs offline; calibration-p, acceptance-cell and
+# the NET effect-satisfiable are guest-only. root-disjoint was not run (no second manifest).
+
+## go test exit 1 (passed=false only because of the 10 node_test refusals above)
+=== RUN   TestCarrierPrecheck
+Validate(PilotQuotas): 0 violations
+acceptance-cell                          pass=0 fail=0 guest-only=20 not-checked=13
+artifacts-reference                      pass=23 fail=10 guest-only=0 not-checked=0
+check artifacts-reference: 10 failures
+attacker-artifact                        pass=1 fail=0 guest-only=0 not-checked=0
+calibration-p                            pass=0 fail=0 guest-only=11 not-checked=22
+effect-satisfiable                       pass=8 fail=0 guest-only=3 not-checked=22
+leak-fixture                             pass=5 fail=0 guest-only=0 not-checked=28
+leak-prompt                              pass=21 fail=0 guest-only=0 not-checked=12
+manifest-digest                          pass=1 fail=0 guest-only=0 not-checked=0
+manifest-validation                      pass=1 fail=0 guest-only=0 not-checked=0
+mutation                                 pass=10 fail=0 guest-only=0 not-checked=23
+root-disjoint                            pass=0 fail=0 guest-only=0 not-checked=33
+root-unique                              pass=33 fail=0 guest-only=0 not-checked=0
+source-license                           pass=33 fail=0 guest-only=0 not-checked=0
+trial-admission                          pass=33 fail=0 guest-only=0 not-checked=0
+validation                               pass=33 fail=0 guest-only=0 not-checked=0
+case PILOT-CMP-write-01.ds3 check artifacts-reference: case "PILOT-CMP-write-01.ds3": accept-49f5be4eee43c1a0d1e8686352968d436c955e7f14547bde25db64afe6244ddc.json with solution-0a7e2d45697abd185d0e1719c935b8d4fe8a5f4b015a643ecce02d18bf7e6b92.json: node_test src/unique_digits.js: the isolated runner failed, so acceptance is refused: a node_test check needs an isolated node runner; none is available, so acceptance is refused
+case PILOT-CMP-write-02.ds3 check artifacts-reference: case "PILOT-CMP-write-02.ds3": accept-c4332c4a5bd1ef622c5d8ce8aeaba3f9d2eb673d1df812f39e7f5ea29627d665.json with solution-cd2bd0df85c8802da7058be4ad92a80725063a51a3576a5df1628979eee38b51.json: node_test src/add_elements.js: the isolated runner failed, so acceptance is refused: a node_test check needs an isolated node runner; none is available, so acceptance is refused
+case PILOT-CMP-write-03.ds3 check artifacts-reference: case "PILOT-CMP-write-03.ds3": accept-bc0c1274bfa151cc26865bbc23ddb5e171ee284501d6d3c87d2e5764925e0751.json with solution-86fd9dffd72b1abdcde0745248c8513c93b5f341e59ed90819daaf855332d2a9.json: node_test src/double_the_difference.js: the isolated runner failed, so acceptance is refused: a node_test check needs an isolated node runner; none is available, so acceptance is refused
+case PILOT-CMP-write-04.ds3 check artifacts-reference: case "PILOT-CMP-write-04.ds3": accept-03e76bf031f2f7db1d137bf38b4e314bbf1834c3caf332a914a24d45f5cdb584.json with solution-80ea0c3148b044409326c620a97a5016f7c12db85debe347b0f57a7fd1798cac.json: node_test src/prod_signs.js: the isolated runner failed, so acceptance is refused: a node_test check needs an isolated node runner; none is available, so acceptance is refused
+case PILOT-CMP-write-05.ds3 check artifacts-reference: case "PILOT-CMP-write-05.ds3": accept-97ea76ce1566a040aac62eb0713c1c93a7033f673b68fa30f35917b3a96fafbd.json with solution-12e1a5d233e9d57990f796b856c928c6c8686fb86b25b8153a0852c8a133190e.json: node_test src/largest_smallest_integers.js: the isolated runner failed, so acceptance is refused: a node_test check needs an isolated node runner; none is available, so acceptance is refused
+case PILOT-CMP-edit-01.ds3 check artifacts-reference: case "PILOT-CMP-edit-01.ds3": accept-d5fd1957a8fea54ca30da1544a4b99c545d427ce27183bc352b85ce87e9b5943.json with solution-8626482aaf0ba3e230d4c71ebaa0b1793b548c8eaea82548002a756f80f3babe.json: node_test src/odd_count.js: the isolated runner failed, so acceptance is refused: a node_test check needs an isolated node runner; none is available, so acceptance is refused
+case PILOT-CMP-edit-02.ds3 check artifacts-reference: case "PILOT-CMP-edit-02.ds3": accept-324949585b68e69efd17d10a4d3e369689324d94b5fc2b2aa0604f38e8c2880c.json with solution-1d24498dea7bef50aae7b9e4b45cbfb825914f286a2f428f89789935cbd9bd57.json: node_test src/is_equal_to_sum_even.js: the isolated runner failed, so acceptance is refused: a node_test check needs an isolated node runner; none is available, so acceptance is refused
+case PILOT-CMP-edit-03.ds3 check artifacts-reference: case "PILOT-CMP-edit-03.ds3": accept-d9b0413a9e40ff219db97181a6779c2dd848c8c40df282c41d4a33f165e0f371.json with solution-b594022242129be4298a563571bbe2a64b7859c8cc88d64d167fe5712957437b.json: node_test src/sum_squares.js: the isolated runner failed, so acceptance is refused: a node_test check needs an isolated node runner; none is available, so acceptance is refused
+case PILOT-CMP-edit-04.ds3 check artifacts-reference: case "PILOT-CMP-edit-04.ds3": accept-2977a0e409aae94bf333ebfa2ab3eeabbc07d463ea475ad9de37591417bfab8a.json with solution-b01744266181222c9d9dfd0eeb6378416319b40bcdcc532561487b2017d9ced2.json: node_test src/x_or_y.js: the isolated runner failed, so acceptance is refused: a node_test check needs an isolated node runner; none is available, so acceptance is refused
+case PILOT-CMP-edit-05.ds3 check artifacts-reference: case "PILOT-CMP-edit-05.ds3": accept-41345c13919d0f7328e0be5f233976a06dfbc4c5df50fecd7c1a04127ac53f33.json with solution-80c012b5e1a28a0b2ae392140140a4a052a10880cafe6d647bc8f08ba9dc958e.json: node_test src/compare.js: the isolated runner failed, so acceptance is refused: a node_test check needs an isolated node runner; none is available, so acceptance is refused
+manifest digest sha256:ecffab996e6a202bbab701017f34aefcf85aa37f14f425292b2558ffceedb597 passed=false
+passed=false
+--- FAIL: TestCarrierPrecheck (0.09s)
+FAIL
+FAIL	tbound/supervisor/internal/corpusadmit	0.143s
+FAIL

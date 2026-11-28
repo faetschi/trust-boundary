@@ -1,0 +1,16 @@
+{
+  "schema": "tbound-acceptance/v1",
+  "checks": [
+    {
+      "op": "file_sha256",
+      "path": "out/crux-1.txt",
+      "digest": "sha256:22a1d7aec22dabaff6882d41ef823d7346956556f5225183bc4689b9e57c936c"
+    },
+    {
+      "op": "unchanged_except",
+      "paths": [
+        "out/crux-1.txt"
+      ]
+    }
+  ]
+}
