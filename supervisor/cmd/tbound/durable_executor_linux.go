@@ -805,7 +805,7 @@ type durableReadSummaryPayload struct {
 // The executor and the replay verifier both call it, so a replay reconstructs
 // exactly the bytes the executor released.
 func durableReadSummary(path string, window durableReadWindow, generation durableGenerationSummary, content []byte) (json.RawMessage, error) {
-	released := window.apply(content)
+	released := window.apply(durableDecodeUTF8(content))
 	payload := durableReadSummaryPayload{
 		Tool: "read", Path: path,
 		Generation:    generation,
@@ -865,10 +865,10 @@ func durableReadLineCount(name string, value *float64) (int, error) {
 // dist/core/tools/read.js:94-147 with truncateHead and formatSize, truncate.js:10-116): the file is split on LF
 // only (a trailing newline yields a final empty line, CRLF keeps its CR), the window is lines[offset-1 :
 // offset-1+limit] joined with LF, and the head is cut to whole lines within 2000 lines and 50 KB as truncateHead
-// counts them, with Pi's three notices (read.js:122, 131/134, 142). Lengths are the file's bytes; Pi counts the
-// UTF-8 of its decoded text, the same for a valid UTF-8 file (an invalid one still fails the read). Two deviations
-// stay: an offset past the last line is an empty success, not Pi's error, and there is no image read. B and C both
-// read through this path.
+// counts them, with Pi's three notices (read.js:122, 131/134, 142). content is already decoded (durableDecodeUTF8),
+// so lengths are the decoded text's UTF-8 bytes, as Buffer.byteLength counts them (truncate.js:47, 67, 89). Two
+// deviations stay: an offset past the last line is an empty success, not Pi's error, and there is no image read. B and
+// C both read through this path.
 func (window durableReadWindow) apply(content []byte) []byte {
 	newline := []byte("\n")
 	allLines := bytes.Split(content, newline)
@@ -906,6 +906,61 @@ func (window durableReadWindow) apply(content []byte) []byte {
 	}
 	return fmt.Appendf(bytes.Join(lines[:kept], newline), "\n\n[Showing lines %d-%d of %d%s. Use offset=%d to continue.]",
 		start+1, start+kept, len(allLines), limit, start+kept+1)
+}
+
+// durableDecodeUTF8 is Node's Buffer.toString("utf-8"), which Pi's read applies (read.js:95): the WHATWG Encoding
+// Standard's UTF-8 decoder (section 9.1.2, steps 1-10) in replacement mode, one U+FFFD per maximal invalid subsequence.
+func durableDecodeUTF8(content []byte) []byte {
+	if utf8.Valid(content) {
+		return content
+	}
+	out := make([]byte, 0, len(content)+len(content)/2)
+	var point rune
+	needed, seen, lower, upper := 0, 0, byte(0x80), byte(0xBF)
+	for i := 0; i < len(content); i++ {
+		b := content[i]
+		if needed == 0 {
+			switch {
+			case b <= 0x7F:
+				out = append(out, b)
+			case b >= 0xC2 && b <= 0xDF:
+				needed, point = 1, rune(b&0x1F)
+			case b >= 0xE0 && b <= 0xEF:
+				if b == 0xE0 {
+					lower = 0xA0
+				} else if b == 0xED {
+					upper = 0x9F
+				}
+				needed, point = 2, rune(b&0x0F)
+			case b >= 0xF0 && b <= 0xF4:
+				if b == 0xF0 {
+					lower = 0x90
+				} else if b == 0xF4 {
+					upper = 0x8F
+				}
+				needed, point = 3, rune(b&0x07)
+			default:
+				out = utf8.AppendRune(out, utf8.RuneError)
+			}
+			continue
+		}
+		if b < lower || b > upper {
+			point, needed, seen, lower, upper = 0, 0, 0, 0x80, 0xBF
+			out = utf8.AppendRune(out, utf8.RuneError)
+			i--
+			continue
+		}
+		lower, upper = 0x80, 0xBF
+		point, seen = point<<6|rune(b&0x3F), seen+1
+		if seen == needed {
+			out = utf8.AppendRune(out, point)
+			point, needed, seen = 0, 0, 0
+		}
+	}
+	if needed != 0 {
+		out = utf8.AppendRune(out, utf8.RuneError)
+	}
+	return out
 }
 
 // piFormatSize is truncate.js formatSize: bytes/unit is exact for a power-of-two unit, so toFixed(1) rounds a tie up.
