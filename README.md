@@ -1,4 +1,4 @@
-# trust-boundary (tbound)
+# tbound
 
 ![tbound: a hand-drawn shield with steps inside; a red line leaves through a gate in the shield and underlines the name](assets/trust-boundary-banner.png)
 
