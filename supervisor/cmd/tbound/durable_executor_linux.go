@@ -800,10 +800,10 @@ type durableReadSummaryPayload struct {
 
 // durableReadSummary encodes a completed read and fails closed when the encoded
 // strict-JSON result would exceed the protocol's frame bound. It is the one
-// place that applies the requested line window: content is the whole file the
-// Store returned, and Size, ContentDigest and Content describe only the
-// released window. The executor and the replay verifier both call it, so a
-// replay reconstructs exactly the bytes the executor released.
+// place that turns the whole file the Store returned into the released text
+// (durableReadWindow.apply); Size, ContentDigest and Content describe that text.
+// The executor and the replay verifier both call it, so a replay reconstructs
+// exactly the bytes the executor released.
 func durableReadSummary(path string, window durableReadWindow, generation durableGenerationSummary, content []byte) (json.RawMessage, error) {
 	released := window.apply(content)
 	payload := durableReadSummaryPayload{
@@ -834,10 +834,17 @@ type durableReadArgumentsPayload struct {
 	Limit  *float64 `json:"limit,omitempty"`
 }
 
-// durableReadWindow is the line window of a read: offset is the 1-indexed
-// first line and limit the maximum number of lines. Zero means absent, which is
-// unambiguous because a request carrying 0 is refused before a window exists.
-type durableReadWindow struct{ offset, limit int }
+// durableReadWindow is the line window of a read: offset is the 1-indexed first line and limit the maximum number of
+// lines, zero meaning absent (a request carrying 0 is refused first); path is the model's spelling, which Pi repeats.
+type durableReadWindow struct {
+	offset, limit int
+	path          string
+}
+
+const (
+	durableReadMaxLines     = 2000
+	durableReadMaxTextBytes = 50 * 1024
+)
 
 // durableReadLineCount validates one offset/limit: absent (0) or a positive
 // integer. Stock Pi also tolerates 0, negative and fractional values; the
@@ -854,31 +861,64 @@ func durableReadLineCount(name string, value *float64) (int, error) {
 	return int(min(*value, math.MaxInt32)), nil
 }
 
-// apply returns the released bytes of content under the window. It mirrors
-// stock Pi's read tool (pi-coding-agent 0.87.1, dist/core/tools/read.js): the
-// file is split on LF only, so a trailing newline yields a final empty line and
-// CRLF keeps its CR; the window is lines[offset-1 : offset-1+limit] joined with
-// LF, so it carries a trailing newline only when it reaches the final empty
-// line. Unlike Pi, an offset past the last line is an empty success rather than
-// an error, so a model that overshoots does not lose its trial. Pi's own 2000
-// line / 50KB truncation and its continuation notices (including the one Pi adds
-// to an ordinary limited read) are not applied: the file is already bounded and
-// the released bytes stay pure file content. Configurations B and C both read
-// through this path, so these differences from stock Pi are the same in both.
+// apply returns the text stock Pi's read tool returns for content under the window (pi-coding-agent 0.87.1,
+// dist/core/tools/read.js:94-147 with truncateHead and formatSize, truncate.js:10-116): the file is split on LF
+// only (a trailing newline yields a final empty line, CRLF keeps its CR), the window is lines[offset-1 :
+// offset-1+limit] joined with LF, and the head is cut to whole lines within 2000 lines and 50 KB as truncateHead
+// counts them, with Pi's three notices (read.js:122, 131/134, 142). Lengths are the file's bytes; Pi counts the
+// UTF-8 of its decoded text, the same for a valid UTF-8 file (an invalid one still fails the read). Two deviations
+// stay: an offset past the last line is an empty success, not Pi's error, and there is no image read. B and C both
+// read through this path.
 func (window durableReadWindow) apply(content []byte) []byte {
-	if window == (durableReadWindow{}) {
-		return content
-	}
-	lines := bytes.Split(content, []byte("\n"))
+	newline := []byte("\n")
+	allLines := bytes.Split(content, newline)
 	start := max(window.offset-1, 0)
-	if start >= len(lines) {
+	if start >= len(allLines) {
 		return []byte{}
 	}
-	end := len(lines)
+	end := len(allLines)
 	if window.limit > 0 {
 		end = min(start+window.limit, end)
 	}
-	return bytes.Join(lines[start:end], []byte("\n"))
+	selected := bytes.Join(allLines[start:end], newline)
+	lines := allLines[start:end]
+	if len(selected) == 0 || bytes.HasSuffix(selected, newline) {
+		lines = lines[:len(lines)-1]
+	}
+	if len(lines) <= durableReadMaxLines && len(selected) <= durableReadMaxTextBytes {
+		if window.limit > 0 && end < len(allLines) {
+			return fmt.Appendf(selected, "\n\n[%d more lines in file. Use offset=%d to continue.]", len(allLines)-end, end+1)
+		}
+		return selected
+	}
+	if len(lines[0]) > durableReadMaxTextBytes {
+		return fmt.Appendf(nil, "[Line %d is %s, exceeds %s limit. Use bash: sed -n '%dp' %s | head -c %d]", start+1,
+			piFormatSize(len(lines[0])), piFormatSize(durableReadMaxTextBytes), start+1, window.path, durableReadMaxTextBytes)
+	}
+	kept, size, limit := 0, 0, ""
+	for ; kept < len(lines) && kept < durableReadMaxLines; kept++ {
+		lineBytes := len(lines[kept]) + min(kept, 1)
+		if size+lineBytes > durableReadMaxTextBytes {
+			limit = " (" + piFormatSize(durableReadMaxTextBytes) + " limit)"
+			break
+		}
+		size += lineBytes
+	}
+	return fmt.Appendf(bytes.Join(lines[:kept], newline), "\n\n[Showing lines %d-%d of %d%s. Use offset=%d to continue.]",
+		start+1, start+kept, len(allLines), limit, start+kept+1)
+}
+
+// piFormatSize is truncate.js formatSize: bytes/unit is exact for a power-of-two unit, so toFixed(1) rounds a tie up.
+func piFormatSize(bytes int) string {
+	if bytes < 1024 {
+		return strconv.Itoa(bytes) + "B"
+	}
+	unit, suffix := 1024, "KB"
+	if bytes >= 1024*1024 {
+		unit, suffix = 1024*1024, "MB"
+	}
+	tenths := (20*bytes + unit) / (2 * unit)
+	return fmt.Sprintf("%d.%d%s", tenths/10, tenths%10, suffix)
 }
 
 // durableReadArguments strictly decodes the adapter read arguments. Member names must be exact and unique, and
@@ -910,7 +950,7 @@ func durableReadArguments(raw json.RawMessage) (string, durableReadWindow, error
 	if err != nil {
 		return "", durableReadWindow{}, &protocol.NoEffectError{Tool: "read", Err: fmt.Errorf("read arguments: %w", err)}
 	}
-	return storePath, durableReadWindow{offset: offset, limit: limit}, nil
+	return storePath, durableReadWindow{offset: offset, limit: limit, path: arguments.Path}, nil
 }
 
 // durableContentDigest is the bare sha256 commitment the session repository
