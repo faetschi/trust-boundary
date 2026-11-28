@@ -1005,11 +1005,11 @@ func (s *stream) toolDelta(raw []byte) error {
 }
 func (s *stream) finalize(completionLimit uint64) error {
 	s.out.dropped = len(s.dropped)
-	if s.out.cut = s.cut(completionLimit); s.out.cut {
-		if !s.allowLength {
-			return fmt.Errorf("%w: reply cut at the per-call completion cap", runend.ErrCeiling)
-		}
+	if s.out.cut = s.cut(completionLimit); s.out.cut && s.allowLength {
 		return nil
+	}
+	if s.out.cut || s.out.nativeFinish == "length" {
+		return fmt.Errorf("%w: reply cut at the per-call completion cap", runend.ErrCeiling)
 	}
 	switch s.out.finish {
 	case "length":

@@ -28,6 +28,7 @@ import (
 	"tbound/supervisor/internal/piruntime"
 	"tbound/supervisor/internal/runend"
 	"tbound/supervisor/internal/sessionrepo"
+	"tbound/supervisor/internal/trialfix"
 )
 
 // durableReadMaxBytes is the file-byte ceiling the durable read path requests
@@ -680,6 +681,11 @@ func durableWorkspaceRelativePath(modelPath string) (string, error) {
 	if sessionrepo.ValidateOutputScopePaths([]string{cleaned}) != nil {
 		return "", errors.New("path is outside the Store path grammar")
 	}
+	for _, segment := range strings.Split(cleaned, "/") {
+		if len(segment) > trialfix.MaxNameBytes {
+			return "", fmt.Errorf("path segment is longer than %d bytes", trialfix.MaxNameBytes)
+		}
+	}
 	return cleaned, nil
 }
 
@@ -779,6 +785,10 @@ func durableBashArguments(raw json.RawMessage) (string, error) {
 	}
 	if arguments.Command == "" {
 		return "", &protocol.NoEffectError{Tool: "bash", Err: errors.New("bash arguments require a command")}
+	}
+	if !sessionrepo.ValidCommandArgument(arguments.Command) {
+		return "", &protocol.NoEffectError{Tool: "bash", Err: fmt.Errorf("bash command must be valid UTF-8 of at most %d bytes without NUL",
+			sessionrepo.MaxCommandArgumentBytes)}
 	}
 	return arguments.Command, nil
 }
