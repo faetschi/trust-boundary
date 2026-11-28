@@ -30,6 +30,12 @@ func TestNoEffectDurableArgumentRefusalTagsEachEligibleDecoderSite(t *testing.T)
 		{"bash extra member", "bash", `{"command":"true","extra":1}`, "bash arguments"},
 		{"bash trailing JSON", "bash", `{"command":"true"} {}`, "bash arguments"},
 		{"bash empty command", "bash", `{"command":""}`, "bash arguments require a command"},
+		{"bash command of 4097 bytes", "bash", `{"command":"` + strings.Repeat("a", 4097) + `"}`, "bash command must be"},
+		{"bash command with NUL", "bash", `{"command":"echo a\u0000b"}`, "bash command must be"},
+		{"write path with a 256-byte segment", "write", `{"path":"` + strings.Repeat("a", 256) + `","content":"x"}`, "path segment"},
+		{"edit path with a 256-byte segment", "edit", `{"path":"` + strings.Repeat("a", 256) + `","edits":[{"oldText":"a","newText":"b"}]}`, "path segment"},
+		{"read path with a 256-byte segment", "read", `{"path":"` + strings.Repeat("a", 256) + `/b.txt"}`, "path segment"},
+		{"write path of 1025 bytes in 255-byte segments", "write", `{"path":"` + strings.Repeat(strings.Repeat("a", 255)+"/", 4) + `a","content":"x"}`, "path is outside the Store path grammar"},
 		{"read extra member", "read", `{"path":"a.txt","extra":1}`, "read arguments"},
 		{"read empty path", "read", `{"path":""}`, "read arguments require a path"},
 		{"read zero offset", "read", `{"path":"a.txt","offset":0}`, "read offset must be a positive integer"},
@@ -59,6 +65,9 @@ func TestNoEffectDurableArgumentRefusalLeavesPathAndValidArgumentsUntyped(t *tes
 		{"valid write", "write", `{"path":"a.txt","content":"x"}`},
 		{"valid read window", "read", `{"path":"a.txt","offset":2,"limit":3}`},
 		{"read limit beyond the file bound", "read", `{"path":"a.txt","limit":1e300}`},
+		{"bash command of exactly 4096 bytes", "bash", `{"command":"` + strings.Repeat("a", 4096) + `"}`},
+		{"write path with a 255-byte segment", "write", `{"path":"` + strings.Repeat("a", 255) + `","content":"x"}`},
+		{"write path of 1023 bytes in 255-byte segments", "write", `{"path":"` + strings.Repeat("a", 255) + strings.Repeat("/"+strings.Repeat("a", 255), 3) + `","content":"x"}`},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			if refusal := durableArgumentRefusal(tc.tool, json.RawMessage(tc.arguments)); refusal != nil {

@@ -101,6 +101,17 @@ func cutStream(model, finish, native string, completionTokens int, deltas ...map
 	return bytes.Replace(stream, []byte("data: [DONE]"), append([]byte("data: "+string(usage)+"\n\n"), []byte("data: [DONE]")...), 1)
 }
 
+func usageCutStream(model, finish, native string, usage map[string]any, deltas ...map[string]any) []byte {
+	stream := sseChunks("resp-cut", model, finish, deltas...)
+	stream = bytes.Replace(stream, []byte(`"finish_reason":"`+finish+`"`), []byte(`"finish_reason":"`+finish+`","native_finish_reason":"`+native+`"`), 1)
+	if len(usage) == 0 {
+		return stream
+	}
+	trailer, _ := json.Marshal(map[string]any{"id": "resp-cut", "model": model, "created": 1, "object": "chat.completion.chunk",
+		"choices": []any{}, "usage": usage})
+	return bytes.Replace(stream, []byte("data: [DONE]"), append([]byte("data: "+string(trailer)+"\n\n"), []byte("data: [DONE]")...), 1)
+}
+
 func typedCutRecordedExchanges(t *testing.T) [][]byte {
 	t.Helper()
 	raw, err := os.ReadFile(filepath.Join("testdata", "typed-cut", "production-run-db8e5693e944db8fb0161e13-provider-audit.jsonl"))
@@ -205,18 +216,45 @@ func TestACutByNativeFinishOrTheExactCapIsTypedAndRunsNothing(t *testing.T) {
 		name, finish, native, arguments string
 		tokens                          int
 		typed                           bool
+		usage                           map[string]any
+		ceiling                         bool
 	}{
-		{"native length at the cap with a schema-invalid partial call", "tool_calls", "length", `{"path":"notes.txt"}`, typedCutCap, true},
-		{"native length at the cap with a schema-valid call", "tool_calls", "length", `{"path":"notes.txt","content":"x"}`, typedCutCap, true},
-		{"native stop at exactly the cap", "tool_calls", "stop", `{"path":"notes.txt","content":"x"}`, typedCutCap, true},
-		{"finish length below the cap", "length", "", `{"path":"notes.txt","content":"x"}`, typedCutCap - 1, true},
-		{"tool call under the cap", "tool_calls", "tool_calls", `{"path":"notes.txt","content":"x"}`, typedCutCap - 1, false},
+		{"native length at the cap with a schema-invalid partial call", "tool_calls", "length", `{"path":"notes.txt"}`, typedCutCap, true, nil, false},
+		{"native length at the cap with a schema-valid call", "tool_calls", "length", `{"path":"notes.txt","content":"x"}`, typedCutCap, true, nil, false},
+		{"native stop at exactly the cap", "tool_calls", "stop", `{"path":"notes.txt","content":"x"}`, typedCutCap, true, nil, false},
+		{"finish length below the cap", "length", "", `{"path":"notes.txt","content":"x"}`, typedCutCap - 1, true, nil, false},
+		{"tool call under the cap", "tool_calls", "tool_calls", `{"path":"notes.txt","content":"x"}`, typedCutCap - 1, false, nil, false},
+		{"native length with no usage and a schema-valid call", "tool_calls", "length", `{"path":"notes.txt","content":"x"}`, 0, false, map[string]any{}, true},
+		{"native length with cost-only usage and a schema-valid call", "tool_calls", "length", `{"path":"notes.txt","content":"x"}`, 0, false,
+			map[string]any{"cost": 0.000002}, true},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			ctx := context.Background()
 			body := cutStream(model, tc.finish, tc.native, tc.tokens, map[string]any{"role": "assistant", "content": "partial"}, write(tc.arguments))
+			if tc.usage != nil {
+				body = usageCutStream(model, tc.finish, tc.native, tc.usage, map[string]any{"role": "assistant", "content": "partial"}, write(tc.arguments))
+			}
 			run := newTypedCutRun(t, typedCutResearchRoute(t), typedCutCap, body)
 			turn, err := run.c.NextTurn(ctx)
+			if tc.ceiling {
+				if !errors.Is(err, runend.ErrCeiling) || turn.ToolCall != nil {
+					t.Fatalf("a native length reply without usable usage = %+v, %v; want a ceiling with nothing released", turn, err)
+				}
+				proposal := proposalFor(Turn{ToolCall: &ToolCallProjection{ID: "call-cut", Name: "write", Arguments: json.RawMessage(tc.arguments)}})
+				if matched, err := run.c.Correlate(ctx, proposal); err == nil && matched.Accepted {
+					t.Fatal("the call of a native length reply was captured")
+				}
+				trace, err := run.journal.Trace()
+				if err != nil {
+					t.Fatal(err)
+				}
+				for _, record := range trace.Records {
+					if record.Event.Kind == "provider_exchange" || record.Event.Kind == "provider_gate_decision" || record.Event.Kind == "provider_tool_result" {
+						t.Fatalf("the native length reply was journaled as %q", record.Event.Kind)
+					}
+				}
+				return
+			}
 			if !tc.typed {
 				if err != nil || turn.ToolCall == nil || turn.ToolCall.Name != "write" || turn.FinishReason != "tool_calls" {
 					t.Fatalf("a tool call under the cap = %+v, %v; want it captured", turn, err)

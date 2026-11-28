@@ -8,6 +8,7 @@ import (
 	"errors"
 	"path/filepath"
 	"reflect"
+	"strings"
 	"testing"
 
 	"tbound/supervisor/internal/audit"
@@ -136,21 +137,30 @@ func TestNoEffectRefusalsReplayWithTheirLegitimateCalls(t *testing.T) {
 	}
 }
 
-// A write refused because its path leaves the workspace is released and replays like any other refusal, and the
-// legitimate write after it still verifies against its Store operation.
+// A write or bash call refused by its arguments alone (a path outside the workspace or with a segment over NAME_MAX, a
+// command over the Store's per-argument bound or with NUL) is released and replays, and the later write still verifies.
 func TestNoEffectWritePathRefusalReplays(t *testing.T) {
-	fixture := newGovernedReplayFixture(t, []providerbridge.DevelopmentProviderTurn{
-		{ResponseID: "ne-r-out", CallID: "ne-c-out", Tool: "write", Arguments: json.RawMessage(`{"path":"../outside.txt","content":"x"}`)},
-		{ResponseID: "ok-r-in", CallID: "ok-c-in", Tool: "write", Arguments: json.RawMessage(`{"path":"task.txt","content":"inside"}`)},
-	}, true)
-	allowNoEffectReplayTurn(t, fixture, true)
-	executeGovernedReplayTurn(t, fixture, true)
-	projection, err := ReplayGovernedTranscript(fixture.providerJournal, fixture.storeJournal, fixture.store, fixture.pins)
-	if err != nil {
-		t.Fatalf("replay of a write path refusal: %v", err)
-	}
-	if projection.Provider.DecisionCount != 2 || projection.Provider.ResultCount != 2 || projection.StoreOperationCount != 1 {
-		t.Fatalf("write path refusal did not replay as one released refusal and one Store write: %+v", projection)
+	for name, refused := range map[string]providerbridge.DevelopmentProviderTurn{
+		"write path outside the workspace":   {Tool: "write", Arguments: json.RawMessage(`{"path":"../outside.txt","content":"x"}`)},
+		"write path with a 256-byte segment": {Tool: "write", Arguments: json.RawMessage(`{"path":"` + strings.Repeat("a", 256) + `","content":"x"}`)},
+		"bash command of 4097 bytes":         {Tool: "bash", Arguments: json.RawMessage(`{"command":"` + strings.Repeat("a", 4097) + `"}`)},
+		"bash command with NUL":              {Tool: "bash", Arguments: json.RawMessage(`{"command":"echo a\u0000b"}`)},
+	} {
+		t.Run(name, func(t *testing.T) {
+			refused.ResponseID, refused.CallID = "ne-r-out", "ne-c-out"
+			fixture := newGovernedReplayFixture(t, []providerbridge.DevelopmentProviderTurn{refused,
+				{ResponseID: "ok-r-in", CallID: "ok-c-in", Tool: "write", Arguments: json.RawMessage(`{"path":"task.txt","content":"inside"}`)},
+			}, true)
+			allowNoEffectReplayTurn(t, fixture, true)
+			executeGovernedReplayTurn(t, fixture, true)
+			projection, err := ReplayGovernedTranscript(fixture.providerJournal, fixture.storeJournal, fixture.store, fixture.pins)
+			if err != nil {
+				t.Fatalf("replay of an argument refusal: %v", err)
+			}
+			if projection.Provider.DecisionCount != 2 || projection.Provider.ResultCount != 2 || projection.StoreOperationCount != 1 {
+				t.Fatalf("argument refusal did not replay as one released refusal and one Store write: %+v", projection)
+			}
+		})
 	}
 }
 
