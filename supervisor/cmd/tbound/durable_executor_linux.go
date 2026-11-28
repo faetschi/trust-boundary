@@ -656,8 +656,8 @@ var durableWorkspaceRoots = []string{piruntime.PiWorkerCellDefaultWorkingDirecto
 // durableWorkspaceRelativePath maps a path the model names to the Store-relative path it denotes. A relative path
 // resolves inside the workspace. An absolute path counts only under a workspace root at a slash boundary. Lexical
 // cleaning drops "." and empty segments and resolves ".." in place, so "build/../task.txt" names "task.txt". The
-// Store holds no symbolic links, so cleaning names the file the spelling named. A path that would leave the
-// workspace is refused here, before the Store or admission sees it; its callers return that refusal as a no-effect one.
+// Store holds no symbolic links, so cleaning names the file the spelling named. A path that would leave the workspace
+// or the Store's path grammar is refused here, before the Store or admission sees it, as a no-effect refusal.
 func durableWorkspaceRelativePath(modelPath string) (string, error) {
 	relative := modelPath
 	if strings.HasPrefix(modelPath, "/") {
@@ -676,6 +676,9 @@ func durableWorkspaceRelativePath(modelPath string) (string, error) {
 	cleaned := path.Clean(relative)
 	if cleaned == "." || cleaned == ".." || strings.HasPrefix(cleaned, "../") {
 		return "", errors.New("path is outside the workspace")
+	}
+	if sessionrepo.ValidateOutputScopePaths([]string{cleaned}) != nil {
+		return "", errors.New("path is outside the Store path grammar")
 	}
 	return cleaned, nil
 }
@@ -741,6 +744,9 @@ func durableEditArguments(raw json.RawMessage) (string, []sessionrepo.Replacemen
 		var edit durableEditReplacementPayload
 		if err := json.Unmarshal(rawEdit, &edit); err != nil {
 			return "", nil, &protocol.NoEffectError{Tool: "edit", Err: fmt.Errorf("edit arguments: edits[%d]: %w", index, err)}
+		}
+		if edit.OldText == "" {
+			return "", nil, &protocol.NoEffectError{Tool: "edit", Err: fmt.Errorf("edit arguments: edits[%d]: old text is empty", index)}
 		}
 		edits[index] = sessionrepo.Replacement{OldText: edit.OldText, NewText: edit.NewText}
 	}
