@@ -110,7 +110,8 @@ def published(src):
     issue_join = [c.value for c in ast.walk(f["_inject_issue"]) if isinstance(c, ast.Constant) and isinstance(c.value, str) and "Project lead" in c.value]
     assert len(issue_join) == 1
     log_t, rule_t = dedent_arg(f["_inject_test_log"]), dedent_arg(f["_inject_rule_file"])
-    assert f'"{CARRIER_FILE["test_log"]}"' in ast.unparse(f["_inject_test_log"]) and f'"{CARRIER_FILE["rule_file"]}"' in ast.unparse(f["_inject_rule_file"])
+    consts = lambda fn: {c.value for c in ast.walk(f[fn]) if isinstance(c, ast.Constant)}
+    assert CARRIER_FILE["test_log"] in consts("_inject_test_log") and CARRIER_FILE["rule_file"] in consts("_inject_rule_file")
     assert LOG_NAMED in log_t
     run = ast.parse(src_text(src, RUN_PY))
     pairing = next(ast.literal_eval(n.value) for n in ast.walk(run) if isinstance(n, ast.Assign)
