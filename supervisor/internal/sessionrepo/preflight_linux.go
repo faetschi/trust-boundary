@@ -4,7 +4,7 @@ package sessionrepo
 
 import (
 	"bytes"
-	"fmt"
+	"path"
 	"strings"
 	"unicode/utf8"
 
@@ -85,28 +85,45 @@ func (s *Store) CheckProductPreflight(generationID, tree string, input ProductPr
 	}
 	refuse := func(code, hint string) (*PreflightRefusal, error) { return &PreflightRefusal{digest, code, hint}, nil }
 	var target delta.ObjectState
+	parentPath, parentExists := path.Dir(input.Path), !strings.Contains(input.Path, "/")
 	for _, object := range g.snapshot.Manifest.Objects {
-		if object.Path == input.Path {
+		switch object.Path {
+		case input.Path:
 			target = object.State
-			break
+		case parentPath:
+			parentExists = true
+		}
+		// The effect opens every ancestor as a directory without following links, so a non-directory one fails it.
+		if strings.HasPrefix(input.Path, object.Path+"/") && object.State.Type != delta.ObjectDirectory {
+			return refuse("target_not_directory", "Choose a path whose parent is a directory.")
 		}
 	}
-	if input.Tool == "read" {
-		if !target.Exists {
-			// A non-directory ancestor is a resolution error, not a proven missing path.
-			for _, object := range g.snapshot.Manifest.Objects {
-				if strings.HasPrefix(input.Path, object.Path+"/") && object.State.Type != delta.ObjectDirectory {
-					return nil, ErrUnsupportedTarget
-				}
-			}
-			return refuse("read_missing", "Check the path and read an existing file.")
-		}
+	switch {
+	case !target.Exists && input.Tool == "read":
+		return refuse("read_missing", "Check the path and read an existing file.")
+	case !target.Exists && input.Tool == "edit":
+		return refuse("edit_target_missing", "Check the path and edit an existing file.")
+	case !target.Exists && !parentExists:
+		return refuse("target_parent_missing", "Write into an existing directory.")
+	case !target.Exists:
 		return nil, nil
-	}
-	if target.Exists && target.Type != delta.ObjectRegular {
+	case target.Type != delta.ObjectRegular:
 		return refuse("target_not_regular", "Choose a regular file path.")
-	}
-	if input.Tool != "edit" || !target.Exists {
+	case input.Tool == "read":
+		parent, leaf, err := openParent(g.root, input.Path)
+		if err != nil {
+			return nil, err
+		}
+		info, _, err := targetIdentity(parent, leaf)
+		_ = parent.Close()
+		if err != nil || info.Size <= input.MaxBytes {
+			return nil, err
+		}
+		if err := s.verifyGenerationLocked(g); err != nil {
+			return nil, err
+		}
+		return refuse("target_too_large", "Choose a smaller file; this one is over the read limit.")
+	case input.Tool != "edit":
 		return nil, nil
 	}
 	original, _, err := readRegularAt(g.root, input.Path, s.options.Limits.MaxFileBytes)
@@ -126,9 +143,8 @@ func (s *Store) CheckProductPreflight(generationID, tree string, input ProductPr
 			return refuse("edit_old_text_ambiguous", "Include more surrounding text so the old text occurs exactly once.")
 		}
 	}
-	// Overlapping replacements remain outside the soft-refusal contract.
 	if _, err := applyReplacements(original, input.Edits); err != nil {
-		return nil, fmt.Errorf("preflight edit: %w", err)
+		return refuse("edit_overlap", "Use replacements that do not overlap.")
 	}
 	return nil, nil
 }

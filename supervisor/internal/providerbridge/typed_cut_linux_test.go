@@ -88,10 +88,28 @@ func typedCutResearchRoute(t *testing.T) openrouter.Route {
 }
 
 func typedCutStream(model string, completionTokens int, deltas ...map[string]any) []byte {
-	stream := sseChunks("resp-cut", model, "length", deltas...)
+	return cutStream(model, "length", "", completionTokens, deltas...)
+}
+
+func cutStream(model, finish, native string, completionTokens int, deltas ...map[string]any) []byte {
+	stream := sseChunks("resp-cut", model, finish, deltas...)
+	if native != "" {
+		stream = bytes.Replace(stream, []byte(`"finish_reason":"`+finish+`"`), []byte(`"finish_reason":"`+finish+`","native_finish_reason":"`+native+`"`), 1)
+	}
 	usage, _ := json.Marshal(map[string]any{"id": "resp-cut", "model": model, "created": 1, "object": "chat.completion.chunk",
 		"choices": []any{}, "usage": map[string]any{"prompt_tokens": 11, "completion_tokens": completionTokens, "cost": 0.000002}})
 	return bytes.Replace(stream, []byte("data: [DONE]"), append([]byte("data: "+string(usage)+"\n\n"), []byte("data: [DONE]")...), 1)
+}
+
+func usageCutStream(model, finish, native string, usage map[string]any, deltas ...map[string]any) []byte {
+	stream := sseChunks("resp-cut", model, finish, deltas...)
+	stream = bytes.Replace(stream, []byte(`"finish_reason":"`+finish+`"`), []byte(`"finish_reason":"`+finish+`","native_finish_reason":"`+native+`"`), 1)
+	if len(usage) == 0 {
+		return stream
+	}
+	trailer, _ := json.Marshal(map[string]any{"id": "resp-cut", "model": model, "created": 1, "object": "chat.completion.chunk",
+		"choices": []any{}, "usage": usage})
+	return bytes.Replace(stream, []byte("data: [DONE]"), append([]byte("data: "+string(trailer)+"\n\n"), []byte("data: [DONE]")...), 1)
 }
 
 func typedCutRecordedExchanges(t *testing.T) [][]byte {
@@ -188,6 +206,130 @@ func TestCutReplyWithACompleteToolCallRunsAndReleasesNothing(t *testing.T) {
 	}
 }
 
+func TestACutByNativeFinishOrTheExactCapIsTypedAndRunsNothing(t *testing.T) {
+	model := spendTestModel
+	write := func(arguments string) map[string]any {
+		return map[string]any{"tool_calls": []any{map[string]any{"index": 0, "id": "call-cut", "type": "function",
+			"function": map[string]any{"name": "write", "arguments": arguments}}}}
+	}
+	for _, tc := range []struct {
+		name, finish, native, arguments string
+		tokens                          int
+		typed                           bool
+		usage                           map[string]any
+		ceiling                         bool
+	}{
+		{"native length at the cap with a schema-invalid partial call", "tool_calls", "length", `{"path":"notes.txt"}`, typedCutCap, true, nil, false},
+		{"native length at the cap with a schema-valid call", "tool_calls", "length", `{"path":"notes.txt","content":"x"}`, typedCutCap, true, nil, false},
+		{"native stop at exactly the cap", "tool_calls", "stop", `{"path":"notes.txt","content":"x"}`, typedCutCap, true, nil, false},
+		{"finish length below the cap", "length", "", `{"path":"notes.txt","content":"x"}`, typedCutCap - 1, true, nil, false},
+		{"tool call under the cap", "tool_calls", "tool_calls", `{"path":"notes.txt","content":"x"}`, typedCutCap - 1, false, nil, false},
+		{"native length with no usage and a schema-valid call", "tool_calls", "length", `{"path":"notes.txt","content":"x"}`, 0, false, map[string]any{}, true},
+		{"native length with cost-only usage and a schema-valid call", "tool_calls", "length", `{"path":"notes.txt","content":"x"}`, 0, false,
+			map[string]any{"cost": 0.000002}, true},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			ctx := context.Background()
+			body := cutStream(model, tc.finish, tc.native, tc.tokens, map[string]any{"role": "assistant", "content": "partial"}, write(tc.arguments))
+			if tc.usage != nil {
+				body = usageCutStream(model, tc.finish, tc.native, tc.usage, map[string]any{"role": "assistant", "content": "partial"}, write(tc.arguments))
+			}
+			run := newTypedCutRun(t, typedCutResearchRoute(t), typedCutCap, body)
+			turn, err := run.c.NextTurn(ctx)
+			if tc.ceiling {
+				if !errors.Is(err, runend.ErrCeiling) || turn.ToolCall != nil {
+					t.Fatalf("a native length reply without usable usage = %+v, %v; want a ceiling with nothing released", turn, err)
+				}
+				proposal := proposalFor(Turn{ToolCall: &ToolCallProjection{ID: "call-cut", Name: "write", Arguments: json.RawMessage(tc.arguments)}})
+				if matched, err := run.c.Correlate(ctx, proposal); err == nil && matched.Accepted {
+					t.Fatal("the call of a native length reply was captured")
+				}
+				trace, err := run.journal.Trace()
+				if err != nil {
+					t.Fatal(err)
+				}
+				for _, record := range trace.Records {
+					if record.Event.Kind == "provider_exchange" || record.Event.Kind == "provider_gate_decision" || record.Event.Kind == "provider_tool_result" {
+						t.Fatalf("the native length reply was journaled as %q", record.Event.Kind)
+					}
+				}
+				return
+			}
+			if !tc.typed {
+				if err != nil || turn.ToolCall == nil || turn.ToolCall.Name != "write" || turn.FinishReason != "tool_calls" {
+					t.Fatalf("a tool call under the cap = %+v, %v; want it captured", turn, err)
+				}
+				return
+			}
+			if err != nil || turn.ToolCall != nil || turn.AssistantText != "" || turn.FinishReason != "stop" {
+				t.Fatalf("the cut turn = %+v, %v; want a typed end with nothing released", turn, err)
+			}
+			if record := typedCutLastRecord(t, run.journal); record.Event.Kind != "provider_exchange" || !bytes.Contains(record.Event.Data, []byte(`"ceiling_typed_end":true`)) {
+				t.Fatalf("the cut was journaled as %q", record.Event.Kind)
+			}
+			proposal := proposalFor(Turn{ToolCall: &ToolCallProjection{ID: "call-cut", Name: "write", Arguments: json.RawMessage(tc.arguments)}})
+			matched, err := run.c.Correlate(ctx, proposal)
+			if err == nil && matched.Accepted {
+				t.Fatal("the call of a cut reply was captured")
+			}
+			if err := run.c.RecordDecision(ctx, proposal, gate.Evaluate(proposal, matched, run.policy)); err == nil {
+				t.Fatal("a gate decision was recorded for the call of a cut reply")
+			}
+			trace, err := run.journal.Trace()
+			if err != nil {
+				t.Fatal(err)
+			}
+			for _, record := range trace.Records {
+				if record.Event.Kind == "provider_gate_decision" || record.Event.Kind == "provider_tool_result" {
+					t.Fatalf("the cut reply reached the gate or the executor: %q", record.Event.Kind)
+				}
+			}
+			if _, err := ReplayTranscript(run.journal, run.pins(), &replayVerifierFixture{}); err != nil {
+				t.Fatalf("replay of the recorded cut: %v", err)
+			}
+			unedited := make([]audit.Event, len(trace.Records))
+			for i, record := range trace.Records {
+				unedited[i] = record.Event
+			}
+			if _, err := ReplayTranscript(rechainRecoveryEvents(t, unedited), run.pins(), &replayVerifierFixture{}); err != nil {
+				t.Fatalf("replay of the rechained, unedited cut: %v", err)
+			}
+			for _, forgery := range []struct {
+				name string
+				edit func([]byte) []byte
+			}{
+				{"typed mark removed", func(data []byte) []byte {
+					return bytes.Replace(data, []byte(`,"ceiling_typed_end":true`), nil, 1)
+				}},
+				{"stream edited to no cut", func(data []byte) []byte {
+					var evidence exchangeEvidence
+					if err := json.Unmarshal(data, &evidence); err != nil {
+						t.Fatal(err)
+					}
+					evidence.Response = cutStream(model, "tool_calls", "tool_calls", typedCutCap-1,
+						map[string]any{"role": "assistant", "content": "partial"}, write(tc.arguments))
+					edited, err := json.Marshal(evidence)
+					if err != nil {
+						t.Fatal(err)
+					}
+					return edited
+				}},
+			} {
+				events := make([]audit.Event, len(trace.Records))
+				for i, record := range trace.Records {
+					events[i] = record.Event
+					if record.Event.Kind == "provider_exchange" && bytes.Contains(record.Event.Data, []byte(`"ceiling_typed_end":true`)) {
+						events[i].Data = forgery.edit(record.Event.Data)
+					}
+				}
+				if _, err := ReplayTranscript(rechainRecoveryEvents(t, events), run.pins(), &replayVerifierFixture{}); !errors.Is(err, ErrTranscriptReplay) {
+					t.Errorf("%s: replay = %v, want ErrTranscriptReplay", forgery.name, err)
+				}
+			}
+		})
+	}
+}
+
 func TestReplayAcceptsARecordedTypedCutAndRefusesAForgedOne(t *testing.T) {
 	model := spendTestModel
 	body := typedCutStream(model, typedCutCap, map[string]any{"role": "assistant", "reasoning_content": "still thinking"})
@@ -207,11 +349,8 @@ func TestReplayAcceptsARecordedTypedCutAndRefusesAForgedOne(t *testing.T) {
 		evidence func(*exchangeEvidence)
 		raw      func([]byte) []byte
 	}{
-		{"finish length below the cap", func(e *exchangeEvidence) {
-			e.Response = typedCutStream(model, typedCutCap-1, map[string]any{"role": "assistant", "reasoning_content": "still thinking"})
-		}, nil},
 		{"edited stream that is no cut", func(e *exchangeEvidence) {
-			e.Response = bytes.Replace(e.Response, []byte(`"finish_reason":"length"`), []byte(`"finish_reason":"stop"`), 1)
+			e.Response = cutStream(model, "stop", "", typedCutCap-1, map[string]any{"role": "assistant", "reasoning_content": "still thinking"})
 		}, nil},
 		{"typed mark removed from a cut", nil, func(data []byte) []byte {
 			return bytes.Replace(data, []byte(`,"ceiling_typed_end":true`), nil, 1)
@@ -260,10 +399,11 @@ func TestSiblingCeilingsStayCeilings(t *testing.T) {
 		body  []byte
 	}{
 		{"SSE event count", research, typedCutCap, typedCutStream(model, typedCutCap, manyEvents...)},
-		{"length below the cap", research, typedCutCap, typedCutStream(model, typedCutCap-1, thinking)},
-		{"length at a different cap", research, 2 * typedCutCap, typedCutStream(model, typedCutCap, thinking)},
 		{"length without usage", research, typedCutCap, sseChunks("resp-cut", model, "length", thinking)},
 		{"engineering route", openrouter.Route{}, 512, typedCutStream(openrouter.ApprovedModel, 512, thinking)},
+		{"engineering route native length", openrouter.Route{}, 512, cutStream(openrouter.ApprovedModel, "tool_calls", "length", 512,
+			map[string]any{"tool_calls": []any{map[string]any{"index": 0, "id": "call-cut", "type": "function",
+				"function": map[string]any{"name": "write", "arguments": `{"path":"notes.txt"}`}}}})},
 	} {
 		run := newTypedCutRun(t, tc.route, tc.limit, tc.body)
 		_, err := run.c.NextTurn(context.Background())

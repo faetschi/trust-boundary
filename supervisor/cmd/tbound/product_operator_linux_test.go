@@ -18,6 +18,7 @@ import (
 
 	"golang.org/x/sys/unix"
 	"tbound/supervisor/internal/audit"
+	"tbound/supervisor/internal/faultfs"
 	"tbound/supervisor/internal/productdriver"
 	"tbound/supervisor/internal/productprotocol"
 	"tbound/supervisor/internal/productsession"
@@ -407,8 +408,10 @@ func TestProductOperatorCgroupInventory(t *testing.T) {
 
 func TestProductOperatorRejectsUnresolvedStore(t *testing.T) {
 	f := newProductDriverFixture(t, productsession.PublicationAuto)
-	script := &productDriverScript{turns: []providerbridge.ScriptTurn{{ResponseID: "bad", CallID: "bad-write", Tool: "write", Arguments: json.RawMessage(`{"path":"missing/file","content":"x"}`)}}}
+	script := &productDriverScript{turns: []providerbridge.ScriptTurn{{ResponseID: "bad", CallID: "bad-write", Tool: "write", Arguments: json.RawMessage(`{"path":"notes.txt","content":"x"}`)}}}
+	restore := faultfs.Install(failStageApplyCreate)
 	_, turn, err := f.run(t, f.submit(t, "unknown-effect", productDriverPromptA), script)
+	restore()
 	if err == nil || turn.State != productsession.StateUnknown {
 		t.Fatalf("unresolved fixture: %v %+v", err, turn)
 	}

@@ -113,7 +113,8 @@ type Config struct {
 	// it reserves a worst case before the request leaves the process and settles
 	// the reported usage afterwards (see SpendAccountant). It is nil on the
 	// engineering route.
-	Spend SpendAccountant
+	Spend      SpendAccountant
+	InputBound InputBound
 	// Predecessor seeds the history after the system and developer prompts. The zero value starts an
 	// empty conversation.
 	Predecessor PredecessorContext
@@ -569,6 +570,9 @@ func (c *Conversation) NextTurn(ctx context.Context) (turn Turn, turnErr error) 
 				// Nothing is reserved yet: the resample stops here and the turn ends UNKNOWN.
 				return errResampleRequestChanged
 			}
+			if c.cfg.InputBound != (InputBound{}) && c.cfg.InputBound.Exceeds(uint64(len(request.Body()))) {
+				return ErrInputOverBound
+			}
 			if c.cfg.Spend != nil {
 				unit, spendErr := c.cfg.Spend.ReserveSpend(ctx, SpendReservation{WorkflowID: c.cfg.WorkflowID,
 					ConversationID: c.cfg.ConversationID, Turn: c.turns + 1, Attempt: attempt, CompletionLimit: completionLimit, Request: request})
@@ -654,9 +658,13 @@ func (c *Conversation) NextTurn(ctx context.Context) (turn Turn, turnErr error) 
 		}
 	}
 	if exchangeErr != nil {
+		if errors.Is(exchangeErr, ErrInputOverBound) && c.cfg.InputBound != (InputBound{}) && !dispatched && hostCallBinding == nil &&
+			spendUnit == "" && len(records) == 1 && !records[0].HasResponse() {
+			return c.inputBoundEndLocked(ctx, records[0].Request(), completionLimit)
+		}
 		if c.cfg.ProductCaptureRefusals && c.cfg.Spend == nil && hostCallBinding != nil &&
 			len(records) == 1 && records[0].ResponseComplete() && records[0].StatusCode() == 200 {
-			if reason := captureRefusalReason(records[0].ResponseBody()); reason != "" {
+			if reason := captureRefusalReason(records[0].ResponseBody(), completionLimit); reason != "" {
 				persistErr := c.recordCaptureRefusalLocked(ctx, records[0], *hostCallBinding, reason)
 				disposed = persistErr == nil
 				return Turn{}, c.failLocked(errors.Join(fmt.Errorf("the provider returned a response TBound cannot use (%s); the turn was not applied", reason), persistErr))
@@ -668,7 +676,7 @@ func (c *Conversation) NextTurn(ctx context.Context) (turn Turn, turnErr error) 
 		}
 		if spendUnit != "" && spendDispatched && !spendSettled && len(records) == 1 && records[0].ResponseComplete() && records[0].StatusCode() == 200 {
 			// A Reasoning route's reply cut off at max_completion_tokens still reports what it cost.
-			if usage, ok := openrouter.TruncatedUsage(records[0].ResponseBody(), c.route); ok {
+			if usage, ok := openrouter.TruncatedUsage(records[0].ResponseBody(), c.route, completionLimit); ok {
 				persistErr = settleAfterJournal(persistErr, usage)
 			}
 		}

@@ -13,6 +13,7 @@ import (
 	"tbound/supervisor/internal/gate"
 	"tbound/supervisor/internal/piruntime"
 	"tbound/supervisor/internal/providerbridge"
+	"tbound/supervisor/internal/sessionrepo"
 	"tbound/supervisor/internal/workflowrecovery"
 )
 
@@ -154,6 +155,7 @@ func TestNoEffectRefusedReadIsReleasedRetiredAndContinued(t *testing.T) {
 		{"zero offset", `{"path":"task.txt","offset":0}`},
 		{"empty path", `{"path":""}`},
 		{"absolute path under no workspace root", `{"path":"/workspace/task.txt"}`},
+		{"missing relative file", `{"path":"missing.txt"}`},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			// One retry allowance raises the fixture's token budget to three provider requests.
@@ -232,12 +234,16 @@ func TestNoEffectForgedMarkerAfterARealReadIsWithheldAndNoNextRequestIsIssued(t 
 // checkpoint, with the refused call retired, must replay in a fresh process.
 func TestNoEffectCheckpointReopensInAFreshProcess(t *testing.T) {
 	for _, tc := range []struct {
-		name   string
-		finish bool
-	}{{"before the next exchange", false}, {"after the final answer", true}} {
+		name, arguments string
+		finish          bool
+	}{
+		{"before the next exchange", `{"path":"task.txt","offset":0}`, false},
+		{"after the final answer", `{"path":"task.txt","offset":0}`, true},
+		{"missing file before the next exchange", `{"path":"missing.txt"}`, false},
+	} {
 		t.Run(tc.name, func(t *testing.T) {
 			f := newWorkflowVerticalFixture(t, false, 0, []providerbridge.DevelopmentProviderTurn{
-				{ResponseID: "r-refused", CallID: "c-refused", Tool: "read", Arguments: json.RawMessage(`{"path":"task.txt","offset":0}`)},
+				{ResponseID: "r-refused", CallID: "c-refused", Tool: "read", Arguments: json.RawMessage(tc.arguments)},
 				{ResponseID: "r-final", Text: "done"},
 			})
 			executor, err := providerbridge.NewExecutor(f.conversation, f.durable)
@@ -258,11 +264,11 @@ func TestNoEffectCheckpointReopensInAFreshProcess(t *testing.T) {
 	}
 }
 
-// A refusal only the Store can decide (here a missing read target) is not a no-effect class: it stays an UNKNOWN
-// execution, the result is withheld without the marker, and no next provider request is issued.
-func TestNoEffectStoreSideRefusalStaysUnknown(t *testing.T) {
+// A Store failure that is not a sealed-tip precondition (here a failing Store journal write) quarantines the Store: it
+// stays an UNKNOWN execution, the result is withheld without the marker, and no next provider request is issued.
+func TestNoEffectStoreSideFailureStaysUnknown(t *testing.T) {
 	f := newWorkflowVerticalFixture(t, false, 0, []providerbridge.DevelopmentProviderTurn{
-		{ResponseID: "r-path", CallID: "c-path", Tool: "read", Arguments: json.RawMessage(`{"path":"missing.txt"}`)},
+		{ResponseID: "r-path", CallID: "c-path", Tool: "read", Arguments: json.RawMessage(`{"path":"task.txt"}`)},
 		{ResponseID: "r-final", Text: "done"},
 	})
 	executor, err := providerbridge.NewExecutor(f.conversation, f.durable)
@@ -270,16 +276,22 @@ func TestNoEffectStoreSideRefusalStaysUnknown(t *testing.T) {
 		t.Fatal(err)
 	}
 	proposal, decision := ledgerDenyTurn(t, f, "c-path", gate.Allow)
+	if err := f.storeJournal.Close(); err != nil {
+		t.Fatal(err)
+	}
 	_, err = executor.Execute(f.ctx, proposal, decision)
 	var marker *protocol.NoEffectError
 	if !errors.Is(err, providerbridge.ErrResultWithheld) || errors.As(err, &marker) {
-		t.Fatalf("Store-side refusal was not withheld as UNKNOWN without the marker: %v", err)
+		t.Fatalf("Store-side failure was not withheld as UNKNOWN without the marker: %v", err)
+	}
+	if _, err := f.store.Verify(); !errors.Is(err, sessionrepo.ErrQuarantined) {
+		t.Fatalf("Store-side failure did not quarantine the Store: %v", err)
 	}
 	if _, err := f.conversation.NextTurn(f.ctx); !errors.Is(err, providerbridge.ErrClosed) {
-		t.Fatalf("conversation issued a next request after a Store-side refusal: %v", err)
+		t.Fatalf("conversation issued a next request after a Store-side failure: %v", err)
 	}
 	if count := providerExchangeCount(t, f); count != 1 {
-		t.Fatalf("provider exchanges=%d after a Store-side refusal, want 1", count)
+		t.Fatalf("provider exchanges=%d after a Store-side failure, want 1", count)
 	}
 }
 

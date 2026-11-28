@@ -288,10 +288,11 @@ type SessionOperationAuthority struct {
 	// providerRoute, providerSpend and providerFactory are the host-bound provider
 	// route (BindProviderRoute). All three are zero on the engineering route: the
 	// fixed OpenCode Go profile, no spend hook, and the service key-file factory.
-	providerRoute   openrouter.Route
-	providerSpend   providerbridge.SpendAccountant
-	providerFactory func(providerbridge.Config, *audit.Journal) (*providerbridge.Conversation, error)
-	hintProvider    providerbridge.HintProvider
+	providerRoute      openrouter.Route
+	providerSpend      providerbridge.SpendAccountant
+	providerInputBound providerbridge.InputBound
+	providerFactory    func(providerbridge.Config, *audit.Journal) (*providerbridge.Conversation, error)
+	hintProvider       providerbridge.HintProvider
 
 	// admissionScope is the delta-admission rule of the Store (BindCorpusBinding). The zero value is
 	// the registered exact-path rule without protected paths.
@@ -806,7 +807,8 @@ func (a *SessionOperationAuthority) proofForDecisionID(decisionID string) (gover
 func (a *SessionOperationAuthority) resolveFromTrace(trace audit.Trace, decisionID string) (governedCapture, error) {
 	a.mu.Lock()
 	initialGeneration, initialTree, bound := a.initialGeneration, a.initialTreeDigest, a.baselineBound
-	route := a.providerRoute.Resolved()
+	route, inputBound := a.providerRoute.Resolved(), a.providerInputBound
+	checkpointed := append([]workflowrecovery.TranscriptPin(nil), a.workflowLedgerPins.ProviderTranscripts...)
 	a.mu.Unlock()
 	if !bound {
 		return governedCapture{}, errors.New("governed baseline is not bound")
@@ -949,6 +951,16 @@ func (a *SessionOperationAuthority) resolveFromTrace(trace audit.Trace, decision
 				sequence: exchange.Turn, generation: currentGeneration, treeDigest: currentTree, exchangeSequence: record.Sequence}
 			exchangeRecords[exchange.Turn] = record
 			activeCaptureKey = key
+		case providerbridge.InputBoundEndEvent:
+			var end providerbridge.InputBoundEndEvidence
+			if activeCaptureKey != "" || verifyProviderEventID(record, a.conversationID, "input-bound-end", providerOrdinal) != nil ||
+				!unmarshalCanonicalGovernedJSON(record.Event.Data, &end) || end.WorkflowID != a.workflowID ||
+				end.ConversationID != a.conversationID || providerTurn == ^uint64(0) || end.Turn != providerTurn+1 ||
+				inputBound == (providerbridge.InputBound{}) || end.InputBound != inputBound || !validWorkflowDigest(end.RequestDigest) ||
+				!inputBound.Exceeds(end.BodyBytes) {
+				return governedCapture{}, ErrGovernedSessionEvidence
+			}
+			providerTurn = end.Turn
 		case providerbridge.SoftRefusalEvent:
 			capture, ok := exchanges[activeCaptureKey]
 			_, decided := decisions[activeCaptureKey]
@@ -1053,10 +1065,12 @@ func (a *SessionOperationAuthority) resolveFromTrace(trace audit.Trace, decision
 				resultEvidence.TreeDigestTo != currentTree {
 				return governedCapture{}, ErrGovernedSessionEvidence
 			}
-			// A refusal has no Store summary and no Store proof: its exact fixed bytes and the unchanged tip are its whole shape.
+			// A refusal is its fixed bytes and unchanged tip; this scan may hold Store.mu, so a Store-decided one needs a replay-verified checkpoint.
 			noEffect := result.Status == protocol.ResultStatusNoEffectRefused
 			if noEffect && (result.Verdict != string(gate.Allow) || !protocol.NoEffectResultMatches(result, resultEvidence.Result) ||
-				resultEvidence.TransitionID != "" || resultEvidence.TransitionSeq != 0 || resultEvidence.EffectID != "") {
+				resultEvidence.TransitionID != "" || resultEvidence.TransitionSeq != 0 || resultEvidence.EffectID != "" ||
+				durableArgumentRefusal(capture.proposal.Tool, capture.proposal.Arguments) == nil &&
+					!checkpointedProviderRecord(checkpointed, a.conversationID, trace, record)) {
 				return governedCapture{}, ErrGovernedSessionEvidence
 			}
 			if result.Verdict == string(gate.Allow) && result.Tool == "read" && !noEffect {

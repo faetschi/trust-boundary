@@ -31,13 +31,14 @@ const (
 )
 
 type ForwardTotals struct {
-	Booked       int   `json:"booked"`
-	Settled      int   `json:"settled"`
-	Uncertain    int   `json:"uncertain"`
-	TokensIn     int64 `json:"tokens_in"`
-	TokensOut    int64 `json:"tokens_out"`
-	CostMicroUSD int64 `json:"cost_micro_usd"`
-	Overage      bool  `json:"overage"`
+	Booked             int   `json:"booked"`
+	Settled            int   `json:"settled"`
+	Uncertain          int   `json:"uncertain"`
+	TokensIn           int64 `json:"tokens_in"`
+	TokensOut          int64 `json:"tokens_out"`
+	CostMicroUSD       int64 `json:"cost_micro_usd"`
+	Overage            bool  `json:"overage"`
+	InputBoundRefusals int   `json:"input_bound_refusals,omitempty"`
 }
 
 type Forwarder struct {
@@ -119,6 +120,9 @@ func (f *Forwarder) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	}
 	raw, err := io.ReadAll(http.MaxBytesReader(w, r.Body, openrouter.MaxRequestBytes))
 	if err != nil {
+		if tooLarge := (*http.MaxBytesError)(nil); errors.As(err, &tooLarge) {
+			f.count(func(t *ForwardTotals) { t.InputBoundRefusals++ })
+		}
 		http.Error(w, "request body too large or unreadable", http.StatusRequestEntityTooLarge)
 		return
 	}
@@ -151,6 +155,7 @@ func (f *Forwarder) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		status := http.StatusServiceUnavailable
 		if errors.Is(err, ErrInputOverBound) {
 			status = http.StatusRequestEntityTooLarge
+			f.count(func(t *ForwardTotals) { t.InputBoundRefusals++ })
 		}
 		http.Error(w, "request refused before sending", status)
 		return

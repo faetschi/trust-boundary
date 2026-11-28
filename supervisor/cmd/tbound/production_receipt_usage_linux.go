@@ -10,6 +10,7 @@ import (
 
 	"tbound/supervisor/internal/audit"
 	"tbound/supervisor/internal/broker/openrouter"
+	"tbound/supervisor/internal/providerbridge"
 )
 
 // applyProviderLineage fills the receipt's provider turns, tool sequence, retries and token usage
@@ -34,6 +35,10 @@ func applyProviderLineage(receipt *productionPiReceipt, trace audit.Trace, route
 	for _, record := range trace.Records {
 		if record.Event.Kind == "provider_exchange_retryable_failure" {
 			receipt.ProviderRetries++
+			continue
+		}
+		if record.Event.Kind == providerbridge.InputBoundEndEvent {
+			receipt.InputBoundEnds++
 			continue
 		}
 		if record.Event.Kind != "provider_exchange" {

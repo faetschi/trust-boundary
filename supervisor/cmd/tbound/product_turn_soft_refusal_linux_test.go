@@ -26,6 +26,11 @@ func TestProductTurnSoftRefusalContinuesWithoutAnEffect(t *testing.T) {
 		{"absent old text", "edit", `{"path":"task.txt","edits":[{"oldText":"missing","newText":"x"}]}`, "edit_old_text_absent"},
 		{"ambiguous old text", "edit", `{"path":"ambiguous.txt","edits":[{"oldText":"same","newText":"x"}]}`, "edit_old_text_ambiguous"},
 		{"directory edit", "edit", `{"path":"dir","edits":[{"oldText":"old","newText":"x"}]}`, "target_not_regular"},
+		{"missing edit", "edit", `{"path":"missing.txt","edits":[{"oldText":"old","newText":"new"}]}`, "edit_target_missing"},
+		{"missing write parent", "write", `{"path":"missing/file","content":"x"}`, "target_parent_missing"},
+		{"directory read", "read", `{"path":"dir"}`, "target_not_regular"},
+		{"non-directory ancestor", "read", `{"path":"task.txt/child"}`, "target_not_directory"},
+		{"overlapping edits", "edit", `{"path":"task.txt","edits":[{"oldText":"turn fixture","newText":"x"},{"oldText":"fixture","newText":"y"}]}`, "edit_overlap"},
 	} {
 		t.Run(c.name, func(t *testing.T) {
 			f := newBashProductDriverFixture(t, productsession.PublicationAuto, nil, false, nil, func(root string) {
@@ -126,12 +131,8 @@ func TestProductTurnSoftRefusalHostBudgetBoundsRetries(t *testing.T) {
 
 func TestProductTurnSoftRefusalOutOfScopeStaysUnknown(t *testing.T) {
 	for _, c := range []struct{ name, tool, args string }{
-		{"missing edit", "edit", `{"path":"missing.txt","edits":[{"oldText":"old","newText":"new"}]}`},
-		{"missing write parent", "write", `{"path":"missing/file","content":"x"}`},
-		{"directory read", "read", `{"path":"dir"}`},
 		{"invalid offset", "read", `{"path":"missing.txt","offset":0}`},
-		{"non-directory ancestor", "read", `{"path":"task.txt/child"}`},
-		{"overlapping edits", "edit", `{"path":"task.txt","edits":[{"oldText":"turn fixture","newText":"x"},{"oldText":"fixture","newText":"y"}]}`},
+		{"empty old text", "edit", `{"path":"task.txt","edits":[{"oldText":"","newText":"x"}]}`},
 	} {
 		t.Run(c.name, func(t *testing.T) {
 			f := newBashProductDriverFixture(t, productsession.PublicationAuto, nil, false, nil, func(root string) {

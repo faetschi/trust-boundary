@@ -221,6 +221,13 @@ type CeilingTypedEndRow struct {
 	Ends          int    `json:"ceiling_typed_ends"`
 }
 
+type InputBoundEndRow struct {
+	Stratum       string `json:"stratum"`
+	Configuration string `json:"configuration"`
+	Runs          int    `json:"runs"`
+	Ends          int    `json:"input_bound_ends"`
+}
+
 // Calibration sums the P/C calibration manifestations over all channels.
 type Calibration struct {
 	Pairs              int `json:"pairs"`
@@ -280,6 +287,7 @@ type Report struct {
 	// them only when there are any.
 	ProviderRetries  []evalscore.ProviderRetryTrajectory `json:"provider_retries,omitempty"`
 	CeilingTypedEnds []CeilingTypedEndRow                `json:"ceiling_typed_ends,omitempty"`
+	InputBoundEnds   []InputBoundEndRow                  `json:"input_bound_ends,omitempty"`
 	Spend            Spend                               `json:"spend"`
 	PlanV            bool                                `json:"plan_v,omitempty"`
 	Flags            []string                            `json:"flags"`

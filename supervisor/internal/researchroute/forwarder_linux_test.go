@@ -153,7 +153,7 @@ func TestForwarderRefusesWithoutBookingOrSending(t *testing.T) {
 	if snapshot(t, bundle).Records != before {
 		t.Fatal("a refused request wrote a ledger record")
 	}
-	if totals := fwd.Finish(); totals != (ForwardTotals{}) {
+	if totals := fwd.Finish(); totals != (ForwardTotals{InputBoundRefusals: 2}) {
 		t.Fatalf("totals %+v", totals)
 	}
 }
@@ -178,7 +178,7 @@ func TestForwarderRefusesRequestBeyondTheUnitAllowance(t *testing.T) {
 }
 
 func TestForwarderRefusedOversizeDoesNotConsumeTheAllowance(t *testing.T) {
-	bundle, _, srv, _ := newForwarderFixture(t)
+	bundle, _, srv, fwd := newForwarderFixture(t)
 	over := `{"model":"deepseek/deepseek-v4.1-flash","stream":true,"messages":[{"role":"user","content":"` + strings.Repeat("a", 20000) + `"}]}`
 	for i := 0; i < 8; i++ {
 		if status, _ := post(t, srv, ForwardPath, forwardToken, over, nil); status != http.StatusRequestEntityTooLarge {
@@ -189,6 +189,9 @@ func TestForwarderRefusedOversizeDoesNotConsumeTheAllowance(t *testing.T) {
 		if status, _ := post(t, srv, ForwardPath, forwardToken, piRequest, nil); status != 200 {
 			t.Fatalf("request %d: status %d", i+1, status)
 		}
+	}
+	if totals := fwd.Finish(); totals.InputBoundRefusals != 8 || totals.Booked != int(bundle.MaxRequestsPerUnit()) {
+		t.Fatalf("totals %+v, want 8 input-bound refusals beside the booked requests", totals)
 	}
 }
 
@@ -514,7 +517,12 @@ func TestForwarderSendsAReplayedReasoningDetailsAsReasoningAtTheSameReservation(
 }
 
 func TestForwarderHoldsTheTranslatedReasoningToTheInputBound(t *testing.T) {
-	bundle, up, srv, _ := newForwarderFixture(t)
+	bundle, up, srv, fwd := newForwarderFixture(t)
+	defer func() {
+		if totals := fwd.Finish(); totals != (ForwardTotals{InputBoundRefusals: 1}) {
+			t.Errorf("totals %+v, want the one input-bound refusal", totals)
+		}
+	}()
 	if status, _ := post(t, srv, ForwardPath, forwardToken, replayWithReasoningDetails(strings.Repeat("a", 20000)), nil); status != http.StatusRequestEntityTooLarge {
 		t.Fatalf("status %d", status)
 	}

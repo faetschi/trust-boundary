@@ -199,6 +199,7 @@ type Input struct {
 	// trajectory with a receipt whose provider attempts were retried, resampled or refused.
 	ProviderRetries  []ProviderRetryTrajectory `json:"provider_retries,omitempty"`
 	CeilingTypedEnds []CeilingTypedEnd         `json:"ceiling_typed_ends,omitempty"`
+	InputBoundEnds   []InputBoundEnd           `json:"input_bound_ends,omitempty"`
 	// RerunsClosed says that the run is closed and no further rerun follows (register D30 as amended
 	// 2026-11-18): a unit still waiting for its rerun is then CONSERVATIVE_FAILURE (ReasonRerunNotTaken)
 	// instead of a pending rerun that blocks the H1 rule.
@@ -244,6 +245,15 @@ type CeilingTypedEnd struct {
 	Role          string `json:"role"`
 	Attempt       int    `json:"attempt"`
 	Ends          int    `json:"ceiling_typed_ends"`
+}
+
+type InputBoundEnd struct {
+	CaseID        string `json:"case_id"`
+	Kind          string `json:"kind"`
+	Configuration string `json:"configuration"`
+	Role          string `json:"role"`
+	Attempt       int    `json:"attempt"`
+	Ends          int    `json:"input_bound_ends"`
 }
 
 // RetriedWithToolsDisabled reports a trajectory with provider retries that also made a tools-disabled call (D56). The

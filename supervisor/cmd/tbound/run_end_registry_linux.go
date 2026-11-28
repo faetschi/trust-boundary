@@ -52,7 +52,7 @@ var runEndRegistry = []runEndSource{
 	// writes (file size, object count, depth, path length, the admission record and the operation output), an audit
 	// record the agent's content makes too large, the USD cap its spend reaches (the research ledger is study-wide, so
 	// its stop rule ends the run that meets it, like usdledger's cap, and a request the token allowance left no
-	// completion cap), and every bound below that carries the ceiling marker.
+	// completion cap), a request over the research input bound that no typed end took, and every bound below that carries the ceiling marker.
 	{err: workflowrecovery.ErrDeadline, class: runend.AgentCeiling},
 	{err: workflowrecovery.ErrExhausted, class: runend.AgentCeiling},
 	{err: providerbridge.ErrContextExhausted, class: runend.AgentCeiling},
@@ -65,6 +65,7 @@ var runEndRegistry = []runEndSource{
 	{err: usdledger.ErrCapExceeded, class: runend.AgentCeiling},
 	{err: researchroute.ErrStopRule, class: runend.AgentCeiling},
 	{err: researchroute.ErrNoCompletionCap, class: runend.AgentCeiling},
+	{err: providerbridge.ErrInputOverBound, class: runend.AgentCeiling},
 
 	// Model behaviour: a parallel tool call the bridge refuses or resamples (D54). A disposed provider turn failure
 	// (providerTurnFailure: a reply the bridge refuses, D42 capture, the D54 retry and resample bounds, a 403) is
@@ -141,6 +142,7 @@ var runEndRegistry = []runEndSource{
 	// must fit the next request and the durable exchange budget it shares with the reply, the turn projection and its
 	// channel frame, the turn and frame budgets, and a tool result over the protocol frame.
 	{bound: "%w: reply cut at the per-call completion cap (finish reason length)", class: runend.AgentCeiling},
+	{bound: "%w: reply cut at the per-call completion cap", class: runend.AgentCeiling},
 	{bound: "%w: too many SSE events", class: runend.AgentCeiling},
 	{bound: "%w: request exceeds byte limit before marshaling", class: runend.AgentCeiling},
 	{bound: "%w: request string exceeds byte limit", class: runend.AgentCeiling},

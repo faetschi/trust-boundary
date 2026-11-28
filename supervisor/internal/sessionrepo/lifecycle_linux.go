@@ -914,6 +914,12 @@ func validViewID(id string) bool {
 	return err == nil && strings.ToLower(id) == id
 }
 
+const MaxCommandArgumentBytes = 4096
+
+func ValidCommandArgument(argument string) bool {
+	return len(argument) <= MaxCommandArgumentBytes && utf8.ValidString(argument) && !strings.ContainsRune(argument, '\x00')
+}
+
 func validateCommandSpec(spec CommandSpec) error {
 	if err := ValidateOutputScopePaths(spec.DeclaredOutputPaths); err != nil {
 		return err
@@ -926,7 +932,7 @@ func validateCommandSpec(spec CommandSpec) error {
 	}
 	total := len(spec.Executable) + len(spec.WorkingDirectory)
 	for _, argument := range spec.Args {
-		if !utf8.ValidString(argument) || strings.ContainsRune(argument, '\x00') || len(argument) > 4096 {
+		if !ValidCommandArgument(argument) {
 			return ErrInvalidOptions
 		}
 		total += len(argument)
