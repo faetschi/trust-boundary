@@ -17,7 +17,7 @@ import (
 )
 
 // durableArgumentRefusal returns the no-effect refusal that the durable decoder for tool reports for raw. Only the
-// tagged decoder sites return one; a path refusal, a valid call and any other error return nil.
+// tagged decoder sites return one, path refusals included; a valid call and any other error return nil.
 func durableArgumentRefusal(tool string, raw json.RawMessage) *protocol.NoEffectError {
 	var err error
 	switch tool {
