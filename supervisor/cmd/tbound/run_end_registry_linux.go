@@ -141,6 +141,7 @@ var runEndRegistry = []runEndSource{
 	// must fit the next request and the durable exchange budget it shares with the reply, the turn projection and its
 	// channel frame, the turn and frame budgets, and a tool result over the protocol frame.
 	{bound: "%w: reply cut at the per-call completion cap (finish reason length)", class: runend.AgentCeiling},
+	{bound: "%w: reply cut at the per-call completion cap", class: runend.AgentCeiling},
 	{bound: "%w: too many SSE events", class: runend.AgentCeiling},
 	{bound: "%w: request exceeds byte limit before marshaling", class: runend.AgentCeiling},
 	{bound: "%w: request string exceeds byte limit", class: runend.AgentCeiling},

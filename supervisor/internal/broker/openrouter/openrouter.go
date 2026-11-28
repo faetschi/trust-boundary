@@ -483,6 +483,7 @@ type CapturedResponse struct {
 	usage, raw                                                         []byte
 	call                                                               *ToolCall
 	dropped                                                            int
+	cut                                                                bool
 }
 
 func (r CapturedResponse) ResponseID() string    { return r.id }
@@ -554,44 +555,40 @@ type stream struct {
 // fixed request does not enable stream_options.include_usage, so usage-only
 // trailing chunks are outside this profile.
 func CaptureSSE(reader io.Reader) (CapturedResponse, error) {
-	return captureSSE(reader, false, Route{}, false)
+	return captureSSE(reader, false, Route{}, false, 0)
 }
 
 // CaptureSSEForRoute parses like CaptureSSE. A route with the Reasoning mark also accumulates the streamed
 // reasoning (bounded by MaxAssistantTextBytes) and allows MaxReasoningSSEEvents events.
 func CaptureSSEForRoute(reader io.Reader, route Route) (CapturedResponse, error) {
-	return captureSSE(reader, false, route, false)
+	return captureSSE(reader, false, route, false, 0)
 }
 
-// TruncatedUsage returns the usage object of a Reasoning route's stream that ended with finish_reason "length",
-// which CaptureSSE refuses. The stream must otherwise parse exactly as CaptureSSEForRoute requires, and the
-// result is for spend settlement only: nothing of the truncated reply is released.
-func TruncatedUsage(raw []byte, route Route) (json.RawMessage, bool) {
+// TruncatedUsage returns, for spend settlement only, the usage of a Reasoning route's cut stream (stream.cut).
+func TruncatedUsage(raw []byte, route Route, completionLimit uint64) (json.RawMessage, bool) {
 	if !route.Reasoning {
 		return nil, false
 	}
-	captured, err := captureSSE(bytes.NewReader(raw), false, route, true)
-	if err != nil || captured.finish != "length" || len(captured.usage) == 0 {
+	captured, err := captureSSE(bytes.NewReader(raw), false, route, true, completionLimit)
+	if err != nil || !captured.cut {
 		return nil, false
 	}
 	return captured.Usage(), true
 }
 
+// CaptureExchange parses a reply to a request capped at completionLimit: a cut is the D50 ceiling unless cut types it (D64 item 8).
 func CaptureExchange(raw []byte, route Route, completionLimit uint64, cut bool) (CapturedResponse, error) {
 	if !cut {
-		return CaptureSSEForRoute(bytes.NewReader(raw), route)
+		return captureSSE(bytes.NewReader(raw), false, route, false, completionLimit)
 	}
 	if !route.IsResearch() || !route.Reasoning || completionLimit == 0 {
 		return CapturedResponse{}, errors.New("a reply cut at the completion cap is typed only on the research route with a known cap")
 	}
-	captured, err := captureSSE(bytes.NewReader(raw), false, route, true)
+	captured, err := captureSSE(bytes.NewReader(raw), false, route, true, completionLimit)
 	if err != nil {
 		return CapturedResponse{}, err
 	}
-	var usage struct {
-		Completion *uint64 `json:"completion_tokens"`
-	}
-	if captured.finish != "length" || json.Unmarshal(captured.usage, &usage) != nil || usage.Completion == nil || *usage.Completion != completionLimit {
+	if !captured.cut {
 		return CapturedResponse{}, errors.New("the reply is not cut at the completion cap")
 	}
 	return captured, nil
@@ -601,10 +598,10 @@ func CaptureExchange(raw []byte, route Route, completionLimit uint64, cut bool) 
 // delta role or tool_calls, or a tool delta id or type, is an error. Only replay of
 // capture-refusal records journaled before that fix may use it.
 func CaptureSSELegacyNulls(reader io.Reader) (CapturedResponse, error) {
-	return captureSSE(reader, true, Route{}, false)
+	return captureSSE(reader, true, Route{}, false, 0)
 }
 
-func captureSSE(reader io.Reader, legacyNulls bool, route Route, allowLength bool) (CapturedResponse, error) {
+func captureSSE(reader io.Reader, legacyNulls bool, route Route, allowLength bool, completionLimit uint64) (CapturedResponse, error) {
 	if reader == nil {
 		return CapturedResponse{}, errors.New("nil response reader")
 	}
@@ -615,18 +612,18 @@ func captureSSE(reader io.Reader, legacyNulls bool, route Route, allowLength boo
 	if len(raw) == 0 || len(raw) > MaxResponseBytes {
 		return CapturedResponse{}, errors.New("response byte length out of bounds")
 	}
-	return decodeSSE(raw, legacyNulls, route.Reasoning, allowLength, route.IsResearch())
+	return decodeSSE(raw, legacyNulls, route.Reasoning, allowLength, route.IsResearch(), completionLimit)
 }
 
 func IsParallelToolCallRefusal(raw []byte, route Route) bool {
 	if len(raw) == 0 || len(raw) > MaxResponseBytes {
 		return false
 	}
-	_, err := decodeSSE(raw, false, route.Reasoning, false, false)
+	_, err := decodeSSE(raw, false, route.Reasoning, false, false, 0)
 	return errors.Is(err, ErrParallelToolCall)
 }
 
-func decodeSSE(raw []byte, legacyNulls, reasoning, allowLength, dropParallel bool) (CapturedResponse, error) {
+func decodeSSE(raw []byte, legacyNulls, reasoning, allowLength, dropParallel bool, completionLimit uint64) (CapturedResponse, error) {
 	if !utf8.Valid(raw) {
 		return CapturedResponse{}, errors.New("SSE is invalid UTF-8")
 	}
@@ -704,7 +701,7 @@ func decodeSSE(raw []byte, legacyNulls, reasoning, allowLength, dropParallel boo
 	if !s.done || !s.init || !s.finished {
 		return CapturedResponse{}, errors.New("missing completion, finish_reason, or [DONE]")
 	}
-	if err := s.finalize(); err != nil {
+	if err := s.finalize(completionLimit); err != nil {
 		return CapturedResponse{}, err
 	}
 	s.out.raw = append([]byte(nil), raw...)
@@ -843,6 +840,11 @@ func (s *stream) trailerChunk(choices []json.RawMessage) error {
 		finish, e := strRaw(v)
 		if e != nil || finish != s.out.finish {
 			return errors.New("conflicting finish reason after completion")
+		}
+	}
+	if v, ok := c["native_finish_reason"]; ok {
+		if native, e := strRaw(v); e == nil && native == "length" {
+			s.out.nativeFinish = native
 		}
 	}
 	if v, ok := c["logprobs"]; ok && !isNull(v) {
@@ -1001,8 +1003,14 @@ func (s *stream) toolDelta(raw []byte) error {
 	}
 	return nil
 }
-func (s *stream) finalize() error {
+func (s *stream) finalize(completionLimit uint64) error {
 	s.out.dropped = len(s.dropped)
+	if s.out.cut = s.cut(completionLimit); s.out.cut {
+		if !s.allowLength {
+			return fmt.Errorf("%w: reply cut at the per-call completion cap", runend.ErrCeiling)
+		}
+		return nil
+	}
 	switch s.out.finish {
 	case "length":
 		return nil
@@ -1026,6 +1034,17 @@ func (s *stream) finalize() error {
 	default:
 		return errors.New("unsupported finish reason")
 	}
+}
+
+// cut is the owner's rule: usage has an integer completion_tokens, and finish or native finish is "length" or it is the cap.
+func (s *stream) cut(completionLimit uint64) bool {
+	var usage struct {
+		Completion *uint64 `json:"completion_tokens"`
+	}
+	if len(s.out.usage) == 0 || json.Unmarshal(s.out.usage, &usage) != nil || usage.Completion == nil {
+		return false
+	}
+	return s.out.finish == "length" || s.out.nativeFinish == "length" || completionLimit > 0 && *usage.Completion == completionLimit
 }
 
 func object(raw []byte) (map[string]json.RawMessage, error) {

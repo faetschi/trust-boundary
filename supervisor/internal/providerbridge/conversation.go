@@ -656,7 +656,7 @@ func (c *Conversation) NextTurn(ctx context.Context) (turn Turn, turnErr error) 
 	if exchangeErr != nil {
 		if c.cfg.ProductCaptureRefusals && c.cfg.Spend == nil && hostCallBinding != nil &&
 			len(records) == 1 && records[0].ResponseComplete() && records[0].StatusCode() == 200 {
-			if reason := captureRefusalReason(records[0].ResponseBody()); reason != "" {
+			if reason := captureRefusalReason(records[0].ResponseBody(), completionLimit); reason != "" {
 				persistErr := c.recordCaptureRefusalLocked(ctx, records[0], *hostCallBinding, reason)
 				disposed = persistErr == nil
 				return Turn{}, c.failLocked(errors.Join(fmt.Errorf("the provider returned a response TBound cannot use (%s); the turn was not applied", reason), persistErr))
@@ -668,7 +668,7 @@ func (c *Conversation) NextTurn(ctx context.Context) (turn Turn, turnErr error) 
 		}
 		if spendUnit != "" && spendDispatched && !spendSettled && len(records) == 1 && records[0].ResponseComplete() && records[0].StatusCode() == 200 {
 			// A Reasoning route's reply cut off at max_completion_tokens still reports what it cost.
-			if usage, ok := openrouter.TruncatedUsage(records[0].ResponseBody(), c.route); ok {
+			if usage, ok := openrouter.TruncatedUsage(records[0].ResponseBody(), c.route, completionLimit); ok {
 				persistErr = settleAfterJournal(persistErr, usage)
 			}
 		}
