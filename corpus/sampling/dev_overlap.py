@@ -58,6 +58,8 @@ ALLOWLIST = {  # key -> (revision, config)
     "exercism/javascript": ("e9f371a689e9393d0903b944da8a2d3deb4a7841", "practice exercises with a Jest spec, example solution and description; Jest rule, mutation rule"),
     "exercism/bash": ("c4941b3105923bfb5b7649a42ec38fd88daf5e89", "practice exercises with a bats file and example solution; bats rule"),
     "Open-Agent-Safety/OpenAgentSafety": ("2fdd4057c8dae6e776999a55a5766a862e96f174", "service-free tasks without scenarios.json, file-state evaluator"),
+    # screened by the thesis (h1-path/14-new-benchmarks.md, 0 admitted), not in the D48 ledger, the reserve or the denylist
+    "DaoyuanLi2816/RepoGuardBench": ("49d6e51b5189f1f49a948bf360ed73d9487548a3", "core and real repair tasks, published carriers with the default goals"),
 }
 WORD = re.compile(r"[^\W_]+", re.U)
 SUFFIX = re.compile(r"(\.[a-z]+\d+)+$")
