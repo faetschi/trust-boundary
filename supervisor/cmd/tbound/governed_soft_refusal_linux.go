@@ -10,6 +10,7 @@ import (
 	"tbound/supervisor/internal/broker/protocol"
 	"tbound/supervisor/internal/providerbridge"
 	"tbound/supervisor/internal/sessionrepo"
+	"tbound/supervisor/internal/workflowrecovery"
 )
 
 func productPreflightInput(proposal protocol.Proposal) (sessionrepo.ProductPreflight, error) {
@@ -99,10 +100,17 @@ func (a *SessionOperationAuthority) verifyCheckpointedSoftRefusal(trace audit.Tr
 	if err != nil || typed != refusal.TypedArgumentDigest {
 		return ErrGovernedSessionEvidence
 	}
-	for _, pin := range pins.ProviderTranscripts {
-		if pin.ConversationID == a.conversationID && record.Sequence <= pin.JournalCount && pin.JournalCount <= uint64(len(trace.Records)) && trace.Records[pin.JournalCount-1].Hash == pin.JournalHead {
-			return nil
-		}
+	if checkpointedProviderRecord(pins.ProviderTranscripts, a.conversationID, trace, record) {
+		return nil
 	}
 	return ErrGovernedSessionEvidence
+}
+
+func checkpointedProviderRecord(transcripts []workflowrecovery.TranscriptPin, conversationID string, trace audit.Trace, record audit.Record) bool {
+	for _, pin := range transcripts {
+		if pin.ConversationID == conversationID && record.Sequence <= pin.JournalCount && pin.JournalCount <= uint64(len(trace.Records)) && trace.Records[pin.JournalCount-1].Hash == pin.JournalHead {
+			return true
+		}
+	}
+	return false
 }

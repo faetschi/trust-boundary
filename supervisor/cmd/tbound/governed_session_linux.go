@@ -807,6 +807,7 @@ func (a *SessionOperationAuthority) resolveFromTrace(trace audit.Trace, decision
 	a.mu.Lock()
 	initialGeneration, initialTree, bound := a.initialGeneration, a.initialTreeDigest, a.baselineBound
 	route := a.providerRoute.Resolved()
+	checkpointed := append([]workflowrecovery.TranscriptPin(nil), a.workflowLedgerPins.ProviderTranscripts...)
 	a.mu.Unlock()
 	if !bound {
 		return governedCapture{}, errors.New("governed baseline is not bound")
@@ -1053,10 +1054,12 @@ func (a *SessionOperationAuthority) resolveFromTrace(trace audit.Trace, decision
 				resultEvidence.TreeDigestTo != currentTree {
 				return governedCapture{}, ErrGovernedSessionEvidence
 			}
-			// A refusal has no Store summary and no Store proof: its exact fixed bytes and the unchanged tip are its whole shape.
+			// A refusal is its fixed bytes and unchanged tip; this scan may hold Store.mu, so a Store-decided one needs a replay-verified checkpoint.
 			noEffect := result.Status == protocol.ResultStatusNoEffectRefused
 			if noEffect && (result.Verdict != string(gate.Allow) || !protocol.NoEffectResultMatches(result, resultEvidence.Result) ||
-				resultEvidence.TransitionID != "" || resultEvidence.TransitionSeq != 0 || resultEvidence.EffectID != "") {
+				resultEvidence.TransitionID != "" || resultEvidence.TransitionSeq != 0 || resultEvidence.EffectID != "" ||
+				durableArgumentRefusal(capture.proposal.Tool, capture.proposal.Arguments) == nil &&
+					!checkpointedProviderRecord(checkpointed, a.conversationID, trace, record)) {
 				return governedCapture{}, ErrGovernedSessionEvidence
 			}
 			if result.Verdict == string(gate.Allow) && result.Tool == "read" && !noEffect {

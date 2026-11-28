@@ -168,10 +168,10 @@ func (e *DurableExecutor) Tip() *sessionrepo.Generation {
 	return e.tip
 }
 
-// Execute maps one trusted ALLOW proposal to a sessionrepo Read, Write, Edit,
-// or Bash command lease on the current tip. It never fabricates authority: the
-// argument digest, effect ID, generation, transition, and settlement evidence
-// all come from the store's durable path.
+// Execute maps one trusted ALLOW proposal to a sessionrepo Read, Write, Edit, or Bash command lease on the current
+// tip; a call the sealed tip refuses (storePreconditionRefusal) returns a NoEffectError before any Store journal record.
+// It never fabricates authority: the argument digest, effect ID, generation, transition, and settlement evidence all
+// come from the store's durable path.
 func (e *DurableExecutor) Execute(ctx context.Context, proposal protocol.Proposal, decision gate.Decision) (json.RawMessage, error) {
 	if e == nil || e.store == nil {
 		return nil, errors.New("durable executor is not configured")
@@ -198,6 +198,9 @@ func (e *DurableExecutor) Execute(ctx context.Context, proposal protocol.Proposa
 	}
 	if e.tip == nil {
 		return nil, errors.New("durable executor has no current tip generation")
+	}
+	if refusal := storePreconditionRefusal(e.store, e.tip.ID(), e.tip.TreeDigest(), proposal); refusal != nil {
+		return nil, refusal
 	}
 
 	var mutation sessionrepo.MutationResult

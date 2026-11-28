@@ -738,7 +738,7 @@ func (v *governedStoreReplayVerifier) VerifyDecision(binding providerbridge.Prov
 		// A refused ALLOW has no Store authorization. Only the complete retained Store evidence can prove that
 		// the refusal left no effect, and that proof does not consume an authorization or advance its sequence.
 		if err := verifyDurableNoEffect(binding.Proposal, binding.GateDecision, governedCallIssuer,
-			binding.InputGeneration, binding.InputTreeDigest, v.bundle); err != nil {
+			binding.InputGeneration, binding.InputTreeDigest, v.bundle, v.store); err != nil {
 			return fmt.Errorf("ALLOW provider decision has no unique Store authorization and no proven refusal: %w", err)
 		}
 		v.decisions[key] = &governedReplayDecisionEvidence{binding: aliasDecision(binding), noEffect: true,
