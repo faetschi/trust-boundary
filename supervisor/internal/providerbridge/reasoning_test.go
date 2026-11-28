@@ -322,6 +322,10 @@ func withUsage(stream []byte, model string) []byte {
 
 func TestLengthTruncatedStreamSettlesSpendToItsUsageOnlyOnAReasoningRoute(t *testing.T) {
 	truncated := sseChunks("resp-1", spendTestModel, "length", map[string]any{"role": "assistant", "reasoning_content": "still thinking"})
+	nativeCut := bytes.Replace(sseChunks("resp-1", spendTestModel, "tool_calls", map[string]any{"role": "assistant", "reasoning_content": "t"},
+		map[string]any{"tool_calls": []any{map[string]any{"index": 0, "id": "call-1", "type": "function",
+			"function": map[string]any{"name": "write", "arguments": `{"path":"notes.txt"}`}}}}),
+		[]byte(`"finish_reason":"tool_calls"`), []byte(`"finish_reason":"tool_calls","native_finish_reason":"length"`), 1)
 	for _, tc := range []struct {
 		name  string
 		route openrouter.Route
@@ -330,6 +334,7 @@ func TestLengthTruncatedStreamSettlesSpendToItsUsageOnlyOnAReasoningRoute(t *tes
 	}{
 		{"reasoning route with usage", spendTestRoute(t).WithReasoning(true), withUsage(truncated, spendTestModel), []string{"reserve", "settle:unit-1"}},
 		{"reasoning route without usage", spendTestRoute(t).WithReasoning(true), truncated, []string{"reserve", "uncertain:unit-1"}},
+		{"reasoning route native length with usage", spendTestRoute(t).WithReasoning(true), withUsage(nativeCut, spendTestModel), []string{"reserve", "settle:unit-1"}},
 		{"unmarked route with usage", spendTestRoute(t), withUsage(truncated, spendTestModel), []string{"reserve", "uncertain:unit-1"}},
 	} {
 		spend := &spendRecorder{}

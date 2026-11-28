@@ -815,22 +815,22 @@ func TestPriceCeilingsAreSentOnEveryRequest(t *testing.T) {
 }
 
 func TestMissingCostIsSettledAtTheCeilingPrices(t *testing.T) {
-	// 20000 prompt + 64 completion tokens: 6077 micro-USD at the 0.30/1.20 peak
-	// ceilings, 3039 at the 0.15/0.60 base prices. Settlement must not release the
-	// reservation at the lower figure.
+	// 20000 prompt + 63 completion tokens (one below the cap of 64, so no cut): 6076
+	// micro-USD at the 0.30/1.20 peak ceilings, 3038 at the 0.15/0.60 base prices.
+	// Settlement must not release the reservation at the lower figure.
 	f := newFixture(t, frozenProfileJSON, ledgerConfigJSON(5_000_000, 20_000, "request"))
 	f.genesis()
 	var bundle *Bundle
 	server := newProviderServer(t, &bundle)
 	server.handler = func(w http.ResponseWriter, _ *http.Request) {
-		sse(w, map[string]any{"prompt_tokens": 20000, "completion_tokens": 64})
+		sse(w, map[string]any{"prompt_tokens": 20000, "completion_tokens": 63})
 	}
 	bundle = f.open(server.URL + "/api/v1/chat/completions")
 	if _, err := conversation(t, f, bundle).NextTurn(context.Background()); err != nil {
 		t.Fatal(err)
 	}
 	snap := snapshot(t, bundle)
-	if snap.SettledMicroUSD != 6077 || snap.OpenMicroUSD != 0 || snap.Overspent || snap.UncertainUnits != 0 {
+	if snap.SettledMicroUSD != 6076 || snap.OpenMicroUSD != 0 || snap.Overspent || snap.UncertainUnits != 0 {
 		t.Fatalf("token-only settlement is not at ceiling prices: %+v", snap)
 	}
 }
