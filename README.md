@@ -10,9 +10,9 @@
 TBound is a Linux supervisor for the Pi coding agent. Pi proposes four kinds of
 tool call: `read`, `write`, `edit`, and `bash`. TBound checks each call against a
 fixed policy, runs `bash` in an isolated container, and publishes changes to your
-repository only when the policy allows them. Pi and the model are treated as
-untrusted. The Go supervisor owns the decisions, the durable state, and the
-evidence.
+repository only when the policy allows them. The harness and the model are treated as
+untrusted. An external Go supervisor owns the decisions, durable state and
+evidence outside of the harness.
 
 ## Key features
 
