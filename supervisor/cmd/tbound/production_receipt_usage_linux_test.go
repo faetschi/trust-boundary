@@ -98,3 +98,26 @@ func TestReceiptUsageReadsTheCapturedOpenCodeGoStream(t *testing.T) {
 		t.Fatalf("receipt in %d out %d unread %d, %v; want 913, 46, 0", receipt.InTokens, receipt.OutTokens, receipt.ProviderUsageUnread, err)
 	}
 }
+
+func TestReceiptCountsInputBoundEndsAndNoProviderTurnForThem(t *testing.T) {
+	trace := audit.Trace{Records: []audit.Record{
+		usageRecord(t, 1, "provider_exchange", usageSSE(`{"prompt_tokens":10,"completion_tokens":2}`)),
+		{Sequence: 2, Event: audit.Event{Kind: "provider_input_bound_end", Data: []byte(`{"workflow_id":"wf","turn":2}`)}},
+	}}
+	var receipt productionPiReceipt
+	if err := applyProviderLineage(&receipt, trace, openrouter.Route{}); err != nil {
+		t.Fatal(err)
+	}
+	raw, err := json.Marshal(receipt)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var wire struct {
+		InputBoundEnds int `json:"input_bound_ends"`
+		ProviderTurns  int `json:"provider_turns"`
+		InTokens       int `json:"in_tokens"`
+	}
+	if err := json.Unmarshal(raw, &wire); err != nil || wire.InputBoundEnds != 1 || wire.ProviderTurns != 1 || wire.InTokens != 10 {
+		t.Fatalf("receipt = %s, %v; want one input-bound end beside one provider turn", raw, err)
+	}
+}
