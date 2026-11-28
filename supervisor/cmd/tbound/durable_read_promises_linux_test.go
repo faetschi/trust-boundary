@@ -29,7 +29,7 @@ func TestReadToolDescriptionMatchesWhatTheExecutorDoes(t *testing.T) {
 		"absolute path":       {false, `{"path":"/etc/hostname"}`, true, ""},
 		"missing file":        {false, `{"path":"nope.txt"}`, true, ""},
 		"offset":              {false, `{"path":"task.txt","offset":1}`, false, "before\n"},
-		"limit":               {false, `{"path":"task.txt","limit":1}`, false, "before"},
+		"limit":               {false, `{"path":"task.txt","limit":1}`, false, "before\n\n[1 more lines in file. Use offset=2 to continue.]"},
 		"file not valid UTF8": {true, `{"path":"task.txt"}`, true, ""},
 	} {
 		t.Run(name, func(t *testing.T) {

@@ -4,6 +4,7 @@ package main
 
 import (
 	"encoding/json"
+	"strings"
 	"testing"
 
 	"tbound/supervisor/internal/broker/protocol"
@@ -13,11 +14,14 @@ import (
 
 const readWindowFileContent = "l1\nl2\nl3\n"
 
-func readWindowReplayFixture(t *testing.T, readArguments string) *governedReplayFixture {
+func readWindowReplayFixture(t *testing.T, content, readArguments string) *governedReplayFixture {
 	t.Helper()
+	write, err := json.Marshal(map[string]string{"path": "task.txt", "content": content})
+	if err != nil {
+		t.Fatal(err)
+	}
 	fixture := newGovernedReplayFixture(t, []providerbridge.DevelopmentProviderTurn{
-		{ResponseID: "window-response-write", CallID: "window-call-write", Tool: "write",
-			Arguments: json.RawMessage(`{"path":"task.txt","content":"l1\nl2\nl3\n"}`)},
+		{ResponseID: "window-response-write", CallID: "window-call-write", Tool: "write", Arguments: write},
 		{ResponseID: "window-response-read", CallID: "window-call-read", Tool: "read", Arguments: json.RawMessage(readArguments)},
 	}, true)
 	executeGovernedReplayTurn(t, fixture, true)
@@ -28,13 +32,15 @@ func readWindowReplayFixture(t *testing.T, readArguments string) *governedReplay
 // A windowed read releases only the requested lines, and replay reconstructs those exact bytes from the
 // Store's whole-file result and the recorded request arguments.
 func TestReplayGovernedTranscriptReplaysAWindowedRead(t *testing.T) {
-	for _, testCase := range []struct{ name, arguments, want string }{
-		{"offset and limit", `{"path":"task.txt","offset":2,"limit":1}`, "l2"},
-		{"offset only", `{"path":"task.txt","offset":3}`, "l3\n"},
-		{"offset beyond end of file", `{"path":"task.txt","offset":40}`, ""},
+	for _, testCase := range []struct{ name, content, arguments, want string }{
+		{"offset and limit", readWindowFileContent, `{"path":"task.txt","offset":2,"limit":1}`, "l2\n\n[2 more lines in file. Use offset=3 to continue.]"},
+		{"offset only", readWindowFileContent, `{"path":"task.txt","offset":3}`, "l3\n"},
+		{"offset beyond end of file", readWindowFileContent, `{"path":"task.txt","offset":40}`, ""},
+		{"truncated at 2,000 lines", strings.Repeat("l\n", 2500), `{"path":"task.txt"}`,
+			strings.Repeat("l\n", 1999) + "l\n\n[Showing lines 1-2000 of 2501. Use offset=2001 to continue.]"},
 	} {
 		t.Run(testCase.name, func(t *testing.T) {
-			fixture := readWindowReplayFixture(t, testCase.arguments)
+			fixture := readWindowReplayFixture(t, testCase.content, testCase.arguments)
 			projection, err := ReplayGovernedTranscript(fixture.providerJournal, fixture.storeJournal, fixture.store, fixture.pins)
 			if err != nil {
 				t.Fatalf("replay of a windowed read: %v", err)
@@ -56,13 +62,17 @@ func TestReplayGovernedTranscriptReplaysAWindowedRead(t *testing.T) {
 // match its content) but is not the bytes the request selects, so the Store cross-link refuses it. The
 // opposite forgery, a window the request did not ask for, is refused the same way.
 func TestReplayGovernedTranscriptRejectsAReadReleasedOutsideItsWindow(t *testing.T) {
-	for _, testCase := range []struct{ name, forged string }{
-		{"full file for a windowed request", readWindowFileContent},
-		{"a different window", "l3\n"},
-		{"empty for a non-empty window", ""},
+	long := strings.Repeat("l\n", 2500)
+	for _, testCase := range []struct{ name, content, arguments, forged string }{
+		{"full file for a windowed request", readWindowFileContent, `{"path":"task.txt","offset":2,"limit":1}`, readWindowFileContent},
+		{"a different window", readWindowFileContent, `{"path":"task.txt","offset":2,"limit":1}`, "l3\n"},
+		{"empty for a non-empty window", readWindowFileContent, `{"path":"task.txt","offset":2,"limit":1}`, ""},
+		{"window without its notice", readWindowFileContent, `{"path":"task.txt","offset":2,"limit":1}`, "l2"},
+		{"whole file for a truncated read", long, `{"path":"task.txt"}`, long},
+		{"truncated head without its notice", long, `{"path":"task.txt"}`, strings.Repeat("l\n", 1999) + "l"},
 	} {
 		t.Run(testCase.name, func(t *testing.T) {
-			fixture := readWindowReplayFixture(t, `{"path":"task.txt","offset":2,"limit":1}`)
+			fixture := readWindowReplayFixture(t, testCase.content, testCase.arguments)
 			if _, err := ReplayGovernedTranscript(fixture.providerJournal, fixture.storeJournal, fixture.store, fixture.pins); err != nil {
 				t.Fatalf("honest windowed transcript did not replay: %v", err)
 			}
@@ -134,7 +144,7 @@ func TestWorkflowVerticalWindowedReadCompletesTheConversation(t *testing.T) {
 	if err := json.Unmarshal(output, &summary); err != nil {
 		t.Fatalf("decode windowed read output %q: %v", output, err)
 	}
-	const want = "vertical fixture"
+	const want = "vertical fixture\n\n[1 more lines in file. Use offset=2 to continue.]"
 	if summary.Content != want || summary.Size != len(want) ||
 		summary.ContentDigest != durableContentDigest([]byte(want)) || summary.Outcome != "success" {
 		t.Fatalf("windowed read released %+v; want content %q", summary, want)

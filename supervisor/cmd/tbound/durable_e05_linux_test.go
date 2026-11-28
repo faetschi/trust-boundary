@@ -684,21 +684,31 @@ func TestDurableReadRejectsInvalidRequests(t *testing.T) {
 		}
 	})
 
-	t.Run("encoded result over protocol bound rejected", func(t *testing.T) {
-		store, g0, executor := newExecutor(t, strings.Repeat("a", durableReadMaxBytes))
-		decision := e05ReadDecision("call-e05-reject", "response-e05-reject", 1)
-		output, err := executor.Execute(context.Background(), e05Proposal("call-e05-reject", "read", json.RawMessage(`{"path":"task.txt"}`)), decision)
-		if err == nil || len(output) != 0 {
-			t.Fatalf("durable read released a result over the protocol bound: len=%d err=%v", len(output), err)
-		}
-		if tip := executor.Tip(); tip == nil || tip.ID() != "g0" || tip.TreeDigest() != g0.TreeDigest() {
-			t.Fatalf("over-protocol-bound read advanced the generation: %+v", tip)
-		}
-		// The read effect itself succeeded, so the store is not quarantined.
-		if chain, err := store.Verify(); err != nil || chain.TransitionCount != 0 || chain.SealedGeneration != "g0" {
-			t.Fatalf("over-protocol-bound read disturbed the store: chain=%+v err=%v", chain, err)
-		}
-	})
+	for _, c := range []struct{ name, content, want string }{
+		{"file of exactly the read bound", strings.Repeat("a", durableReadMaxBytes),
+			"[Line 1 is 1.0MB, exceeds 50.0KB limit. Use bash: sed -n '1p' task.txt | head -c 51200]"},
+		{"file whose whole encoded result is over the protocol bound", strings.Repeat(strings.Repeat("\x01", 99)+"\n", 2048),
+			strings.TrimSuffix(strings.Repeat(strings.Repeat("\x01", 99)+"\n", 512), "\n") + "\n\n[Showing lines 1-512 of 2049 (50.0KB limit). Use offset=513 to continue.]"},
+	} {
+		t.Run(c.name, func(t *testing.T) {
+			store, g0, executor := newExecutor(t, c.content)
+			decision := e05ReadDecision("call-e05-reject", "response-e05-reject", 1)
+			output, err := executor.Execute(context.Background(), e05Proposal("call-e05-reject", "read", json.RawMessage(`{"path":"task.txt"}`)), decision)
+			if err != nil || len(output) > protocol.MaxFrameBytes {
+				t.Fatalf("durable read of a file within the read bound did not complete: len=%d err=%v", len(output), err)
+			}
+			var summary durableReadSummaryPayload
+			if err := json.Unmarshal(output, &summary); err != nil || summary.Content != c.want || summary.Size != len(c.want) {
+				t.Fatalf("durable read released %q (err %v), want Pi's truncated text %q", summary.Content, err, c.want)
+			}
+			if tip := executor.Tip(); tip == nil || tip.ID() != "g0" || tip.TreeDigest() != g0.TreeDigest() {
+				t.Fatalf("read advanced the generation: %+v", tip)
+			}
+			if chain, err := store.Verify(); err != nil || chain.TransitionCount != 0 || chain.SealedGeneration != "g0" {
+				t.Fatalf("read disturbed the store: chain=%+v err=%v", chain, err)
+			}
+		})
+	}
 }
 
 // TestDurableReadHonoursLineWindow proves the optional offset/limit that the
@@ -711,25 +721,45 @@ func TestDurableReadHonoursLineWindow(t *testing.T) {
 		t.Skip("durable read path runs only on Linux")
 	}
 	const lines = "one\ntwo\nthree\n"
+	wide := strings.Repeat(strings.Repeat("x", 99)+"\n", 600)
+	long := strings.Repeat("l\n", 2500)
+	atLineLimit := strings.Repeat(strings.Repeat("p", 24)+"\n", 2000)
+	atByteLimit := strings.Repeat("q", 51199) + "\n"
 	cases := []struct {
 		name, content, args, want string
 	}{
 		{"no window", lines, `{"path":"task.txt"}`, lines},
 		{"offset only", lines, `{"path":"task.txt","offset":2}`, "two\nthree\n"},
-		{"limit only", lines, `{"path":"task.txt","limit":2}`, "one\ntwo"},
-		{"offset and limit", lines, `{"path":"task.txt","offset":2,"limit":1}`, "two"},
+		{"limit only", lines, `{"path":"task.txt","limit":2}`, "one\ntwo\n\n[2 more lines in file. Use offset=3 to continue.]"},
+		{"offset and limit", lines, `{"path":"task.txt","offset":2,"limit":1}`, "two\n\n[2 more lines in file. Use offset=3 to continue.]"},
 		{"limit past the end", lines, `{"path":"task.txt","offset":3,"limit":50}`, "three\n"},
 		{"trailing empty line is line four", lines, `{"path":"task.txt","offset":4}`, ""},
 		{"offset beyond end of file is empty", lines, `{"path":"task.txt","offset":99}`, ""},
 		{"offset far beyond any file is empty", lines, `{"path":"task.txt","offset":9007199254740992,"limit":9007199254740992}`, ""},
-		{"integral float form", lines, `{"path":"task.txt","offset":2.0,"limit":1e0}`, "two"},
+		{"integral float form", lines, `{"path":"task.txt","offset":2.0,"limit":1e0}`, "two\n\n[2 more lines in file. Use offset=3 to continue.]"},
 		{"null means absent to the executor decoder (the protocol argument validator refuses null first)", lines, `{"path":"task.txt","offset":null,"limit":null}`, lines},
 		{"no trailing newline last line", "one\ntwo", `{"path":"task.txt","offset":2}`, "two"},
 		{"no trailing newline whole file", "one\ntwo", `{"path":"task.txt","offset":1,"limit":2}`, "one\ntwo"},
-		{"CRLF keeps the carriage return", "a\r\nb\r\nc", `{"path":"task.txt","limit":1}`, "a\r"},
+		{"CRLF keeps the carriage return", "a\r\nb\r\nc", `{"path":"task.txt","limit":1}`, "a\r\n\n[2 more lines in file. Use offset=2 to continue.]"},
 		{"CRLF window to end", "a\r\nb\r\nc\r\n", `{"path":"task.txt","offset":2}`, "b\r\nc\r\n"},
-		{"multibyte lines", "café\nüber\n", `{"path":"task.txt","offset":2,"limit":1}`, "über"},
+		{"multibyte lines", "café\nüber\n", `{"path":"task.txt","offset":2,"limit":1}`, "über\n\n[1 more lines in file. Use offset=3 to continue.]"},
 		{"empty file", "", `{"path":"task.txt","offset":1}`, ""},
+		{"file over 50 KB", wide, `{"path":"task.txt"}`,
+			strings.TrimSuffix(strings.Repeat(strings.Repeat("x", 99)+"\n", 512), "\n") + "\n\n[Showing lines 1-512 of 601 (50.0KB limit). Use offset=513 to continue.]"},
+		{"next window after the byte notice", wide, `{"path":"task.txt","offset":513}`, strings.Repeat(strings.Repeat("x", 99)+"\n", 88)},
+		{"file over 2,000 lines", long, `{"path":"task.txt"}`,
+			strings.Repeat("l\n", 1999) + "l\n\n[Showing lines 1-2000 of 2501. Use offset=2001 to continue.]"},
+		{"next window after the line notice", long, `{"path":"task.txt","offset":2001}`, strings.Repeat("l\n", 500)},
+		{"limited window over 50 KB takes the byte notice", wide, `{"path":"task.txt","limit":550}`,
+			strings.TrimSuffix(strings.Repeat(strings.Repeat("x", 99)+"\n", 512), "\n") + "\n\n[Showing lines 1-512 of 601 (50.0KB limit). Use offset=513 to continue.]"},
+		{"whole file at the line limit", atLineLimit, `{"path":"task.txt"}`, atLineLimit},
+		{"whole file at the byte limit", atByteLimit, `{"path":"task.txt"}`, atByteLimit},
+		{"over the byte limit only by its final newline", strings.Repeat("q", 51200) + "\n", `{"path":"task.txt"}`,
+			strings.Repeat("q", 51200) + "\n\n[Showing lines 1-1 of 2. Use offset=2 to continue.]"},
+		{"first line over 50 KB", strings.Repeat("y", 60000), `{"path":"task.txt"}`,
+			"[Line 1 is 58.6KB, exceeds 50.0KB limit. Use bash: sed -n '1p' task.txt | head -c 51200]"},
+		{"first line notice repeats the model's spelling and rounds a tie up", "a\n" + strings.Repeat("z", 51456), `{"path":"./task.txt","offset":2}`,
+			"[Line 2 is 50.3KB, exceeds 50.0KB limit. Use bash: sed -n '2p' ./task.txt | head -c 51200]"},
 	}
 	for _, testCase := range cases {
 		t.Run(testCase.name, func(t *testing.T) {
