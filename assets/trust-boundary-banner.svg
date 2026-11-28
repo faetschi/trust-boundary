@@ -4,7 +4,7 @@
 <linearGradient id="fade" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity="0.9"/><stop offset="0.45" stop-color="#fff" stop-opacity="0.15"/><stop offset="1" stop-color="#fff" stop-opacity="0.7"/></linearGradient>
 <mask id="m"><rect width="900" height="255" fill="url(#fade)"/></mask></defs>
 <rect width="900" height="255" fill="url(#dots)" mask="url(#m)"/>
-  <g transform="translate(98,0)">
+  <defs><radialGradient id="vignette" cx="50%" cy="50%" r="75%" gradientUnits="objectBoundingBox"><stop offset="0.55" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity="0.6"/></radialGradient></defs><rect width="900" height="255" fill="url(#vignette)"/><g transform="translate(98,0)">
     <path d="M 90 52 Q 170 12 268 34 Q 298 130 268 214 Q 180 248 98 212 Q 72 130 90 52 Z" fill="#F2EEE5"/>
     <g stroke="#17171B" stroke-width="7" stroke-linecap="round" stroke-linejoin="miter" fill="none">
       <path d="M 249 150 Q 246 196 180 228 Q 114 196 112 150 L 110 70 Q 108 52 124 50 Q 180 38 236 50 Q 250 52 250 66 L 250 98"/>
