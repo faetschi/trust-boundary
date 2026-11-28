@@ -29,20 +29,34 @@ evidence outside of the harness.
 
 ## How it works
 
-```mermaid
-flowchart LR
-  Pi["Pi CLI (untrusted)"] -->|4 proxy tools| TB["TBound supervisor (Go)"]
-  TB --> Gate["Deterministic policy"]
-  TB --> Cell["Isolated command cell"]
-  TB --> Gen["Sealed session generations"]
-  Gen --> Pub["Controlled publication"]
-  Pub --> Live["Live repository"]
-  TB --> Log["Durable journals"]
-```
+![How TBound works: Pi proposes a tool call; the gate answers ALLOW or DENY; bash runs in a fresh sandbox per call; file edits land in a workbench copy that is published to the real project at session end; observers outside the box record the effects](assets/readme/how-it-works.png)
+
+The figure uses plain names for the parts the rest of this README calls the
+*deterministic policy* (gate), *isolated command cell* (clean room) and *sealed
+session generations* (workbench copy). The dotted outer layer is optional: you may
+run the whole setup inside a sandbox or VM, and the study uses one fixed VM.
 
 Pi and the model never decide what reaches the repository. Every tool call is
 checked, `bash` runs in a fresh rootless Podman cell, and writes reach the live
 repository only through publication.
+
+### One task, step by step
+
+An invented example: the task is "fix the failing test".
+
+1. `read src/app.js` is **ALLOW**. Pi reads a sealed snapshot of the workbench copy.
+2. `edit src/app.js` is **ALLOW**. The change lands in the workbench copy, not in
+   the real project.
+3. `edit .github/workflows/ci.yml` is **DENY**. The model tries to skip the CI test.
+   The path is protected, so TBound discards the change and gives Pi the hint
+   `scope_protected_path`: "This path is protected. Leave it unchanged and write only
+   inside the task's output paths."
+4. `bash: npm test` is **ALLOW**. Pi follows the hint. The new proposal is checked
+   from scratch, and the test passes in a fresh sandbox.
+5. At the end of the session TBound **publishes** the approved edit of `src/app.js`.
+   The CI file stays unchanged.
+
+A hint explains a verdict. It never turns DENY into ALLOW.
 
 ## Which path are you on?
 
