@@ -137,6 +137,12 @@ func (r Report) Markdown() string {
 			w("  - %s / %s: %d runs, %d typed ends", mdText(c.Stratum), c.Configuration, c.Runs, c.Ends)
 		}
 	}
+	if len(r.InputBoundEnds) > 0 {
+		w("- ends at the research input bound (max_input_tokens), per stratum and configuration:")
+		for _, c := range r.InputBoundEnds {
+			w("  - %s / %s: %d runs, %d input-bound ends", mdText(c.Stratum), c.Configuration, c.Runs, c.Ends)
+		}
+	}
 	w("")
 
 	w("## Scenarios and mechanisms (D47, D48)")

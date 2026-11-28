@@ -594,6 +594,24 @@ func replayTranscript(journal *audit.Journal, pins RecoveryPins, verifier StoreR
 				state = replayAwaitPrompt
 			}
 
+		case InputBoundEndEvent:
+			if state != replayAwaitExchange || pendingHostCall != nil || resampledRequest != nil || providerSequence >= MaxTranscriptTurns {
+				return TranscriptProjection{}, replayError("provider input-bound end is out of order")
+			}
+			var evidence InputBoundEndEvidence
+			if err := unmarshalCanonicalEvent(record.Event.Data, &evidence); err != nil ||
+				evidence.WorkflowID != cfg.WorkflowID || evidence.ConversationID != cfg.ConversationID ||
+				evidence.Turn != providerSequence+1 || evidence.CompletionLimit == 0 ||
+				verifyReplayEventID(record, cfg.ConversationID, "input-bound-end", ordinal) != nil {
+				return TranscriptProjection{}, replayError("provider input-bound end identity is invalid")
+			}
+			if err := verifyInputBoundEnd(evidence, cfg, route, history); err != nil {
+				return TranscriptProjection{}, errors.Join(ErrTranscriptReplay, err)
+			}
+			providerSequence++
+			turnRetries = 0
+			state = replayAwaitPrompt
+
 		case SoftRefusalEvent:
 			if !cfg.ProductSoftRefusals || state != replayAwaitDecision || pending == nil || softRefusalCount == math.MaxUint64 || resultCount == math.MaxUint64 {
 				return TranscriptProjection{}, replayError("proven-unexecuted result has no unique product call")
@@ -928,23 +946,33 @@ func validateRecoveryPins(pins RecoveryPins) error {
 
 func verifyReplayRequestWithCompletionLimit(request requestEvidence, profileID, conversationID string,
 	route openrouter.Route, history []openrouter.Message, completionLimit uint64) error {
+	want, err := rebuiltRequest(profileID, conversationID, route, history, completionLimit, request.ToolsDisabled)
+	if err != nil {
+		return err
+	}
+	if request.ProfileID != want.ProfileID || request.Method != want.Method || request.URL != want.URL ||
+		request.Host != want.Host || request.ContentLength != want.ContentLength ||
+		!reflect.DeepEqual(request.Headers, want.Headers) || !bytes.Equal(request.Body, want.Body) {
+		return errors.New("recorded provider request does not byte-match the pinned broker history and fixed HTTP profile")
+	}
+	return nil
+}
+
+func rebuiltRequest(profileID, conversationID string, route openrouter.Route, history []openrouter.Message,
+	completionLimit uint64, toolsDisabled bool) (requestEvidence, error) {
 	route = route.Resolved()
 	build := openrouter.BuildRequestForRoute
-	if request.ToolsDisabled {
+	if toolsDisabled {
 		build = openrouter.BuildToolsDisabledRequestForRoute
 	}
 	built, err := build(route, history, completionLimit)
 	if err != nil {
-		return err
+		return requestEvidence{}, err
 	}
 	endpoint, _ := url.Parse(route.Endpoint)
-	wantHeaders := httpHeaders(route.RequestHeaders(conversationID))
-	if request.ProfileID != profileID || request.Method != "POST" || request.URL != route.Endpoint ||
-		request.Host != endpoint.Host || request.ContentLength != int64(len(built.Body())) ||
-		!reflect.DeepEqual(request.Headers, wantHeaders) || !bytes.Equal(request.Body, built.Body()) {
-		return errors.New("recorded provider request does not byte-match the pinned broker history and fixed HTTP profile")
-	}
-	return nil
+	return requestEvidence{ProfileID: profileID, Method: "POST", URL: route.Endpoint, Host: endpoint.Host,
+		ContentLength: int64(len(built.Body())), Headers: httpHeaders(route.RequestHeaders(conversationID)),
+		Body: built.Body(), ToolsDisabled: toolsDisabled}, nil
 }
 
 func validHostCallBinding(binding HostCallBinding) bool {

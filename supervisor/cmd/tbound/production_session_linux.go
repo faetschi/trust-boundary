@@ -262,6 +262,7 @@ type productionPiReceipt struct {
 	RefusedToolCalls   int `json:"refused_tool_calls,omitempty"`
 	DroppedToolCalls   int `json:"dropped_tool_calls,omitempty"`
 	CeilingTypedEnds   int `json:"ceiling_typed_ends,omitempty"`
+	InputBoundEnds     int `json:"input_bound_ends,omitempty"`
 	// InTokens and OutTokens are the provider-reported usage of the run's completed exchanges, from the
 	// provider audit (applyProviderLineage has the definition). The runner journals them as the unit's
 	// in_tokens and out_tokens. A run without usage (scripted) writes neither, so its receipt is unchanged.

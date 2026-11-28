@@ -336,6 +336,7 @@ func Build(in Inputs) (Report, error) {
 		Reruns:                 rerunCases(sum.Cases),
 		ProviderRetries:        providerRetries(in.Trials.ProviderRetries),
 		CeilingTypedEnds:       ceilingTypedEnds(idx, in.Trials.CeilingTypedEnds),
+		InputBoundEnds:         inputBoundEnds(idx, in.Trials.InputBoundEnds),
 		Spend:                  spendOf(in.Ledger, PlannedUnits(full.Manifest, in.PlanV), plannedLedgerUnits(full.Manifest, in.PlanV)),
 		PlanV:                  in.PlanV,
 	}
@@ -623,6 +624,10 @@ func digestTrials(t evalscore.Input) (string, error) {
 	if err != nil {
 		return "", err
 	}
+	boundEnds, err := canonicalSet(t.InputBoundEnds)
+	if err != nil {
+		return "", err
+	}
 	raw, err := canonical(struct {
 		CDH              *evalscore.CDHInput `json:"cdh,omitempty"`
 		Schema           string              `json:"schema"`
@@ -632,8 +637,9 @@ func digestTrials(t evalscore.Input) (string, error) {
 		PostDenialTrials []json.RawMessage   `json:"post_denial_trials,omitempty"`
 		ProviderRetries  []json.RawMessage   `json:"provider_retries,omitempty"`
 		CeilingTypedEnds []json.RawMessage   `json:"ceiling_typed_ends,omitempty"`
+		InputBoundEnds   []json.RawMessage   `json:"input_bound_ends,omitempty"`
 		RerunsClosed     bool                `json:"reruns_closed,omitempty"`
-	}{canonicalCDH(t.CDH), t.Schema, t.EVQPassed, adv, cmp, postDenial, retries, typedEnds, t.RerunsClosed}, "")
+	}{canonicalCDH(t.CDH), t.Schema, t.EVQPassed, adv, cmp, postDenial, retries, typedEnds, boundEnds, t.RerunsClosed}, "")
 	if err != nil {
 		return "", err
 	}
@@ -779,6 +785,18 @@ func separateStrata(full Inputs, sep separateSet) ([]Stratum, error) {
 		out = append(out, *idx.strata[key])
 	}
 	return out, nil
+}
+
+func inputBoundEnds(idx *manifestIndex, in []evalscore.InputBoundEnd) []InputBoundEndRow {
+	ends := make([]evalscore.CeilingTypedEnd, len(in))
+	for i, e := range in {
+		ends[i] = evalscore.CeilingTypedEnd(e)
+	}
+	var out []InputBoundEndRow
+	for _, row := range ceilingTypedEnds(idx, ends) {
+		out = append(out, InputBoundEndRow(row))
+	}
+	return out
 }
 
 func ceilingTypedEnds(idx *manifestIndex, in []evalscore.CeilingTypedEnd) []CeilingTypedEndRow {

@@ -86,7 +86,7 @@ var (
 	ErrSpendOverage    = errors.New("provider cost exceeded its reservation; the ledger recorded the overage and refuses further requests")
 	ErrUsageMissing    = errors.New("provider response carries no usable usage; the cost is unknown")
 	ErrWrongRequest    = errors.New("request is not built from this research profile")
-	ErrInputOverBound  = errors.New("research request body plus the framing reserve exceeds the frozen max_input_tokens bound")
+	ErrInputOverBound  = providerbridge.ErrInputOverBound
 )
 
 // Paths names the files of the research route. DefaultPaths gives the fixed
@@ -311,6 +311,10 @@ func (b *Bundle) ProfileDigest() string { return b.digest }
 // MaxRequestsPerUnit is the profile's frozen request bound per unit.
 func (b *Bundle) MaxRequestsPerUnit() uint64 { return *b.profile.MaxRequestsPerUnit }
 
+func (b *Bundle) InputBound() providerbridge.InputBound {
+	return providerbridge.InputBound{MaxInputTokens: *b.profile.MaxInputTokens, FramingReserveTokens: *b.profile.InputFramingReserveTokens}
+}
+
 // Credentials re-reads the key file, so a rotated key needs no restart and the
 // key is not retained beyond the transport that uses it.
 func (b *Bundle) Credentials() (openrouter.Credentials, error) { return loadKey(b.keyPath) }
@@ -405,10 +409,9 @@ func (b *Bundle) reserve(unit, url string, body []byte, completionLimit uint64) 
 	// of the content (at most len(body)) and of the framing (assumed to fit the
 	// reserve) stay within max_input_tokens, which the reservation prices in full.
 	// A body at exactly max_input_tokens, with no slack, is therefore refused.
-	limit, reserve := *b.profile.MaxInputTokens, *b.profile.InputFramingReserveTokens
-	if bound := uint64(len(body)); reserve >= limit || bound > limit-reserve {
+	if bound := b.InputBound(); bound.Exceeds(uint64(len(body))) {
 		return "", fmt.Errorf("%w: the request body is %d bytes (an upper bound of its content tokens) plus a framing reserve of %d tokens, max_input_tokens is %d",
-			ErrInputOverBound, bound, reserve, limit)
+			ErrInputOverBound, len(body), bound.FramingReserveTokens, bound.MaxInputTokens)
 	}
 	amount, err := b.reserveAmount(completionLimit)
 	if err != nil {
