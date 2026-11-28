@@ -637,6 +637,7 @@ func TestDurableReadRejectsInvalidRequests(t *testing.T) {
 		{"unknown field", `{"path":"task.txt","extra":1}`},
 		{"trailing json", `{"path":"task.txt"}{"path":"x"}`},
 		{"missing path", `{}`},
+		{"unknown path", `{"path":"missing.txt"}`},
 	}
 	for _, testCase := range cases {
 		t.Run(testCase.name, func(t *testing.T) {
@@ -663,18 +664,6 @@ func TestDurableReadRejectsInvalidRequests(t *testing.T) {
 		output, err := executor.Execute(context.Background(), e05Proposal("call-e05-reject", "read", json.RawMessage(`{"path":"task.txt"}`)), decision)
 		if err == nil || len(output) != 0 {
 			t.Fatalf("durable read ran under a non-ALLOW verdict: output=%q err=%v", output, err)
-		}
-	})
-
-	t.Run("unknown path quarantines", func(t *testing.T) {
-		store, _, executor := newExecutor(t, e05TaskBaseline)
-		decision := e05ReadDecision("call-e05-reject", "response-e05-reject", 1)
-		output, err := executor.Execute(context.Background(), e05Proposal("call-e05-reject", "read", json.RawMessage(`{"path":"missing.txt"}`)), decision)
-		if err == nil || len(output) != 0 {
-			t.Fatalf("durable read released a result for an unknown path: output=%q err=%v", output, err)
-		}
-		if _, err := store.Verify(); !errors.Is(err, sessionrepo.ErrQuarantined) {
-			t.Fatalf("unknown-path read store state = %v; want quarantine", err)
 		}
 	})
 
