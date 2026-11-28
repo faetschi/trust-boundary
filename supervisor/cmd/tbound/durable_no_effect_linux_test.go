@@ -24,6 +24,9 @@ func TestNoEffectDurableArgumentRefusalTagsEachEligibleDecoderSite(t *testing.T)
 		{"edit empty path", "edit", `{"path":"","edits":[{"oldText":"a","newText":"b"}]}`, "edit arguments require a path and at least one replacement"},
 		{"edit nested extra member", "edit", `{"path":"a.txt","edits":[{"oldText":"a","newText":"b","extra":1}]}`, "edits[0]"},
 		{"edit nested wrong value type", "edit", `{"path":"a.txt","edits":[{"oldText":1,"newText":"b"}]}`, "edits[0]"},
+		{"edit empty old text", "edit", `{"path":"a.txt","edits":[{"oldText":"","newText":"b"}]}`, "edits[0]"},
+		{"write path with a backslash", "write", `{"path":"src\\a.txt","content":"x"}`, "path is outside the Store path grammar"},
+		{"read path with a control character", "read", `{"path":"a\u0001.txt"}`, "path is outside the Store path grammar"},
 		{"bash extra member", "bash", `{"command":"true","extra":1}`, "bash arguments"},
 		{"bash trailing JSON", "bash", `{"command":"true"} {}`, "bash arguments"},
 		{"bash empty command", "bash", `{"command":""}`, "bash arguments require a command"},
@@ -46,15 +49,13 @@ func TestNoEffectDurableArgumentRefusalTagsEachEligibleDecoderSite(t *testing.T)
 	}
 }
 
-// Valid arguments, workspace paths and paths only the Store refuses never become a no-effect refusal here: their
-// outcome is decided by the Store or by execution, which the marker must not claim.
+// Valid arguments and workspace paths never become an argument refusal here: their outcome is decided by the Store's
+// tip or by execution, which the arguments alone must not claim.
 func TestNoEffectDurableArgumentRefusalLeavesPathAndValidArgumentsUntyped(t *testing.T) {
 	for _, tc := range []struct {
 		name, tool, arguments string
 	}{
 		{"absolute path under the command workdir", "read", `{"path":"/work/a.txt"}`},
-		{"path the Store refuses", "write", `{"path":"src\\a.txt","content":"x"}`},
-		{"empty old text the Store refuses", "edit", `{"path":"a.txt","edits":[{"oldText":"","newText":"b"}]}`},
 		{"valid write", "write", `{"path":"a.txt","content":"x"}`},
 		{"valid read window", "read", `{"path":"a.txt","offset":2,"limit":3}`},
 		{"read limit beyond the file bound", "read", `{"path":"a.txt","limit":1e300}`},

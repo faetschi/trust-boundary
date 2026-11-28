@@ -638,6 +638,8 @@ func TestDurableReadRejectsInvalidRequests(t *testing.T) {
 		{"trailing json", `{"path":"task.txt"}{"path":"x"}`},
 		{"missing path", `{}`},
 		{"unknown path", `{"path":"missing.txt"}`},
+		{"directory", `{"path":"build"}`},
+		{"below a regular file", `{"path":"task.txt/child"}`},
 	}
 	for _, testCase := range cases {
 		t.Run(testCase.name, func(t *testing.T) {
@@ -677,8 +679,8 @@ func TestDurableReadRejectsInvalidRequests(t *testing.T) {
 		if tip := executor.Tip(); tip == nil || tip.ID() != "g0" || tip.TreeDigest() != g0.TreeDigest() {
 			t.Fatalf("over-bound read advanced the generation: %+v", tip)
 		}
-		if _, err := store.Verify(); !errors.Is(err, sessionrepo.ErrQuarantined) {
-			t.Fatalf("over-bound read store state = %v; want quarantine", err)
+		if _, err := store.Verify(); err != nil {
+			t.Fatalf("over-bound read disturbed the store: %v", err)
 		}
 	})
 

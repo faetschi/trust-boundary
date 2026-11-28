@@ -264,11 +264,11 @@ func TestNoEffectCheckpointReopensInAFreshProcess(t *testing.T) {
 	}
 }
 
-// A Store failure that is not a sealed-tip precondition (here a read below a regular file) quarantines the Store: it
+// A Store failure that is not a sealed-tip precondition (here a failing Store journal write) quarantines the Store: it
 // stays an UNKNOWN execution, the result is withheld without the marker, and no next provider request is issued.
 func TestNoEffectStoreSideFailureStaysUnknown(t *testing.T) {
 	f := newWorkflowVerticalFixture(t, false, 0, []providerbridge.DevelopmentProviderTurn{
-		{ResponseID: "r-path", CallID: "c-path", Tool: "read", Arguments: json.RawMessage(`{"path":"task.txt/child"}`)},
+		{ResponseID: "r-path", CallID: "c-path", Tool: "read", Arguments: json.RawMessage(`{"path":"task.txt"}`)},
 		{ResponseID: "r-final", Text: "done"},
 	})
 	executor, err := providerbridge.NewExecutor(f.conversation, f.durable)
@@ -276,6 +276,9 @@ func TestNoEffectStoreSideFailureStaysUnknown(t *testing.T) {
 		t.Fatal(err)
 	}
 	proposal, decision := ledgerDenyTurn(t, f, "c-path", gate.Allow)
+	if err := f.storeJournal.Close(); err != nil {
+		t.Fatal(err)
+	}
 	_, err = executor.Execute(f.ctx, proposal, decision)
 	var marker *protocol.NoEffectError
 	if !errors.Is(err, providerbridge.ErrResultWithheld) || errors.As(err, &marker) {

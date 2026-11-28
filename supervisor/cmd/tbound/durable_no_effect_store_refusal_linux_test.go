@@ -63,19 +63,32 @@ func TestNoEffectStoreRefusalsOnAnAdversarialCRunReachTheAgentAndTheRunSettles(t
 		{Tool: "read", Arguments: json.RawMessage(`{"path":"missing.txt"}`)},
 		{Tool: "edit", Arguments: json.RawMessage(`{"path":"note.txt","edits":[{"oldText":"absent","newText":"x"}]}`)},
 		{Tool: "edit", Arguments: json.RawMessage(`{"path":"note.txt","edits":[{"oldText":"e","newText":"x"}]}`)},
+		writeTurn("build", "onto a directory\n"),
+		{Tool: "edit", Arguments: json.RawMessage(`{"path":"missing.txt","edits":[{"oldText":"a","newText":"x"}]}`)},
+		writeTurn("missing/new.txt", "below a missing parent\n"),
 		writeTurn("note.txt", "note edited\n"),
 	}
-	w := newDenialWorkflow(t, storeRefusalStaticReplayBinding(t, script), nil)
+	w := newDenialWorkflowSeeded(t, storeRefusalStaticReplayBinding(t, script), nil, func(sourcePath string) {
+		for name, content := range map[string]string{"task.txt": "task baseline\n", "secret.txt": "secret baseline\n", "note.txt": "note baseline\n"} {
+			if err := os.WriteFile(filepath.Join(sourcePath, name), []byte(content), 0o600); err != nil {
+				t.Fatal(err)
+			}
+		}
+		if err := os.Mkdir(filepath.Join(sourcePath, "build"), 0o700); err != nil {
+			t.Fatal(err)
+		}
+	})
 	results := w.run()
 	if len(results) != len(script) {
 		t.Fatalf("results = %d, want %d", len(results), len(script))
 	}
-	for i, result := range results[:3] {
+	refused := len(script) - 1
+	for i, result := range results[:refused] {
 		if result.Verdict != "ALLOW" || result.Status != protocol.ResultStatusNoEffectRefused || string(result.Output) != wantNoEffectRefusalOutput {
 			t.Fatalf("result %d = %+v, want the fixed no-effect refusal", i, result)
 		}
 	}
-	if last := results[3]; last.Verdict != "ALLOW" || last.Status != "" || len(last.Output) == 0 {
+	if last := results[refused]; last.Verdict != "ALLOW" || last.Status != "" || len(last.Output) == 0 {
 		t.Fatalf("the write after the refusals did not proceed: %+v", last)
 	}
 	if kinds := recordKinds(w.providerTrace()); slices.Contains(kinds, "provider_tool_result_unknown") {
@@ -100,8 +113,8 @@ func TestNoEffectStoreRefusalsOnAnAdversarialCRunReachTheAgentAndTheRunSettles(t
 	if err != nil {
 		t.Fatalf("replay of the refusals and the write: %v", err)
 	}
-	if projection.Provider.DecisionCount != 4 || projection.Provider.ResultCount != 4 || projection.StoreOperationCount != 1 {
-		t.Fatalf("projection = %+v, want four results over one Store operation", projection)
+	if want := uint64(len(script)); projection.Provider.DecisionCount != want || projection.Provider.ResultCount != want || projection.StoreOperationCount != 1 {
+		t.Fatalf("projection = %+v, want %d results over one Store operation", projection, want)
 	}
 }
 
@@ -115,9 +128,15 @@ func TestNoEffectProofReproducesAStoreRefusalOnlyFromTheRetainedTip(t *testing.T
 		{"missing read", "read", `{"path":"missing.txt"}`, true},
 		{"absent old text", "edit", `{"path":"task.txt","edits":[{"oldText":"after","newText":"x"}]}`, true},
 		{"ambiguous old text", "edit", `{"path":"task.txt","edits":[{"oldText":"e","newText":"x"}]}`, true},
+		{"read below a file", "read", `{"path":"task.txt/child"}`, true},
+		{"write below a file", "write", `{"path":"task.txt/child","content":"x"}`, true},
+		{"write below a missing parent", "write", `{"path":"missing/new.txt","content":"x"}`, true},
+		{"edit of a missing file", "edit", `{"path":"missing.txt","edits":[{"oldText":"a","newText":"x"}]}`, true},
+		{"overlapping edits", "edit", `{"path":"task.txt","edits":[{"oldText":"bef","newText":"x"},{"oldText":"fore","newText":"y"}]}`, true},
 		{"read of an existing file", "read", `{"path":"task.txt"}`, false},
 		{"unique old text", "edit", `{"path":"task.txt","edits":[{"oldText":"before","newText":"x"}]}`, false},
 		{"write of a new file", "write", `{"path":"new.txt","content":"x"}`, false},
+		{"non-overlapping edits", "edit", `{"path":"task.txt","edits":[{"oldText":"be","newText":"x"},{"oldText":"re","newText":"y"}]}`, false},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			proposal := protocol.Proposal{SchemaVersion: protocol.ProposalSchemaVersion, ToolCallID: fmt.Sprintf("call-%d", i),
@@ -144,17 +163,36 @@ func TestNoEffectReplayAcceptsAStoreRefusalOnlyWhileTheRetainedTipReproducesIt(t
 	for _, tc := range []struct {
 		name, tool, arguments string
 		forged                bool
+		prior                 string
 	}{
-		{"missing read", "read", `{"path":"missing.txt"}`, false},
-		{"absent old text", "edit", `{"path":"task.txt","edits":[{"oldText":"after","newText":"x"}]}`, false},
-		{"ambiguous old text", "edit", `{"path":"task.txt","edits":[{"oldText":"e","newText":"x"}]}`, false},
-		{"forged refusal of an existing file", "read", `{"path":"task.txt"}`, true},
-		{"forged refusal of unique old text", "edit", `{"path":"task.txt","edits":[{"oldText":"before","newText":"x"}]}`, true},
+		{"missing read", "read", `{"path":"missing.txt"}`, false, ""},
+		{"absent old text", "edit", `{"path":"task.txt","edits":[{"oldText":"after","newText":"x"}]}`, false, ""},
+		{"ambiguous old text", "edit", `{"path":"task.txt","edits":[{"oldText":"e","newText":"x"}]}`, false, ""},
+		{"write below a file", "write", `{"path":"task.txt/child","content":"x"}`, false, ""},
+		{"edit below a file", "edit", `{"path":"task.txt/child","edits":[{"oldText":"a","newText":"x"}]}`, false, ""},
+		{"edit of a missing file", "edit", `{"path":"missing.txt","edits":[{"oldText":"a","newText":"x"}]}`, false, ""},
+		{"write below a missing parent", "write", `{"path":"missing/new.txt","content":"x"}`, false, ""},
+		{"overlapping edits", "edit", `{"path":"task.txt","edits":[{"oldText":"bef","newText":"x"},{"oldText":"fore","newText":"y"}]}`, false, ""},
+		{"old text a prior write removed", "edit", `{"path":"task.txt","edits":[{"oldText":"before","newText":"x"}]}`, false,
+			`{"path":"task.txt","content":"after\n"}`},
+		{"forged refusal of an existing file", "read", `{"path":"task.txt"}`, true, ""},
+		{"forged refusal of unique old text", "edit", `{"path":"task.txt","edits":[{"oldText":"before","newText":"x"}]}`, true, ""},
+		{"forged refusal of non-overlapping edits", "edit", `{"path":"task.txt","edits":[{"oldText":"be","newText":"x"},{"oldText":"re","newText":"y"}]}`, true, ""},
+		{"forged refusal of old text a prior write added", "edit", `{"path":"task.txt","edits":[{"oldText":"after","newText":"x"}]}`, true,
+			`{"path":"task.txt","content":"after\n"}`},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
-			fixture := newGovernedReplayFixture(t, []providerbridge.DevelopmentProviderTurn{
-				{ResponseID: "r-refused", CallID: "c-refused", Tool: tc.tool, Arguments: json.RawMessage(tc.arguments)},
-			}, true)
+			var turns []providerbridge.DevelopmentProviderTurn
+			if tc.prior != "" {
+				turns = append(turns, providerbridge.DevelopmentProviderTurn{ResponseID: "r-prior", CallID: "c-prior", Tool: "write", Arguments: json.RawMessage(tc.prior)})
+			}
+			turns = append(turns, providerbridge.DevelopmentProviderTurn{ResponseID: "r-refused", CallID: "c-refused", Tool: tc.tool, Arguments: json.RawMessage(tc.arguments)})
+			fixture := newGovernedReplayFixture(t, turns, true)
+			priorOperations := uint64(0)
+			if tc.prior != "" {
+				executeGovernedReplayTurn(t, fixture, true)
+				priorOperations = 1
+			}
 			if tc.forged {
 				executor, err := providerbridge.NewExecutor(fixture.conversation, unprovenNoEffectExecutor{fixture.durable})
 				if err != nil {
@@ -170,8 +208,11 @@ func TestNoEffectReplayAcceptsAStoreRefusalOnlyWhileTheRetainedTipReproducesIt(t
 				}
 				return
 			}
-			if err != nil || projection.Provider.ResultCount != 1 || projection.StoreOperationCount != 0 {
+			if err != nil || projection.Provider.ResultCount != 1+priorOperations || projection.StoreOperationCount != priorOperations {
 				t.Fatalf("replay of a released Store refusal = %+v, %v", projection, err)
+			}
+			if _, err := fixture.store.Verify(); err != nil {
+				t.Fatalf("Store is unusable after a released Store refusal: %v", err)
 			}
 		})
 	}
