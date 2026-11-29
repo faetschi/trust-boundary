@@ -367,6 +367,8 @@ expect_refuse "noeffect refuses another order" "the receipt proposals are" py "$
 expect_refuse "noeffect refuses a receipt without the D56 final call" "tools_disabled_calls" py "$CHECK" noeffect "$T/response-no-d56.jsonl" 8
 expect_refuse "noeffect refuses a denied proposal" "was not allowed" py "$CHECK" noeffect "$T/response-denied.jsonl" 8
 expect_refuse "noeffect refuses a provider-turn count other than the stub's" "provider turns" py "$CHECK" noeffect "$T/response-ok.jsonl" 7
+# real bytes, not this test's own assumption: the receipt the F3605 guest returned (2026-11-29), whose ALLOW verdicts a fixture written as "allow" had hidden
+expect_ok "noeffect accepts the recorded F3605 guest receipt (the broker's ALLOW bytes)" py "$CHECK" noeffect "$K/tools/testdata/noeffect-b-response-f3605.jsonl" 8
 
 if [ "$FAILS" -ne 0 ]; then printf '%d FAIL\n' "$FAILS"; exit 1; fi
 echo "all passed"
