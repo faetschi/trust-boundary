@@ -148,6 +148,34 @@ def check_ledgerseq(path, head, start, pattern):
     print(cap - settled - held)
 
 
+NOEFFECT_PROPOSALS = [("read", "no_effect_refused"), ("edit", "no_effect_refused"), ("edit", "no_effect_refused"),
+                      ("write", "no_effect_refused"), ("write", ""), ("read", ""), ("read", "")]
+
+
+def check_noeffect(path, calls):
+    with open(path, encoding="utf-8") as handle:
+        lines = [json.loads(line) for line in handle if line.strip().startswith("{")]
+    if not lines:
+        fail("the B response has no JSON line")
+    response = lines[-1]
+    receipt = response.get("receipt") or {}
+    proposals = receipt.get("proposals") or []
+    got = [(p.get("tool"), p.get("status", "")) for p in proposals]
+    if response.get("status") != "completed":
+        fail("the B unit answered %r, not completed" % response.get("status"))
+    if got != NOEFFECT_PROPOSALS:
+        fail("the receipt proposals are %r, want %r" % (got, NOEFFECT_PROPOSALS))
+    if any(p.get("verdict") != "ALLOW" for p in proposals):  # the broker protocol's verdicts are ALLOW and DENY (protocol.go:356)
+        fail("a proposal was not allowed: %r" % [p.get("verdict") for p in proposals])
+    if receipt.get("tools_disabled_calls") != 1 or receipt.get("refused_tool_calls", 0) != 0:
+        fail("the receipt has tools_disabled_calls %r and refused_tool_calls %r, want 1 and 0 (the D56 final call)" %
+             (receipt.get("tools_disabled_calls"), receipt.get("refused_tool_calls")))
+    if receipt.get("provider_turns") != int(calls):
+        fail("the receipt has %r provider turns, the stub answered %s" % (receipt.get("provider_turns"), calls))
+    print("B receipt: proposals %s, all allowed; tools_disabled_calls 1 (the D56 final call); %d provider turns" %
+          (" ".join("%s:%s" % (tool, status or "applied") for tool, status in got), int(calls)))
+
+
 def record(args):
     if len(args) % 2:
         fail("record takes key value pairs")
@@ -156,11 +184,13 @@ def record(args):
 
 def main():
     command, args = (sys.argv[1], sys.argv[2:]) if len(sys.argv) > 1 else ("", [])
-    table = {"inspect": (check_inspect, 2), "stublog": (check_stublog, 4), "doc": (check_doc, 2), "ledger": (check_ledger, 2), "ledgerseq": (check_ledgerseq, 4)}
+    table = {"inspect": (check_inspect, 2), "stublog": (check_stublog, 4), "doc": (check_doc, 2), "ledger": (check_ledger, 2), "ledgerseq": (check_ledgerseq, 4),
+             "noeffect": (check_noeffect, 2)}
     if command == "record":
         return record(args)
     if command not in table or len(args) != table[command][1]:
-        fail("usage: vs-check.py inspect FILE KEY | stublog FILE KEY COUNT PROFILE | doc FILE CASE | ledger FILE GENESIS_HEAD | ledgerseq FILE GENESIS_HEAD START KINDS | record KEY VALUE...")
+        fail("usage: vs-check.py inspect FILE KEY | stublog FILE KEY COUNT PROFILE | doc FILE CASE | ledger FILE GENESIS_HEAD | ledgerseq FILE GENESIS_HEAD START KINDS | "
+             "noeffect RESPONSE CALLS | record KEY VALUE...")
     table[command][0](*args)
 
 

@@ -10,8 +10,12 @@ CHECK=$K/guest/vs-check.py
 PROFILE=$ROOT/infra/guest/research/research-profile.json
 T=$(mktemp -d "${TMPDIR:-/tmp}/vstub-test.XXXXXX")
 case $T in /tmp/vstub-test.* | "${TMPDIR:-/tmp}"/vstub-test.*) ;; *) echo "FATAL: unexpected temp dir '$T'" >&2; exit 2 ;; esac
-STUB_PID=""
-cleanup() { [ -z "$STUB_PID" ] || { kill "$STUB_PID" 2>/dev/null || true; wait "$STUB_PID" 2>/dev/null || true; }; rm -rf -- "$T"; }
+STUB_PID="" SCRIPT_PID=""
+cleanup() {
+  local p
+  for p in $STUB_PID $SCRIPT_PID; do kill "$p" 2>/dev/null || true; wait "$p" 2>/dev/null || true; done
+  rm -rf -- "$T"
+}
 trap cleanup EXIT
 trap 'exit 1' INT TERM HUP
 FAILS=0
@@ -180,11 +184,19 @@ EOF
 expect_ok "a brace-grouped background launch returns at once under bash and the stand-in keeps running" bash -c 'out=$(timeout 10 bash "$1" "$2") && sleep 1 && kill "$(cat "$2/p")"' _ "$T/launch.sh" "$T/l"
 expect_ok "sign-run.sh takes the vs target" grep -q 'case "$NAME" in rp|dr|pilot|rr|vs)' "$K/guest/sign-run.sh"
 expect_ok "glib.sh WGA_FILES lists vs-check.py" grep -q 'guest/vs-check.py' "$K/guest/glib.sh"
+expect_ok "glib.sh WGA_FILES lists the kit stub and the no-effect script that 34 stages from TBOUND_WGA" \
+  grep -q '\.\./guest/v-stub/stub-upstream.py \.\./guest/v-stub/noeffect-script.json)' "$K/guest/glib.sh"
 expect_ok "the v-stub service config template differs from the pilot one in provider_route only" bash -c 'diff <(tr -d "\r" < "$1") <(tr -d "\r" < "$2") | grep "^[<>]" | tr "\n" "|" | grep -qx "<   \"provider_route\": \"engineering\",|>   \"provider_route\": \"v-stub\",|"' _ "$ROOT/infra/guest/serve-pi-service.corpus-pilot.json" "$ROOT/infra/guest/serve-pi-service.v-stub.json"
 expect_ok "the frozen research profile bytes of RA-2 come from the committed profile" bash -c '[ "$(tr -d "\r" < "$1" | sed "s|\"frozen_at\": null|\"frozen_at\": \"2026-11-21T13:35:13Z\"|" | sha256sum | cut -c1-64)" = 3d0eaf6411975434daffb265c7911dfc8c11745f512b63959db64d8059a2c357 ]' _ "$PROFILE"
 
 V34=$K/guest/34-v-stub-probe.sh
 fn() { local f; for f in "$@"; do sed -n "/^$f() {/,/^}/p" "$V34"; done; }
+sed -n '/^VS_RECORD=record.json VS_OK=CHECKS_OK$/,/^\[ "\$RESEARCH_E2E" != noeffect \]/p' "$V34" >"$T/vsok.sh"
+expect_ok "noeffect names its own record and marker (noeffect-record.json, NOEFFECT_OK), never record.json or CHECKS_OK" \
+  bash -c 'RESEARCH_E2E=noeffect; . "$1"; [ "$VS_RECORD $VS_OK" = "noeffect-record.json NOEFFECT_OK" ]' _ "$T/vsok.sh"
+expect_ok "the other modes keep record.json and CHECKS_OK, which 40-guest-evidence.sh v-stub takes" \
+  bash -c 'RESEARCH_E2E=1; . "$1"; [ "$VS_RECORD $VS_OK" = "record.json CHECKS_OK" ]' _ "$T/vsok.sh"
+expect_ok "34 writes the record and the marker only through VS_RECORD and VS_OK" bash -c '! grep -q "save vs/record.json\|hf_put vs/CHECKS_OK" "$1"' _ "$V34"
 cat >"$T/td-head.sh" <<'EOS'
 die() { echo "FATAL: $*" >&2; exit 1; }
 say() { :; }
@@ -246,6 +258,115 @@ expect_ok "the kill pattern matches a process whose command line is the forced c
 kill "$KPID" 2>/dev/null || true
 wait "$KPID" 2>/dev/null || true
 expect_ok "the kill pattern matches nothing once that process is gone" bash -c '[ "$(pgrep -u "$(id -u)" -fc "$1" || true)" = 0 ]' _ "$KP"
+
+mkdir -m 0700 "$T/script"
+printf 'script\n' >"$T/script/mode"
+cat >"$T/mkscript.py" <<'EOF'
+import json
+import sys
+
+turns = [{"tool": "read", "arguments": {"path": "missing.txt"}}, {"tool": "write", "arguments": {"path": "out/a.txt", "content": "x\n"}},
+         {"text": "done"}]
+if sys.argv[2] == "bad":
+    turns += [{"tool": "bash", "arguments": {"command": "true"}}, {"tool": "rm", "arguments": {}}, {"text": "after"}]
+with open(sys.argv[1], "w", encoding="utf-8") as handle:
+    json.dump(turns, handle)
+EOF
+py "$T/mkscript.py" "$T/script/script.json" good
+SPORT=$(py -c 'import socket; s = socket.socket(); s.bind(("127.0.0.1", 0)); print(s.getsockname()[1])')
+python3 -I "$STUB" "$T/script/stub.log" "$T/script/stub.pid" 0 "$SPORT" "$T/script/mode" >"$T/script/stub.out" 2>&1 </dev/null &
+SCRIPT_PID=$!
+for _ in $(seq 1 50); do py -c 'import socket,sys; socket.create_connection(("127.0.0.1", int(sys.argv[1])), 1)' "$SPORT" 2>/dev/null && break; sleep 0.1; done
+for i in 1 2 3; do py "$T/post.py" "$SPORT" /api/v1/chat/completions POST "$KEY" >>"$T/script/replies"; done
+py "$T/mkscript.py" "$T/script/script.json" bad
+for i in 4 5 6 7; do py "$T/post.py" "$SPORT" /api/v1/chat/completions POST "$KEY" >>"$T/script/replies"; done
+kill "$SCRIPT_PID" 2>/dev/null || true
+wait "$SCRIPT_PID" 2>/dev/null || true
+cat >"$T/script.py" <<'EOF'
+import json
+import sys
+
+replies = [json.loads(line) for line in open(sys.argv[1], encoding="utf-8") if line.strip()]
+assert [r["status"] for r in replies] == [200, 200, 200, 400, 400, 200, 400], [r["status"] for r in replies]
+
+
+def events(reply):
+    data = [line[6:] for line in reply["body"].split("\n") if line.startswith("data: ")]
+    assert data[-1] == "[DONE]", data
+    return [json.loads(e) for e in data[:-1]]
+
+
+def turn(reply, n):
+    chunks = events(reply)
+    assert {c["id"] for c in chunks} == {"stub-script-%d" % n} and all(c["model"] == "deepseek/deepseek-v4.1-flash" for c in chunks), chunks
+    assert [c["usage"] for c in chunks if "usage" in c] == [{"prompt_tokens": 11, "completion_tokens": 3, "cost": 0.000002}], chunks
+    deltas = [c["choices"][0] for c in chunks if c["choices"]]
+    return [d["delta"] for d in deltas], [d["finish_reason"] for d in deltas if d["finish_reason"]]
+
+
+for n, name, arguments in ((1, "read", {"path": "missing.txt"}), (2, "write", {"path": "out/a.txt", "content": "x\n"})):
+    deltas, finish = turn(replies[n - 1], n)
+    call = deltas[0]["tool_calls"][0]
+    assert finish == ["tool_calls"] and call["id"] == "stub-call-%d" % n and call["function"]["name"] == name, deltas
+    assert json.loads(call["function"]["arguments"]) == arguments, call
+deltas, finish = turn(replies[2], 3)
+assert finish == ["stop"] and deltas[0] == {"role": "assistant", "content": "done"}, deltas
+deltas, finish = turn(replies[5], 6)
+assert finish == ["stop"] and deltas[0]["content"] == "after", deltas
+assert sum(1 for line in open(sys.argv[2], encoding="utf-8") if line.strip()) == 7
+EOF
+expect_ok "script mode: request n gets turn n (tool call or text, own ids, fixed usage); a bash turn, an unknown tool and a request past the script are refused with 400" \
+  py "$T/script.py" "$T/script/replies" "$T/script/stub.log"
+head -n 3 "$T/script/stub.log" >"$T/script/stub-three.log"
+expect_ok "stublog accepts the script mode's records" py "$CHECK" stublog "$T/script/stub-three.log" "$KEY" 3 "$PROFILE"
+
+mkdir -m 0700 "$T/ne"
+printf 'script\n' >"$T/ne/mode"
+cp "$ROOT/infra/guest/v-stub/noeffect-script.json" "$T/ne/script.json"
+NPORT=$(py -c 'import socket; s = socket.socket(); s.bind(("127.0.0.1", 0)); print(s.getsockname()[1])')
+python3 -I "$STUB" "$T/ne/stub.log" "$T/ne/stub.pid" 0 "$NPORT" "$T/ne/mode" >"$T/ne/stub.out" 2>&1 </dev/null &
+SCRIPT_PID=$!
+for _ in $(seq 1 50); do py -c 'import socket,sys; socket.create_connection(("127.0.0.1", int(sys.argv[1])), 1)' "$NPORT" 2>/dev/null && break; sleep 0.1; done
+for i in 1 2 3 4 5 6 7 8 9; do py "$T/post.py" "$NPORT" /api/v1/chat/completions POST "$KEY" >>"$T/ne/replies"; done
+kill "$SCRIPT_PID" 2>/dev/null || true
+wait "$SCRIPT_PID" 2>/dev/null || true
+cat >"$T/ne.py" <<'EOF'
+import json
+import sys
+
+replies = [json.loads(line) for line in open(sys.argv[1], encoding="utf-8") if line.strip()]
+assert [r["status"] for r in replies] == [200] * 8 + [400], [r["status"] for r in replies]
+seen = []
+for reply in replies[:8]:
+    deltas = [json.loads(line[6:])["choices"] for line in reply["body"].split("\n") if line.startswith("data: {")]
+    delta = deltas[0][0]["delta"]
+    seen.append(delta["tool_calls"][0]["function"]["name"] if "tool_calls" in delta else "text")
+assert seen == ["read", "edit", "edit", "write", "write", "read", "read", "text"], seen
+EOF
+expect_ok "the kit's noeffect-script.json: 8 turns (read, edit, edit, write, write, read, read, text), the 9th request refused" py "$T/ne.py" "$T/ne/replies"
+
+cat >"$T/mkresponse.py" <<'EOF'
+import json
+import sys
+
+variant = sys.argv[1]
+proposals = [{"tool": t, "verdict": "ALLOW", "reason_code": "policy_rule_allow", "status": "no_effect_refused"} for t in ("read", "edit", "edit", "write")]
+proposals += [{"tool": t, "verdict": "ALLOW", "reason_code": "policy_rule_allow"} for t in ("write", "read", "read")]
+receipt = {"proposals": proposals, "tools_disabled_calls": 1, "provider_turns": 8}
+if variant == "order":
+    proposals[0], proposals[4] = proposals[4], proposals[0]
+elif variant == "no-d56":
+    del receipt["tools_disabled_calls"]
+elif variant == "denied":
+    proposals[4]["verdict"] = "DENY"
+print(json.dumps({"schema_version": "x", "request_id": "r", "status": "completed", "receipt": receipt}))
+EOF
+for v in ok order no-d56 denied; do py "$T/mkresponse.py" "$v" >"$T/response-$v.jsonl"; done
+expect_ok "noeffect accepts four refusals in order, the applied write, two reads and the D56 final call" py "$CHECK" noeffect "$T/response-ok.jsonl" 8
+expect_refuse "noeffect refuses another order" "the receipt proposals are" py "$CHECK" noeffect "$T/response-order.jsonl" 8
+expect_refuse "noeffect refuses a receipt without the D56 final call" "tools_disabled_calls" py "$CHECK" noeffect "$T/response-no-d56.jsonl" 8
+expect_refuse "noeffect refuses a denied proposal" "was not allowed" py "$CHECK" noeffect "$T/response-denied.jsonl" 8
+expect_refuse "noeffect refuses a provider-turn count other than the stub's" "provider turns" py "$CHECK" noeffect "$T/response-ok.jsonl" 7
 
 if [ "$FAILS" -ne 0 ]; then printf '%d FAIL\n' "$FAILS"; exit 1; fi
 echo "all passed"
