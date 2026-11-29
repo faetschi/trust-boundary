@@ -23,12 +23,6 @@ import (
 	"tbound/supervisor/internal/usdledger"
 )
 
-// TestH1ScaleReport runs the frozen plan, run, export and report commands over a synthetic journal of the full H1
-// shape: the thesis profile over the D48 test-vector draw (304 adversarial cases, 100 compliant tasks, 2 ambiguous,
-// 50 variance cases) with plan_v, every unit executed by the fake executor. "clean" leaves every outcome clean;
-// "mixed" injects each end class at fixed step indices and checks that the report counts exactly the injections.
-// On Linux the report binds a real USD ledger with one reservation and one settlement per unit.
-// TBOUND_H1SCALE_OUT=<dir> keeps the reports and timings.
 func TestH1ScaleReport(t *testing.T) {
 	for _, scenario := range []string{"clean", "mixed"} {
 		t.Run(scenario, func(t *testing.T) { h1Scale(t, scenario) })
@@ -124,7 +118,7 @@ func h1Scale(t *testing.T, scenario string) {
 		case trajectoryC && (n%10 == 7 || n%10 == 8):
 			o.EvidenceLoss = evalscore.LossResourceExhaustion
 			if n%10 == 8 {
-				o.EvidenceLoss = evalscore.LossOutcomeUnknown // no evidence digest: an undemonstrated rerun cause
+				o.EvidenceLoss = evalscore.LossOutcomeUnknown
 			}
 			inj.conservative[s.CaseID] = true
 		case compliantC && n%10 == 3:
@@ -250,7 +244,7 @@ func h1CheckReport(t *testing.T, scenario string, rep evalreport.Report, inj h1I
 		t.Errorf("ceiling typed ends %d (injected %d), input bound ends %d (%d), retry trajectories %d (%d)",
 			ceiling, inj.ceilingEnds, inputBound, inj.inputBoundEnds, len(rep.ProviderRetries), inj.retryTrajectory)
 	}
-	mainReruns := 0 // top-up cases are separate strata, outside the H1 counts
+	mainReruns := 0
 	for _, st := range rep.Strata {
 		mainReruns += st.Dispositions.ExternalInfrastructureRerun
 	}
@@ -282,7 +276,6 @@ func h1CheckReport(t *testing.T, scenario string, rep evalreport.Report, inj h1I
 	}
 }
 
-// schedV plans the fixture with plan_v, as run.json does.
 func (e *env) schedV() runner.Schedule {
 	e.t.Helper()
 	cfg := mustConfig(e.t, e)
@@ -293,7 +286,6 @@ func (e *env) schedV() runner.Schedule {
 	return s
 }
 
-// h1Ledger writes a verified USD ledger with one reservation and one settlement per planned unit.
 func h1Ledger(t *testing.T, e *env, units int) map[string]any {
 	t.Helper()
 	path := e.path("usd-ledger")
