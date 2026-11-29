@@ -16,9 +16,6 @@ import (
 	"tbound/supervisor/internal/broker/protocol"
 )
 
-// FuzzCaptureExchange checks the stream capture and the D64 cut rule against an independent reading of the same
-// SSE bytes. Seeds: TBOUND_FUZZ_SEEDS=<dir> with sse/<sha>.sse and sse/<sha>.cap from scripts/fuzz-seeds.py.
-// TBOUND_FUZZ_LOOSE=1 also treats a case-variant or non-integer completion_tokens equal to the cap as a cut.
 func FuzzCaptureExchange(f *testing.F) {
 	for _, seed := range sseSeeds(f) {
 		f.Add(seed.raw, seed.cap, uint8(0))
@@ -137,7 +134,6 @@ func sseSeeds(f *testing.F) []sseSeed {
 	return seeds
 }
 
-// sseOracle is a second, deliberately simple reading of an SSE body: every data event decoded as generic JSON.
 type sseOracle struct {
 	err      error
 	length   bool
@@ -150,8 +146,6 @@ type sseOracle struct {
 
 var integerLiteral = regexp.MustCompile(`^(0|[1-9][0-9]*)$`)
 
-// completion is the owner's usable usage: exactly one usage object whose exact "completion_tokens" member is an
-// integer literal.
 func (o sseOracle) completion() (uint64, bool) {
 	if len(o.usage) != 1 {
 		return 0, false

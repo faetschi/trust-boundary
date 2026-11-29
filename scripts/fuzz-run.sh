@@ -1,9 +1,6 @@
 #!/bin/sh
-# Run one Go fuzz target from a prebuilt, instrumented test binary at low priority.
-# Usage: fuzz-run.sh BINARY SEEDS_DIR WORK_DIR TARGET FUZZTIME [WORKERS]
-# Build the binary with: go test -c -tags fuzz -fuzz=<any target> ./cmd/tbound (GOOS=linux to cross-compile).
-# A failing input lands in WORK_DIR/testdata/fuzz/TARGET; the corpus grown so far stays in WORK_DIR/cache.
 set -eu
+[ $# -ge 5 ] || { echo "usage: fuzz-run.sh BINARY SEEDS_DIR WORK_DIR TARGET FUZZTIME [WORKERS]; build BINARY with go test -c -tags fuzz -fuzz=<target>" >&2; exit 2; }
 binary=$1 seeds=$2 work=$3 target=$4 fuzztime=$5 workers=${6:-2}
 mkdir -p "$work/cache"
 cd "$work"

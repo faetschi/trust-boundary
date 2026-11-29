@@ -1,11 +1,11 @@
-// Reference vectors from Node itself, for the durable read's decode and size format (FuzzDurableRead's oracle check).
-// Usage: node fuzz-node-vectors.mjs OUT_DIR
-// utf8.txt: "<input hex> <Buffer.toString('utf-8') hex>" per line. formatsize.txt: "<bytes> <formatSize(bytes)>" per line.
-// formatSize is pi-coding-agent 0.87.1 dist/core/tools/truncate.js formatSize, copied; no Pi code is loaded.
 import { writeFileSync } from "node:fs";
 import { join } from "node:path";
 
 const out = process.argv[2];
+if (!out) {
+  console.error("usage: node fuzz-node-vectors.mjs OUT_DIR (writes utf8.txt and formatsize.txt; formatSize is copied from pi-coding-agent 0.87.1 truncate.js, no Pi code is loaded)");
+  process.exit(2);
+}
 const edges = [0x00, 0x41, 0x7f, 0x80, 0x8f, 0x90, 0x9f, 0xa0, 0xbf, 0xc0, 0xc1, 0xc2, 0xdf, 0xe0, 0xe1, 0xec, 0xed, 0xee,
   0xef, 0xf0, 0xf1, 0xf3, 0xf4, 0xf5, 0xff];
 const lines = [];

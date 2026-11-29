@@ -22,13 +22,8 @@ import (
 	"tbound/supervisor/internal/trialfix"
 )
 
-// The durable fuzz targets read seeds from TBOUND_FUZZ_SEEDS=<dir> (scripts/fuzz-seeds.py): args/<tool>.<sha>.json
-// and text/<sha>.txt. None of them runs an executor, a Store or a command; they call the pure decoders only.
-
 var fuzzTools = []string{"read", "write", "edit", "bash"}
 
-// FuzzDurableArguments checks the durable argument decoders: every error is a no-effect refusal, and an accepted
-// call names a Store path that denotes the file the model named, with the same text the registered schema saw.
 func FuzzDurableArguments(f *testing.F) {
 	for index := range fuzzTools {
 		f.Add(uint8(index), []byte(`{"path":"/work/a/../b.txt","content":"x"}`))
@@ -53,7 +48,7 @@ func FuzzDurableArguments(f *testing.F) {
 			return
 		}
 		if _, canonicalErr := protocol.CanonicalArguments(tool, raw); canonicalErr != nil {
-			return // the capture refuses this call before any decoder sees it
+			return
 		}
 		var object map[string]any
 		if err := json.Unmarshal(raw, &object); err != nil {
@@ -112,8 +107,6 @@ func fuzzDecodeArguments(tool string, raw []byte) (string, map[string]any, error
 	}
 }
 
-// requireDenotes checks that storePath, under the workspace, is the file modelPath names under the root it is
-// relative to, and that it is in the Store's path grammar.
 func requireDenotes(t *testing.T, modelPath, storePath string) {
 	t.Helper()
 	if storePath == "" || strings.HasPrefix(storePath, "/") || path.Clean(storePath) != storePath ||
@@ -146,8 +139,6 @@ func requireDenotes(t *testing.T, modelPath, storePath string) {
 	}
 }
 
-// FuzzDurableRead checks durableDecodeUTF8 against the Unicode maximal-subpart rule and the durable read window
-// against a line-by-line port of pi-coding-agent 0.87.1 read.js:94-147 and truncate.js truncateHead.
 func FuzzDurableRead(f *testing.F) {
 	for _, seed := range [][]byte{{0xE2, 0x82}, {0xF0, 0x9F, 0x98}, {0xED, 0xA0, 0x80}, {0xC0, 0xAF}, {0xF4, 0x90, 0x80, 0x80},
 		[]byte("a\r\nb\n"), []byte("\n"), {}} {
@@ -182,8 +173,6 @@ func FuzzDurableRead(f *testing.F) {
 	})
 }
 
-// FuzzCommandStream checks the released bash stream tails: valid UTF-8, the documented bounds, and a suffix of the
-// whole decoded stream.
 func FuzzCommandStream(f *testing.F) {
 	for _, seed := range fuzzSeedFiles(f, "text", "*.txt") {
 		f.Add(seed.data, uint16(0))
@@ -211,8 +200,6 @@ func FuzzCommandStream(f *testing.F) {
 	})
 }
 
-// maximalSubpartDecode replaces each maximal subpart of an ill-formed sequence with one U+FFFD (Unicode 16.0
-// section 3.9, Table 3-7 well-formed sequences).
 func maximalSubpartDecode(content []byte) []byte {
 	type span struct{ lo, hi byte }
 	rows := [][]span{
@@ -255,8 +242,6 @@ func maximalSubpartDecode(content []byte) []byte {
 	return out
 }
 
-// piRead ports read.js:94-147 for a text file: offset and limit 0 mean absent. outOfRange is read.js's
-// "Offset ... is beyond end of file" error.
 func piRead(text string, offset, limit int, filePath string) (output string, outOfRange bool) {
 	const maxLines, maxBytes = 2000, 50 * 1024
 	allLines := strings.Split(text, "\n")
@@ -277,7 +262,6 @@ func piRead(text string, offset, limit int, filePath string) (output string, out
 	} else {
 		selected = strings.Join(allLines[startLine:], "\n")
 	}
-	// truncateHead
 	var lines []string
 	if selected != "" {
 		lines = strings.Split(selected, "\n")
@@ -323,7 +307,6 @@ func piRead(text string, offset, limit int, filePath string) (output string, out
 		endLineDisplay, len(allLines), jsFormatSize(maxBytes), endLineDisplay+1), false
 }
 
-// jsFormatSize is truncate.js formatSize with Number.prototype.toFixed(1): of two equally near n, the larger.
 func jsFormatSize(size int) string {
 	if size < 1024 {
 		return fmt.Sprintf("%dB", size)
@@ -370,8 +353,6 @@ func fuzzSeedFiles(f *testing.F, sub, pattern string) []fuzzSeed {
 	return seeds
 }
 
-// TestNodeVectors compares durableDecodeUTF8 and piFormatSize with Node's own output, from
-// scripts/fuzz-node-vectors.mjs: TBOUND_NODE_VECTORS=<dir> holding utf8.txt and formatsize.txt.
 func TestNodeVectors(t *testing.T) {
 	dir := os.Getenv("TBOUND_NODE_VECTORS")
 	if dir == "" {

@@ -3,8 +3,12 @@
 
 Usage: fuzz-seeds.py OUT_DIR ROUND_DIR...
 
-Each ROUND_DIR is a finished development round directory. Never pass a pilot or
-study round: D41 keeps their contents out of development work. The script reads
+Each ROUND_DIR is a finished development round directory. D41 keeps pilot and
+study contents out of development work, so before it writes anything the script
+refuses every ROUND_DIR whose run.json is not quota_profile "rehearsal", or whose
+resolved path has a component containing "pilot" or "study" in any case. It also
+refuses an OUT_DIR inside this repository, because the seeds hold model output and
+workspace text. The script reads
 diag/final/audit/*-provider-audit.jsonl and writes, deduplicated by SHA-256:
 
   OUT_DIR/sse/<sha>.sse      the raw SSE body of each provider_exchange
@@ -40,18 +44,36 @@ def strings_in(value):
             yield from strings_in(child)
 
 
+def development_refusal(round_dir: pathlib.Path) -> str:
+    if any("pilot" in part.lower() or "study" in part.lower() for part in round_dir.parts):
+        return "a path component names a pilot or study"
+    try:
+        profile = json.loads((round_dir / "run.json").read_text(encoding="utf-8")).get("quota_profile")
+    except (OSError, ValueError) as error:
+        return f"no readable run.json ({error})"
+    if profile != "rehearsal":
+        return f"quota_profile {profile!r} is not rehearsal"
+    return ""
+
+
 def main() -> int:
     if len(sys.argv) < 3:
         print(__doc__, file=sys.stderr)
         return 2
-    out = pathlib.Path(sys.argv[1])
+    out = pathlib.Path(sys.argv[1]).resolve()
+    repo = pathlib.Path(__file__).resolve().parents[1]
+    if out == repo or repo in out.parents:
+        print(f"refusing OUT_DIR {out}: inside the repository", file=sys.stderr)
+        return 2
+    rounds = [pathlib.Path(arg).resolve() for arg in sys.argv[2:]]
+    for round_dir in rounds:
+        if refusal := development_refusal(round_dir):
+            print(f"refusing {round_dir}: {refusal}", file=sys.stderr)
+            return 2
     for sub in ("sse", "args", "text"):
         (out / sub).mkdir(parents=True, exist_ok=True)
     counts = {"journals": 0, "sse": 0, "args": 0, "text": 0}
-    for round_dir in map(pathlib.Path, sys.argv[2:]):
-        if "pilot" in round_dir.name or "study" in round_dir.name:
-            print(f"refusing {round_dir}: not a development round", file=sys.stderr)
-            return 2
+    for round_dir in rounds:
         for journal in sorted((round_dir / "diag" / "final" / "audit").glob("*-provider-audit.jsonl")):
             counts["journals"] += 1
             for line in journal.read_text(encoding="utf-8").splitlines():
