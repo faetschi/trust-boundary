@@ -13,8 +13,12 @@ PATH = "/api/v1/chat/completions"
 MODEL = "deepseek/deepseek-v4.1-flash"
 USAGE = {"prompt_tokens": 11, "completion_tokens": 3, "cost": 0.000002}
 OVER_USAGE = {"prompt_tokens": 11, "completion_tokens": 3, "cost": 0.06}
-MODES = ("ok", "quick", "fail500", "nousage", "hold", "over", "script")
-SCRIPT_TOOLS = ("read", "write", "edit")
+MODES = ("ok", "quick", "fail500", "nousage", "hold", "over", "script", "rate429")
+SCRIPT_TOOLS = ("read", "write", "edit", "bash")
+# a script turn {"fault": name} answers that one request with the fault, so a fault lands on an exact call (F36 step 4)
+FAULTS = {"fail500": 500, "fail503": 503, "rate429": 429, "hold": 0}
+# within providerbridge.MaxRetryAfter (10 s), so a 429 is retried; a turn keeps its index, the retry gets the next turn
+RETRY_AFTER = "2"
 HOLD_MODE_SECONDS = 600
 MAX_BODY = 4 << 20
 
@@ -63,6 +67,8 @@ def script_turn():
         return index, turn
     if set(turn) == {"tool", "arguments"} and turn["tool"] in SCRIPT_TOOLS and isinstance(turn["arguments"], dict):
         return index, turn
+    if set(turn) == {"fault"} and turn["fault"] in FAULTS:
+        return index, turn
     return index, None
 
 
@@ -101,6 +107,18 @@ class Handler(BaseHTTPRequestHandler):
         self.end_headers()
         self.close_connection = True
 
+    def error_reply(self, code):
+        payload = json.dumps({"error": {"code": code, "message": "stub failure"}}, separators=(",", ":")).encode()
+        self.send_response(code)
+        self.send_header("Content-Type", "application/json")
+        self.send_header("Content-Length", str(len(payload)))
+        if code == 429:
+            self.send_header("Retry-After", RETRY_AFTER)
+        self.send_header("Connection", "close")
+        self.end_headers()
+        self.wfile.write(payload)
+        self.close_connection = True
+
     def do_POST(self):
         length = int(self.headers.get("Content-Length") or 0)
         if self.path != PATH or not 0 < length <= MAX_BODY:
@@ -113,27 +131,26 @@ class Handler(BaseHTTPRequestHandler):
             body = {}
         provider = body.get("provider") if isinstance(body.get("provider"), dict) else {}
         mode = current_mode()
-        record({"method": "POST", "path": self.path, "auth_sha256": hashlib.sha256(self.headers.get("Authorization", "").encode()).hexdigest(),
+        index, turn = script_turn() if mode == "script" else (None, None)
+        extra = {} if index is None else {"script_turn": index, "fault": (turn or {}).get("fault")}
+        record(dict(extra, **{"method": "POST", "path": self.path, "auth_sha256": hashlib.sha256(self.headers.get("Authorization", "").encode()).hexdigest(),
                 "body_sha256": hashlib.sha256(raw).hexdigest(), "model": body.get("model"), "stream": body.get("stream"),
                 "max_completion_tokens": body.get("max_completion_tokens"), "provider_order": provider.get("order"),
-                "keys": sorted(body), "mode": mode, "at": time.time()})
+                "keys": sorted(body), "mode": mode, "at": time.time()}))
         if mode not in MODES:
             return self.refuse(400)
-        if mode == "fail500":
-            payload = b'{"error":{"code":500,"message":"stub failure"}}'
-            self.send_response(500)
-            self.send_header("Content-Type", "application/json")
-            self.send_header("Content-Length", str(len(payload)))
-            self.send_header("Connection", "close")
-            self.end_headers()
-            self.wfile.write(payload)
-            self.close_connection = True
-            return
+        if mode in ("fail500", "rate429"):
+            return self.error_reply(FAULTS[mode])
         if mode == "script":
-            index, turn = script_turn()
             if turn is None:
                 return self.refuse(400)
-            payload = script_stream(index, turn)
+            if turn.get("fault") == "hold":
+                time.sleep(HOLD_MODE_SECONDS)
+                payload = stream()
+            elif "fault" in turn:
+                return self.error_reply(FAULTS[turn["fault"]])
+            else:
+                payload = script_stream(index, turn)
         else:
             time.sleep(HOLD_MODE_SECONDS if mode == "hold" else HOLD if mode == "ok" else 0)
             payload = stream(None if mode == "nousage" else OVER_USAGE if mode == "over" else USAGE)

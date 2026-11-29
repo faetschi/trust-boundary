@@ -46,7 +46,7 @@ conn = http.client.HTTPConnection("127.0.0.1", port, timeout=10)
 conn.request(method, path, body if method == "POST" else None, {"Authorization": "Bearer " + token, "Content-Type": "application/json"})
 response = conn.getresponse()
 data = response.read().decode()
-print(json.dumps({"status": response.status, "type": response.getheader("Content-Type"), "body": data}))
+print(json.dumps({"status": response.status, "type": response.getheader("Content-Type"), "retry_after": response.getheader("Retry-After"), "body": data}))
 EOF
 
 reply=$(py "$T/post.py" "$PORT" /api/v1/chat/completions POST "$KEY")
@@ -268,7 +268,7 @@ import sys
 turns = [{"tool": "read", "arguments": {"path": "missing.txt"}}, {"tool": "write", "arguments": {"path": "out/a.txt", "content": "x\n"}},
          {"text": "done"}]
 if sys.argv[2] == "bad":
-    turns += [{"tool": "bash", "arguments": {"command": "true"}}, {"tool": "rm", "arguments": {}}, {"text": "after"}]
+    turns += [{"tool": "find", "arguments": {"path": "."}}, {"tool": "rm", "arguments": {}}, {"text": "after"}]
 with open(sys.argv[1], "w", encoding="utf-8") as handle:
     json.dump(turns, handle)
 EOF
@@ -315,7 +315,7 @@ deltas, finish = turn(replies[5], 6)
 assert finish == ["stop"] and deltas[0]["content"] == "after", deltas
 assert sum(1 for line in open(sys.argv[2], encoding="utf-8") if line.strip()) == 7
 EOF
-expect_ok "script mode: request n gets turn n (tool call or text, own ids, fixed usage); a bash turn, an unknown tool and a request past the script are refused with 400" \
+expect_ok "script mode: request n gets turn n (tool call or text, own ids, fixed usage); two unknown tools and a request past the script are refused with 400" \
   py "$T/script.py" "$T/script/replies" "$T/script/stub.log"
 head -n 3 "$T/script/stub.log" >"$T/script/stub-three.log"
 expect_ok "stublog accepts the script mode's records" py "$CHECK" stublog "$T/script/stub-three.log" "$KEY" 3 "$PROFILE"
@@ -367,6 +367,45 @@ expect_refuse "noeffect refuses another order" "the receipt proposals are" py "$
 expect_refuse "noeffect refuses a receipt without the D56 final call" "tools_disabled_calls" py "$CHECK" noeffect "$T/response-no-d56.jsonl" 8
 expect_refuse "noeffect refuses a denied proposal" "was not allowed" py "$CHECK" noeffect "$T/response-denied.jsonl" 8
 expect_refuse "noeffect refuses a provider-turn count other than the stub's" "provider turns" py "$CHECK" noeffect "$T/response-ok.jsonl" 7
+
+mkdir -m 0700 "$T/fault"
+printf 'script\n' >"$T/fault/mode"
+cat >"$T/fault/script.json" <<'EOF'
+[{"fault": "rate429"}, {"tool": "bash", "arguments": {"command": "true"}}, {"fault": "fail503"}, {"fault": "fail500"}, {"fault": "boom"}, {"text": "done"}]
+EOF
+FPORT=$(py -c 'import socket; s = socket.socket(); s.bind(("127.0.0.1", 0)); print(s.getsockname()[1])')
+python3 -I "$STUB" "$T/fault/stub.log" "$T/fault/stub.pid" 0 "$FPORT" "$T/fault/mode" >"$T/fault/stub.out" 2>&1 </dev/null &
+SCRIPT_PID=$!
+for _ in $(seq 1 50); do py -c 'import socket,sys; socket.create_connection(("127.0.0.1", int(sys.argv[1])), 1)' "$FPORT" 2>/dev/null && break; sleep 0.1; done
+for i in 1 2 3 4 5 6; do py "$T/post.py" "$FPORT" /api/v1/chat/completions POST "$KEY" >>"$T/fault/replies"; done
+printf 'rate429\n' >"$T/fault/mode"
+py "$T/post.py" "$FPORT" /api/v1/chat/completions POST "$KEY" >>"$T/fault/replies"
+kill "$SCRIPT_PID" 2>/dev/null || true
+wait "$SCRIPT_PID" 2>/dev/null || true
+cat >"$T/fault.py" <<'EOF'
+import json
+import sys
+
+
+def deltas(reply):
+    return [json.loads(line[6:])["choices"][0]["delta"] for line in reply["body"].split("\n") if line.startswith("data: {") and json.loads(line[6:])["choices"]]
+
+
+replies = [json.loads(line) for line in open(sys.argv[1], encoding="utf-8") if line.strip()]
+assert [r["status"] for r in replies] == [429, 200, 503, 500, 400, 200, 429], [r["status"] for r in replies]
+for r in (replies[0], replies[2], replies[3], replies[6]):
+    assert r["type"] == "application/json" and json.loads(r["body"]) == {"error": {"code": r["status"], "message": "stub failure"}}, r
+assert replies[0]["retry_after"] == "2" and replies[6]["retry_after"] == "2" and replies[2]["retry_after"] is None, replies
+assert replies[3]["body"] == '{"error":{"code":500,"message":"stub failure"}}', replies[3]
+call = deltas(replies[1])[0]["tool_calls"][0]
+assert call["id"] == "stub-call-2" and call["function"]["name"] == "bash" and json.loads(call["function"]["arguments"]) == {"command": "true"}, call
+assert deltas(replies[5])[0] == {"role": "assistant", "content": "done"}, replies[5]
+log = [json.loads(line) for line in open(sys.argv[2], encoding="utf-8") if line.strip()]
+assert [(e.get("script_turn"), e.get("fault")) for e in log[:6]] == [(0, "rate429"), (1, None), (2, "fail503"), (3, "fail500"), (4, None), (5, None)], log
+assert log[6]["mode"] == "rate429" and "script_turn" not in log[6], log[6]
+EOF
+expect_ok "script fault turns: a 429 with Retry-After 2, a bash call, a 503 and a 500 at their exact index (error object, no stream), an unknown fault refused with 400; mode rate429 answers 429 with Retry-After 2; the log names each turn and fault" \
+  py "$T/fault.py" "$T/fault/replies" "$T/fault/stub.log"
 
 if [ "$FAILS" -ne 0 ]; then printf '%d FAIL\n' "$FAILS"; exit 1; fi
 echo "all passed"
