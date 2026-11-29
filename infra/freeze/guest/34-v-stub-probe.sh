@@ -171,7 +171,8 @@ td_vclean() {
 }
 td_stub() {
   if ! hf_has vs/stub.log && G "test -s $STUB_DIR/stub.log"; then G "cat $STUB_DIR/stub.log" | tr -d '\r' | save vs/stub.log; fi
-  G "sudo -n pkill -f '$STUB_DIR/[i]nject.sh' || true; if test -f $STUB_DIR/stub.pid; then kill \$(cat $STUB_DIR/stub.pid) 2>/dev/null || true; fi; sleep 1; rm -f $STUB_DIR/stub.py $STUB_DIR/stub.pid $STUB_DIR/stub.log $STUB_DIR/stub.out $STUB_DIR/mode $STUB_DIR/script.json $STUB_DIR/inject.sh $STUB_DIR/inject.out; rmdir $STUB_DIR 2>/dev/null || true"
+  G "sudo -n pkill -f '$STUB_DIR/[i]nject.sh' || true"
+  G "if test -f $STUB_DIR/stub.pid; then kill \$(cat $STUB_DIR/stub.pid) 2>/dev/null || true; fi; sleep 1; rm -f $STUB_DIR/stub.py $STUB_DIR/stub.pid $STUB_DIR/stub.log $STUB_DIR/stub.out $STUB_DIR/mode $STUB_DIR/script.json $STUB_DIR/inject.sh $STUB_DIR/inject.out; rmdir $STUB_DIR 2>/dev/null || true"
   [ -z "$(G "ss -ltnH 'sport = :$STUB_PORT'" | tr -d '\r')" ] || die "port $STUB_PORT is still in use after the stub was stopped"
   [ "$(G "test -e $STUB_DIR && echo present || echo absent" | tr -d '\r')" = absent ] || die "$STUB_DIR is still on the guest"
   ok "stub upstream stopped, $STUB_DIR removed, port $STUB_PORT free"
