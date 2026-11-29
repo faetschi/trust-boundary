@@ -8,7 +8,13 @@
 FAULT_DIR=$(dirname -- "$FAULT_CELLS")
 FAULT_STOP="" FAULT_RAN=""
 
-fault_save_guest() { G "$1" | tr -d '\r' | save "vs/faults/$2"; }
+save_nonempty() {
+  local data
+  data=$(cat)
+  [ -n "$data" ] || data="# empty"
+  printf '%s\n' "$data" | save "$1"
+}
+fault_save_guest() { G "$1" | tr -d '\r' | save_nonempty "vs/faults/$2"; }
 
 # client_run until an answer line, as GovernedC.send does (governed_c.go 557-583): a lost answer (no line, non-zero exit)
 # and, on a resend, a busy answer are sent again under the same request id after 15 s, within 25 minutes.
@@ -66,7 +72,7 @@ fault_cell() {
   B_OPEN=1
   fault_send "$rid" "$case" "$role" || note "cell $cell: no answer line within the 25 minute resend window"
   if [ "$kind" = after ] && [ -s "$LOCAL_TMP/c.out" ]; then
-    tr -d '\r' <"$LOCAL_TMP/c.out" | save "vs/faults/$cell/answer-first.jsonl"
+    tr -d '\r' <"$LOCAL_TMP/c.out" | save_nonempty "vs/faults/$cell/answer-first.jsonl"
     if G "p=\$(systemctl show -p MainPID --value tbound-pi.service); case \$p in '' | 0 | *[!0-9]*) exit 3 ;; esac; sudo -n kill -KILL \$p"; then
       printf '%s after: SIGKILL of the service after the answer\n' "$(date -u +%FT%TZ)" >>"$LOCAL_TMP/sends.txt"
     else
@@ -83,8 +89,8 @@ fault_cell() {
     done
     fault_save_guest "cat $STUB_DIR/inject.out" "$cell/inject.out"
   fi
-  tr -d '\r' <"$LOCAL_TMP/c.out" | save "vs/faults/$cell/answer.jsonl"
-  save "vs/faults/$cell/sends.txt" <"$LOCAL_TMP/sends.txt"
+  tr -d '\r' <"$LOCAL_TMP/c.out" | save_nonempty "vs/faults/$cell/answer.jsonl"
+  save_nonempty "vs/faults/$cell/sends.txt" <"$LOCAL_TMP/sends.txt"
   tr -d '\r' <"$LOCAL_TMP/c.err" | save "vs/faults/$cell/client.err"
   fault_save_guest "cat $STUB_DIR/stub.log" "$cell/stub.log"
   fault_save_guest "sudo -n cat $VS_LEDGER" "$cell/ledger.jsonl"
@@ -96,7 +102,7 @@ fault_cell() {
   fault_save_guest "sudo -n find /var/lib/tbound/audit -type f -newermt '$t0 UTC' -exec cat {} +" "$cell/audit-records.jsonl"
   fault_save_guest "sudo -n find /var/lib/tbound /run/tbound-pi -xdev -name 'tbound-fault-*' -type f -exec sha256sum {} + || true" "$cell/effects.txt"
   fault_save_guest "sudo -n journalctl -u tbound-pi.service --since '$t0 UTC' --no-pager" "$cell/service-journal.txt"
-  podsvc "ps -a --format '{{.Names}} {{.Status}}'" | tr -d '\r' | save "vs/faults/$cell/podman-ps.txt"
+  podsvc "ps -a --format '{{.Names}} {{.Status}}'" | tr -d '\r' | save_nonempty "vs/faults/$cell/podman-ps.txt"
   fault_save_guest "systemctl is-active tbound-pi.socket tbound-pi.service || true" "$cell/units-after.txt"
   B_OPEN=0
   FAULT_RAN="$FAULT_RAN $cell"
