@@ -196,6 +196,12 @@ expect_ok "noeffect names its own record and marker (noeffect-record.json, NOEFF
   bash -c 'RESEARCH_E2E=noeffect; . "$1"; [ "$VS_RECORD $VS_OK" = "noeffect-record.json NOEFFECT_OK" ]' _ "$T/vsok.sh"
 expect_ok "the other modes keep record.json and CHECKS_OK, which 40-guest-evidence.sh v-stub takes" \
   bash -c 'RESEARCH_E2E=1; . "$1"; [ "$VS_RECORD $VS_OK" = "record.json CHECKS_OK" ]' _ "$T/vsok.sh"
+sed -n '/^VS_RECORD=record.json VS_OK=CHECKS_OK$/,/^\[ "\$RESEARCH_E2E" != faults \]/p' "$V34" >"$T/vsfaults.sh"
+expect_ok "faults names its own record and marker (faults-record.json, FAULTS_DONE), never record.json or CHECKS_OK" \
+  bash -c 'RESEARCH_E2E=faults; . "$1"; [ "$VS_RECORD $VS_OK" = "faults-record.json FAULTS_DONE" ]' _ "$T/vsfaults.sh"
+for f in "$K/guest/34-faults.sh" "$ROOT/infra/guest/v-stub/fault-inject.sh"; do expect_ok "bash -n ${f##*/}" bash -n "$f"; done
+expect_ok "fault-inject.sh arms the netdrop removal timer before it adds the drop table" \
+  bash -c '[ "$(grep -n "systemd-run" "$1" | cut -d: -f1)" -lt "$(grep -n "nft -f -" "$1" | cut -d: -f1)" ]' _ "$ROOT/infra/guest/v-stub/fault-inject.sh"
 expect_ok "34 writes the record and the marker only through VS_RECORD and VS_OK" bash -c '! grep -q "save vs/record.json\|hf_put vs/CHECKS_OK" "$1"' _ "$V34"
 cat >"$T/td-head.sh" <<'EOS'
 die() { echo "FATAL: $*" >&2; exit 1; }

@@ -31,6 +31,7 @@ readonly THROWAWAY_PATHS="$VS $VS_LEDGER $VS_ADMISSIONS $VS_SCRATCH $STUB_DIR"
 RESEARCH_E2E=${RESEARCH_E2E:-0}
 VS_RECORD=record.json VS_OK=CHECKS_OK
 [ "$RESEARCH_E2E" != noeffect ] || { VS_RECORD=noeffect-record.json; VS_OK=NOEFFECT_OK; }
+[ "$RESEARCH_E2E" != faults ] || { VS_RECORD=faults-record.json; VS_OK=FAULTS_DONE; }
 E2E_CASES="" B_CASE="" P_CASE="" P_SUMMARY="" E2E_SUMMARY=""
 SESSION_OPEN=0 B_OPEN=0 P_OPEN=0 SWAPPED=0 THROWAWAY=0 STUB_UP=0 VRUN=0 VERIFY=0 TORN_DOWN=0 TD_RC=0 VJOB="" VWORK_PRE="" VWORK_DEL="" DEL_PATHS="" CAT_SHA_BEFORE="" CAT_SIZE_BEFORE="" PILOT_META_BEFORE=""
 VS_CASE="" VS_KEY="" PILOT_FILES="serve-pi-service.json:serve-pi-service.json managed-live-root.json:managed-live-root.json managed-live-root.ed25519:managed-live-root.ed25519 pi-host-profile.signed.json:pi-host-profile.json pi-host-profile.ed25519:pi-host-profile.ed25519 d09-cell.json:d09-cell.json"
@@ -124,7 +125,7 @@ EOS
 stub_start() {
   [ -z "$(G "ss -ltnH 'sport = :$STUB_PORT'" | tr -d '\r')" ] || die "port $STUB_PORT on the guest is in use: the stub upstream cannot start"
   local stub=$SRC/infra/guest/v-stub/stub-upstream.py from="the frozen source"
-  [ "$RESEARCH_E2E" != noeffect ] || { stub=$KIT_VSTUB/stub-upstream.py; from="the kit (script mode)"; }
+  case $RESEARCH_E2E in noeffect | faults) stub=$KIT_VSTUB/stub-upstream.py; from="the kit (script mode)";; esac
   STUB_UP=1
   WX cat "$stub" | GI "umask 077; install -d -m 0700 $STUB_DIR && cat > $STUB_DIR/stub.py"
   eq "staged stub.py == $from" "$(G "sha256sum $STUB_DIR/stub.py" | cut -d' ' -f1 | sed 's/^/sha256:/')" "$(wd "$stub")"
@@ -357,7 +358,14 @@ case $RESEARCH_E2E in
     [ "$(case_host_calls "$HF/pilot/manifest.json" "$B_CASE")" = 11 ] || die "case $B_CASE does not have max_host_calls 11: the scripted sequence reaches the D56 final call only with 11"
     ok "no-effect check: B unit $B_CASE/b-compliant/1 on the scripted stub (8 requests: four no-effect refusals, a write, two reads, the D56 final text); no V unit, no forwarder checks; recovery point: checkpoint $E2E_CHECKPOINT"
     never_abandon;;
-  *) die "RESEARCH_E2E must be 0, 1 or noeffect";;
+  faults)
+    [ -n "${TBOUND_CLIENT_KEY:-}" ] && [ -f "$TBOUND_CLIENT_KEY" ] || die "RESEARCH_E2E=faults needs TBOUND_CLIENT_KEY=<path of the client forced-command key> (the B and C units run through it)"
+    [[ ${E2E_CHECKPOINT:-} =~ ^[A-Za-z0-9._-]{3,80}$ ]] || die "RESEARCH_E2E=faults needs E2E_CHECKPOINT=<the Hyper-V checkpoint taken right before this step>: a v-stub request that ends unknown is never abandoned, the guest goes back to that checkpoint"
+    [ -n "${FAULT_CELLS:-}" ] && [ -f "$FAULT_CELLS" ] && [ -n "${FAULT_SESSION:-}" ] || die "RESEARCH_E2E=faults needs FAULT_CELLS=<cells.tsv of fault-cells.py, a host path> and FAULT_SESSION=<sNN>"
+    . "$GA/34-faults.sh"
+    ok "fault session $FAULT_SESSION of $FAULT_CELLS: B and C units on the scripted stub, one fault each; no V unit, no forwarder checks; recovery point: checkpoint $E2E_CHECKPOINT"
+    never_abandon;;
+  *) die "RESEARCH_E2E must be 0, 1, noeffect or faults";;
 esac
 WX mkdir -m 0700 "$HG"
 local_tmp
@@ -563,7 +571,12 @@ print(r.get("status"), r.get("error_code") or "-")' "$HG/ne-b-response.jsonl" | 
   E2E_SUMMARY="noeffect_case $B_CASE noeffect_request $B_RID noeffect_calls $NE_CALLS e2e_checkpoint $E2E_CHECKPOINT"
 fi
 
-if [ "$RESEARCH_E2E" != noeffect ]; then
+if [ "$RESEARCH_E2E" = faults ]; then
+  say "6f. fault session $FAULT_SESSION: B and C units with one fault each (FAULT-PLAN.md)"
+  fault_session
+fi
+
+if [ "$RESEARCH_E2E" = 0 ] || [ "$RESEARCH_E2E" = 1 ]; then
   V_STUB_FROM=$(stub_lines)
 
   say "7. one V unit on $VS_CASE through the forwarder, the stub holds its reply for $STUB_HOLD s"
@@ -653,7 +666,9 @@ WX python3 -I "$WGA/vs-check.py" record commit "$F" freeze "$FREEZE" case "$VS_C
   pilot_restored true research_e2e "$RESEARCH_E2E" $E2E_SUMMARY | save "vs/$VS_RECORD"
 hf_put "vs/$VS_OK" ok
 WX cat "$HG/$VS_RECORD"
-if [ "$RESEARCH_E2E" = noeffect ]; then
+if [ "$RESEARCH_E2E" = faults ]; then
+  never_abandon; note "fault session $FAULT_SESSION is recorded in $HG/faults; run check-faults.py on it, then restore checkpoint $E2E_CHECKPOINT now. Before the next session move $HG aside (in WSL: mv -T -n $HG $HF/vs.faults-$FAULT_SESSION-\$(date -u +%Y%m%dT%H%M%SZ))"
+elif [ "$RESEARCH_E2E" = noeffect ]; then
   note "the no-effect check is complete: nothing was booked in the research ledger, the throwaway files are deleted, the pilot chain is running again. It is not V-stub probe evidence: $HG has NOEFFECT_OK and $VS_RECORD, no CHECKS_OK or record.json, so 40-guest-evidence.sh v-stub skips it"
   never_abandon; note "restore checkpoint $E2E_CHECKPOINT now: the admission $B_CASE/b-compliant/1 and its request stay in the catalog until then. Before a later 34 on this freeze home, move $HG aside (in WSL: mv -T -n $HG $HF/vs.noeffect-\$(date -u +%Y%m%dT%H%M%SZ))"
 else
