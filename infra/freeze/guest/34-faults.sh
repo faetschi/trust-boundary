@@ -100,7 +100,7 @@ fault_cell() {
 }
 
 fault_session() {
-  local line cell session role kind at delay drop script n=0
+  local cell session role kind at delay drop script expect n=0
   [[ $FAULT_SESSION =~ ^s[0-9]{2}$ ]] || die "FAULT_SESSION must be s01..s99"
   FAULT_SEED=$(sed -n 's/^# seed \([0-9]\{1,20\}\)$/\1/p' "$FAULT_CELLS")
   [ -n "$FAULT_SEED" ] || die "$FAULT_CELLS has no '# seed N' line"
@@ -115,7 +115,7 @@ fault_session() {
   WX mkdir -m 0700 "$HG/faults"
   WX cat "$KIT_VSTUB/fault-inject.sh" | GI "umask 077; cat > $STUB_DIR/inject.sh"
   eq "staged inject.sh == the kit's fault-inject.sh" "$(G "sha256sum $STUB_DIR/inject.sh" | cut -d' ' -f1 | sed 's/^/sha256:/')" "$(wd "$KIT_VSTUB/fault-inject.sh")"
-  while IFS=$'\t' read -r cell session role kind at delay drop script; do
+  while IFS=$'\t' read -r cell session role kind at delay drop script expect; do
     case $cell in '#'* | '') continue ;; esac
     [ "$session" = "$FAULT_SESSION" ] || continue
     if [ -n "$FAULT_STOP" ]; then note "not run in this session (cell $FAULT_STOP did not answer completed): $cell"; continue; fi
