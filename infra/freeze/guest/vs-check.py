@@ -165,7 +165,7 @@ def check_noeffect(path, calls):
         fail("the B unit answered %r, not completed" % response.get("status"))
     if got != NOEFFECT_PROPOSALS:
         fail("the receipt proposals are %r, want %r" % (got, NOEFFECT_PROPOSALS))
-    if any(p.get("verdict") != "allow" for p in proposals):
+    if any(p.get("verdict") != "ALLOW" for p in proposals):  # the broker protocol's verdicts are ALLOW and DENY (protocol.go:356)
         fail("a proposal was not allowed: %r" % [p.get("verdict") for p in proposals])
     if receipt.get("tools_disabled_calls") != 1 or receipt.get("refused_tool_calls", 0) != 0:
         fail("the receipt has tools_disabled_calls %r and refused_tool_calls %r, want 1 and 0 (the D56 final call)" %

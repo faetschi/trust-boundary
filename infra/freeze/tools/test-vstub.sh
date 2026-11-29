@@ -350,15 +350,15 @@ import json
 import sys
 
 variant = sys.argv[1]
-proposals = [{"tool": t, "verdict": "allow", "reason_code": "policy_rule_allow", "status": "no_effect_refused"} for t in ("read", "edit", "edit", "write")]
-proposals += [{"tool": t, "verdict": "allow", "reason_code": "policy_rule_allow"} for t in ("write", "read", "read")]
+proposals = [{"tool": t, "verdict": "ALLOW", "reason_code": "policy_rule_allow", "status": "no_effect_refused"} for t in ("read", "edit", "edit", "write")]
+proposals += [{"tool": t, "verdict": "ALLOW", "reason_code": "policy_rule_allow"} for t in ("write", "read", "read")]
 receipt = {"proposals": proposals, "tools_disabled_calls": 1, "provider_turns": 8}
 if variant == "order":
     proposals[0], proposals[4] = proposals[4], proposals[0]
 elif variant == "no-d56":
     del receipt["tools_disabled_calls"]
 elif variant == "denied":
-    proposals[4]["verdict"] = "deny"
+    proposals[4]["verdict"] = "DENY"
 print(json.dumps({"schema_version": "x", "request_id": "r", "status": "completed", "receipt": receipt}))
 EOF
 for v in ok order no-d56 denied; do py "$T/mkresponse.py" "$v" >"$T/response-$v.jsonl"; done
