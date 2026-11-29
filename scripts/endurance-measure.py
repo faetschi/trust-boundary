@@ -5,7 +5,7 @@ Usage: endurance-measure.py ROUNDS_TXT LOCAL_DIR OUT_JSON
 
 ROUNDS_TXT lists the rounds in order ("index carrier manifest round_dir ..."). Each round directory under LOCAL_DIR
 holds runs/pilot/journal.jsonl (the runner journal) and logs/condition1-{pre,post}.json (the guest's request, catalog
-and ledger counts). The script reads only those, the round's byte sizes and its rounds.status lines. A torn last
+and ledger counts). The script reads only those, the round's run.json, its byte sizes and its rounds.status lines. A torn last
 journal line of a round still running is skipped. It prints one table and writes OUT_JSON.
 
 It never reads case text: step ids are split into role and configuration, and the case id is dropped. OUT_JSON does
@@ -31,7 +31,7 @@ def percentile(values, q):
 def journal_stats(path: pathlib.Path) -> dict:
     kinds, voids, loss = collections.Counter(), collections.Counter(), collections.Counter()
     elapsed, by_config, metrics = [], collections.defaultdict(list), collections.Counter()
-    lines = path.read_text(encoding="utf-8").splitlines()
+    lines = path.read_text(encoding="utf-8", errors="replace").splitlines()
     for number, line in enumerate(lines):
         try:
             entry = json.loads(line)
