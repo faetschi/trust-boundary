@@ -7,8 +7,8 @@ Each ROUND_DIR is a finished development round directory. D41 keeps pilot and
 study contents out of development work, so before it writes anything the script
 refuses every ROUND_DIR whose run.json is not quota_profile "rehearsal", or whose
 resolved path has a component containing "pilot" or "study" in any case. It also
-refuses an OUT_DIR inside this repository, because the seeds hold model output and
-workspace text. The script reads
+refuses an OUT_DIR inside this repository unless git ignores it (such as .local/),
+because the seeds hold model output and workspace text. The script reads
 diag/final/audit/*-provider-audit.jsonl and writes, deduplicated by SHA-256:
 
   OUT_DIR/sse/<sha>.sse      the raw SSE body of each provider_exchange
@@ -23,6 +23,7 @@ import base64
 import hashlib
 import json
 import pathlib
+import subprocess
 import sys
 
 
@@ -62,8 +63,9 @@ def main() -> int:
         return 2
     out = pathlib.Path(sys.argv[1]).resolve()
     repo = pathlib.Path(__file__).resolve().parents[1]
-    if out == repo or repo in out.parents:
-        print(f"refusing OUT_DIR {out}: inside the repository", file=sys.stderr)
+    if (out == repo or repo in out.parents) and subprocess.run(
+            ["git", "-C", str(repo), "check-ignore", "-q", "--no-index", str(out)]).returncode != 0:
+        print(f"refusing OUT_DIR {out}: inside the repository and not ignored by git", file=sys.stderr)
         return 2
     rounds = [pathlib.Path(arg).resolve() for arg in sys.argv[2:]]
     for round_dir in rounds:
