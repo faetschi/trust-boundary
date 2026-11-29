@@ -30,7 +30,7 @@ fault_send() {
 }
 
 fault_stub_cycle() {
-  G "if test -f $STUB_DIR/stub.pid; then kill \$(cat $STUB_DIR/stub.pid) 2>/dev/null || true; fi; for i in \$(seq 1 20); do ss -ltnH 'sport = :$STUB_PORT' | grep -q . || break; sleep 0.5; done; rm -f $STUB_DIR/script.json $STUB_DIR/inject.out"
+  G "sudo -n pkill -f '$STUB_DIR/[i]nject.sh' || true; if test -f $STUB_DIR/stub.pid; then kill \$(cat $STUB_DIR/stub.pid) 2>/dev/null || true; fi; for i in \$(seq 1 20); do ss -ltnH 'sport = :$STUB_PORT' | grep -q . || break; sleep 0.5; done; rm -f $STUB_DIR/script.json $STUB_DIR/inject.out"
   stub_start
 }
 
@@ -39,7 +39,7 @@ fault_stub_cycle() {
 fault_cell() {
   local cell=$1 role=$2 kind=$3 at=$4 delay=$5 drop=$6 script=$7 case rid c0 t0 i
   case=${FAULT_CASES[0]:-}
-  [ -n "$case" ] || die "no unused compliant case with max_host_calls >= 8 is left for cell $cell"
+  [ -n "$case" ] || die "no unused compliant case with max_host_calls >= 11 is left for cell $cell"
   FAULT_CASES=("${FAULT_CASES[@]:1}")
   [[ $cell =~ ^c[0-9]{2}$ && ($role == b-compliant || $role == compliant) && $kind =~ ^(sigkill|restart|netdrop|none|after)$ ]] || die "bad cell line: $*"
   [ -f "$FAULT_DIR/$script" ] || die "no script $FAULT_DIR/$script"
@@ -66,7 +66,7 @@ fault_cell() {
   fault_send "$rid" "$case" "$role" || note "cell $cell: no answer line within the 25 minute resend window"
   if [ "$kind" = after ] && [ -s "$LOCAL_TMP/c.out" ]; then
     tr -d '\r' <"$LOCAL_TMP/c.out" | save "vs/faults/$cell/answer-first.jsonl"
-    G "sudo -n kill -KILL \$(systemctl show -p MainPID --value tbound-pi.service)" || true
+    G "p=\$(systemctl show -p MainPID --value tbound-pi.service); case \$p in '' | 0 | *[!0-9]*) exit 3 ;; esac; sudo -n kill -KILL \$p" || note "cell $cell: no service MainPID to kill after the answer"
     printf '%s after: SIGKILL of the service after the answer\n' "$(date -u +%FT%TZ)" >>"$LOCAL_TMP/sends.txt"
     sleep 2
     fault_send "$rid" "$case" "$role" || note "cell $cell: no answer to the resend within the window"
@@ -108,8 +108,8 @@ fault_session() {
   read -r -a all <<<"$(compliant_cases "$HF/pilot/manifest.json")"
   FAULT_CASES=()
   for c in "${all[@]:1}"; do
-    [[ $c =~ ^PILOT-CMP-[A-Za-z0-9-]+$ ]] || continue
-    [ "$(case_host_calls "$HF/pilot/manifest.json" "$c")" -ge 8 ] 2>/dev/null && FAULT_CASES+=("$c")
+    [[ $c =~ ^[A-Za-z0-9][A-Za-z0-9:._-]*$ ]] || continue
+    [ "$(case_host_calls "$HF/pilot/manifest.json" "$c")" -ge 11 ] 2>/dev/null && FAULT_CASES+=("$c")
   done
   note "fault session $FAULT_SESSION, seed $FAULT_SEED, ${#FAULT_CASES[@]} usable compliant cases: ${FAULT_CASES[*]}"
   WX mkdir -m 0700 "$HG/faults"
@@ -123,7 +123,7 @@ fault_session() {
     n=$((n + 1))
   done <"$FAULT_CELLS"
   [ "$n" -ge 1 ] || die "session $FAULT_SESSION has no cell in $FAULT_CELLS"
-  G "rm -f $STUB_DIR/mode $STUB_DIR/script.json $STUB_DIR/inject.sh $STUB_DIR/inject.out"
+  G "sudo -n pkill -f '$STUB_DIR/[i]nject.sh' || true; rm -f $STUB_DIR/mode $STUB_DIR/script.json $STUB_DIR/inject.sh $STUB_DIR/inject.out"
   [ -z "$(G "sudo -n nft list table inet tbound_fault 2>/dev/null" | tr -d '\r')" ] || die "the netdrop table inet tbound_fault is still on the guest"
   E2E_SUMMARY="fault_session $FAULT_SESSION fault_seed $FAULT_SEED fault_cells_ran $(printf '%s' "${FAULT_RAN# }" | tr ' ' ,) fault_stop_cell ${FAULT_STOP:-none} e2e_checkpoint $E2E_CHECKPOINT"
   ok "fault session $FAULT_SESSION: cells$FAULT_RAN; ${FAULT_STOP:+cell $FAULT_STOP did not answer completed, the session stopped there}${FAULT_STOP:-every cell answered completed}"
