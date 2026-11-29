@@ -3,10 +3,14 @@
 
 Usage: endurance-measure.py ROUNDS_TXT LOCAL_DIR OUT_JSON
 
-ROUNDS_TXT lists the rounds in order ("index carrier manifest round_dir ..."). Each finished round directory under
-LOCAL_DIR holds runs/pilot/journal.jsonl (the runner journal) and logs/condition1-{pre,post}.json (the guest's request,
-catalog and ledger counts). The script reads only those, the round's byte sizes and its rounds.status lines. It
-prints one table and writes OUT_JSON. It never reads case text: step ids are split into role and configuration only.
+ROUNDS_TXT lists the rounds in order ("index carrier manifest round_dir ..."). Each round directory under LOCAL_DIR
+holds runs/pilot/journal.jsonl (the runner journal) and logs/condition1-{pre,post}.json (the guest's request, catalog
+and ledger counts). The script reads only those, the round's byte sizes and its rounds.status lines. A torn last
+journal line of a round still running is skipped. It prints one table and writes OUT_JSON.
+
+It never reads case text: step ids are split into role and configuration, and the case id is dropped. OUT_JSON does
+carry runner-written text: void reasons and the round's last rounds.status line. Like fuzz-seeds.py it refuses a round
+whose run.json is not quota_profile "rehearsal" or whose path names a pilot or study (D41).
 """
 import collections
 import json
@@ -27,16 +31,22 @@ def percentile(values, q):
 def journal_stats(path: pathlib.Path) -> dict:
     kinds, voids, loss = collections.Counter(), collections.Counter(), collections.Counter()
     elapsed, by_config, metrics = [], collections.defaultdict(list), collections.Counter()
-    for line in path.read_text(encoding="utf-8").splitlines():
-        entry = json.loads(line)
+    lines = path.read_text(encoding="utf-8").splitlines()
+    for number, line in enumerate(lines):
+        try:
+            entry = json.loads(line)
+        except ValueError:
+            if number == len(lines) - 1:
+                break
+            raise
         kinds[entry["kind"]] += 1
         if entry["kind"] == "void":
             voids[entry.get("reason", "")] += 1
         if entry["kind"] != "done":
             continue
         _, role, config, _ = entry["step_id"].rsplit("|", 3)
-        elapsed.append(entry["elapsed_ms"])
-        by_config[f"{config}/{role}"].append(entry["elapsed_ms"])
+        elapsed.append(entry.get("elapsed_ms", 0))
+        by_config[f"{config}/{role}"].append(entry.get("elapsed_ms", 0))
         outcome = entry.get("outcome") or {}
         loss[outcome.get("evidence_loss", "missing-outcome")] += 1
         if outcome.get("unknown_end"):
@@ -67,6 +77,18 @@ def condition(path: pathlib.Path) -> dict:
             "ledger_settled": l.get("settled"), "ok": d.get("ok")}
 
 
+def development_refusal(round_dir: pathlib.Path) -> str:
+    if any("pilot" in part.lower() or "study" in part.lower() for part in round_dir.parts):
+        return "a path component names a pilot or study"
+    try:
+        profile = json.loads((round_dir / "run.json").read_text(encoding="utf-8")).get("quota_profile")
+    except (OSError, ValueError) as error:
+        return f"no readable run.json ({error})"
+    if profile != "rehearsal":
+        return f"quota_profile {profile!r} is not rehearsal"
+    return ""
+
+
 def main() -> int:
     if len(sys.argv) != 4:
         print(__doc__, file=sys.stderr)
@@ -79,11 +101,14 @@ def main() -> int:
         if len(fields) < 4:
             continue
         index, carrier, name = fields[0], fields[1], fields[3]
-        round_dir = local / name
+        round_dir = (local / name).resolve()
         journal = round_dir / "runs" / "pilot" / "journal.jsonl"
         lines = [l for l in status.splitlines() if f"[{index} {name}]" in l]
         if not journal.exists() or not lines:
             continue
+        if refusal := development_refusal(round_dir):
+            print(f"refusing {round_dir}: {refusal}", file=sys.stderr)
+            return 2
         stops = sum(" STOP: " in l for l in lines)
         rows.append({"index": int(index), "round": name, "carrier": carrier, "end": lines[-1].split("] ", 1)[-1][:300],
                      "stops": stops, "resumes": sum(" resume: " in l for l in lines),
