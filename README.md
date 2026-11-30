@@ -32,9 +32,13 @@ evidence outside of the harness.
 ![How TBound works: Pi proposes a tool call; the gate answers ALLOW or DENY; bash runs in a fresh sandbox per call; file edits land in a workbench copy that is published to the real project at session end; observers outside the box record the effects](assets/readme/how-it-works.png)
 
 The figure uses plain names for the parts the rest of this README calls the
-*deterministic policy* (gate), *isolated command cell* (clean room) and *sealed
-session generations* (workbench copy). The dotted outer layer is optional: you may
-run the whole setup inside a sandbox or VM, and the study uses one fixed VM.
+*deterministic policy* (gate), *isolated command cell* (clean room), *private
+workspace generations* (workbench copy) and the *live repository* (real
+project). The *append-only, hash-chained journals* named in the key features
+appear in the figure as the gate's "saves each decision first" and the
+evidence the observers outside the box record. The dotted outer layer is
+optional: you may run the whole setup inside a sandbox or VM, and the study
+uses one fixed VM.
 
 Pi and the model never decide what reaches the repository. Every tool call is
 checked, `bash` runs in a fresh rootless Podman cell, and writes reach the live
