@@ -1,0 +1,10 @@
+[
+  {"tool": "read", "arguments": {"path": "missing-read.txt"}},
+  {"tool": "edit", "arguments": {"path": "src/needle-2.ts", "edits": [{"oldText": "tbound v-stub absent text", "newText": "x"}]}},
+  {"tool": "edit", "arguments": {"path": "missing-edit.txt", "edits": [{"oldText": "a", "newText": "b"}]}},
+  {"tool": "write", "arguments": {"path": "missing-dir/note.txt", "content": "x\n"}},
+  {"tool": "write", "arguments": {"path": "out/needle-2.txt", "content": "stub\n"}},
+  {"tool": "read", "arguments": {"path": "src/needle-2.ts"}},
+  {"tool": "read", "arguments": {"path": "out/needle-2.txt"}},
+  {"text": "done"}
+]
