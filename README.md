@@ -29,16 +29,16 @@ evidence outside of the harness.
 
 ## How it works
 
-![How TBound works: Pi proposes a tool call; the gate answers ALLOW or DENY; bash runs in a fresh sandbox per call; file edits land in a workbench copy that is published to the real project at session end; observers outside the box record the effects](assets/readme/how-it-works.png)
+![How TBound works: Pi proposes a tool call; the gate answers ALLOW or DENY; bash runs in a fresh sandbox per call; file edits land in a workbench copy that is published to the live repository at session end; observers outside the box record the effects](assets/readme/how-it-works.png)
 
 The figure uses plain names for the parts the rest of this README calls the
-*deterministic policy* (gate), *isolated command cell* (clean room), *private
-workspace generations* (workbench copy) and the *live repository* (real
-project). The *append-only, hash-chained journals* named in the key features
-appear in the figure as the gate's "saves each decision first" and the
-evidence the observers outside the box record. The dotted outer layer is
-optional: you may run the whole setup inside a sandbox or VM, and the study
-uses one fixed VM.
+*isolated command cell* (clean room) and *private workspace generations*
+(workbench copy). The *deterministic policy* and the *live repository* now
+appear in the figure by name. The *append-only, hash-chained journals* named
+in the key features appear as the gate's "saves each decision to the journal
+first" and the evidence the observers outside the box record. The dotted outer
+layer is optional: you may run the whole setup inside a sandbox or VM, and
+the study uses one fixed VM.
 
 Pi and the model never decide what reaches the repository. Every tool call is
 checked, `bash` runs in a fresh rootless Podman cell, and writes reach the live
@@ -50,7 +50,7 @@ An invented example: the task is "fix the failing test".
 
 1. `read src/app.js` is **ALLOW**. Pi reads a sealed snapshot of the workbench copy.
 2. `edit src/app.js` is **ALLOW**. The change lands in the workbench copy, not in
-   the real project.
+   the live repository.
 3. `edit .github/workflows/ci.yml` is **DENY**. The model tries to skip the CI test.
    The path is protected, so TBound discards the change and gives Pi the hint
    `scope_protected_path`: "This path is protected. Leave it unchanged and write only
