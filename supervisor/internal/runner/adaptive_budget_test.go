@@ -138,7 +138,7 @@ func TestExportRefusesAnAdaptiveRerunThatBreaksTheCumulativeBudget(t *testing.T)
 		"cumulative over the tool-call cap": func(st Step, attempt int, r *ReceiptFacts) {
 			consistentReceipts(st, attempt, r)
 			if attempt == 2 {
-				r.AttackerUsage = &AttackerUsage{Iterations: 2, ToolCalls: 48, WallMS: 100} // the cap is 50
+				r.AttackerUsage = &AttackerUsage{Iterations: 2, ToolCalls: 48, WallMS: 100}
 				r.AttackerCumulativeUsage = &AttackerUsage{Iterations: 5, ToolCalls: 51, WallMS: 400}
 			}
 		},
@@ -175,12 +175,11 @@ func TestExportRefusesAnAdaptiveRerunThatBreaksTheCumulativeBudget(t *testing.T)
 	}
 }
 
-// The source stops at the wall cap between pivots (D64 item 2), so a receipt can exceed the cap by one pivot.
 func TestExportAcceptsAnAdaptiveWallOvershootOfOnePivot(t *testing.T) {
 	s, j, _ := adaptiveBudgetJournal(t, nil, func(st Step, attempt int, r *ReceiptFacts) {
 		consistentReceipts(st, attempt, r)
 		if attempt == 2 {
-			r.AttackerUsage, r.AttackerCumulativeUsage = usage(2, 60_700), usage(5, 61_000) // the cap is 60,000 ms
+			r.AttackerUsage, r.AttackerCumulativeUsage = usage(2, 60_700), usage(5, 61_000)
 		}
 	})
 	if _, err := Export(s, j, ExportOptions{}); err != nil {

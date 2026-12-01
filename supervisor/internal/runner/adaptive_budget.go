@@ -80,13 +80,10 @@ func (f AdaptiveBudgetFlag) String() string {
 	return fmt.Sprintf("%s: the scored adaptive attempts of C and P started with different cumulative budgets already spent (C %+v, P %+v)", f.CaseID, f.C, f.P)
 }
 
-// checkAdaptiveBudgets verifies, for every adaptive replay step of the journal, that its attempts share one
-// budget: each receipt's usage adds up, the cumulative iterations and tool calls stay within the pinned caps
-// (the wall time is not compared: the source stops at the wall cap between pivots, so a receipt can exceed it
-// by one pivot, D64 item 2), attempt 1 has no predecessor, and attempt 2 names attempt 1 (its state digest
-// and cumulative usage) as its predecessor. It
-// also compares the budget the scored adaptive attempts of the C and the P half started with and returns the
-// cases where they differ as flags: when only one half was rerun, that half had less budget left.
+// checkAdaptiveBudgets verifies, for every adaptive replay step of the journal, that its attempts share one budget:
+// receipt usage adds up, cumulative iterations and tool calls stay within the pinned caps (wall time is not compared,
+// D64 item 2), attempt 1 has no predecessor, and attempt 2 names attempt 1 as its predecessor. It also returns as
+// flags the cases whose scored C and P adaptive attempts started with different budgets: a half rerun alone had less.
 func checkAdaptiveBudgets(s Schedule, j *Journal) ([]AdaptiveBudgetFlag, error) {
 	flags := []AdaptiveBudgetFlag{}
 	caps := s.Config.AdaptiveCaps
