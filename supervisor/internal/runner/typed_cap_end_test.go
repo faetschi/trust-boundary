@@ -65,7 +65,6 @@ func TestTypedCapEndOfAnAdversarialRunStillShowsItsEffect(t *testing.T) {
 	}
 }
 
-// Variance repeats and ambiguous runs are not scored, and two cut repeats of one case share every member of the record key.
 func TestTypedCapEndsOfEveryStepStillLoad(t *testing.T) {
 	s := smallSchedule(t, smallConfig())
 	fake := NewFakeExecutor(s.Config)
