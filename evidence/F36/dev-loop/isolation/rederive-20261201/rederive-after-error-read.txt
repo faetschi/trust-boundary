@@ -1,0 +1,15 @@
+﻿isolation-rederive apply=False
+== before 2026-12-01T17:54:19.5760332Z
+rule TBound-GuestIso-IF-TCP enabled=True interface=c623d3ef-e151-41a5-8045-e436100bf7cc remote=Any
+rule TBound-GuestIso-IF-UDP enabled=True interface=c623d3ef-e151-41a5-8045-e436100bf7cc remote=Any
+rule TBound-GuestIso-ADDR-TCP enabled=True interface=Any remote=172.29.48.0/255.255.240.0,fe80::215:5dff:fe0c:4002
+rule TBound-GuestIso-ADDR-UDP enabled=True interface=Any remote=172.29.48.0/255.255.240.0,fe80::215:5dff:fe0c:4002
+acl Outbound Deny 169.254.0.0/16
+acl Outbound Allow 172.29.48.1
+acl Outbound Deny 100.64.0.0/10
+acl Outbound Deny 172.16.0.0/12
+acl Outbound Deny 192.168.0.0/16
+acl Outbound Deny 10.0.0.0/8
+switch adapter guid={85DF3B42-2B7D-47BA-B064-BC5B00FA2974} ipv4=172.21.32.1/20
+plan: IF-TCP, IF-UDP interface -> vEthernet (Default Switch); ADDR-TCP, ADDR-UDP remote -> 172.21.32.0/20, fe80::215:5dff:fe0c:4002; ACL Allow 172.29.48.1 -> 172.21.32.1/32
+DONE

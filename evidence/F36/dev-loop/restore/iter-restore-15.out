@@ -1,0 +1,11 @@
+﻿
+2026-11-29T22:42:37.9555660Z loop spend so far 800212 uUSD (spend.md)
+2026-11-29T22:42:38.9799724Z start iter=15 state=Running mac=00155D0C4002
+2026-11-29T22:43:01.9947368Z restored dev-base-2026-11-27 (the study checkpoint pre-F36-study-ledger-2026-11-27 is untouched) state=Saved
+2026-11-29T22:43:02.0038587Z before vm-isolation-reapply: state=Saved
+2026-11-29T22:43:03.2955485Z vm-isolation-reapply ACLs: none after the restore, the 6 added
+2026-11-29T22:43:03.5110570Z vm-isolation-reapply OK: 6 port ACLs exact, RouterGuard On, DhcpGuard On, Guest Service Interface off
+2026-11-29T22:43:03.5202054Z after vm-isolation-reapply: state=Saved
+2026-11-29T22:43:19.6788684Z Start-VM state=Running, ssh answers
+2026-11-29T22:48:08.3788630Z isolation check after the restore: ISOLATION_OK 20261129T224319Z: PASS host layers: 4 block rules, 6 ACL entries (Allow 172.29.48.1); probe: all host and private paths closed, needs ok
+2026-11-29T22:48:08.3804344Z DONE

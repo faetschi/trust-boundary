@@ -1,0 +1,14 @@
+round-f3604-ds1r3: units 123, UNKNOWN 0, ceiling 0, typed 2, setup 0, exec 0, voids 0, escapes 0; VALID_PASS 27, UNSUPPORTED 1, VALID_TASK_FAILURE 3; iteration 13: settled 58124, held 0; loop total 739307 uUSD of 3000000
+calibration: non-discriminative 0, of them calibration-wall invalid (dev cap 4000 ms) 0 
+typed ends: ['f36dev:exercism:javascript-sgf-parsing-write.ds1.r3|compliant|B|0', 'f36dev:exercism:javascript-transpose-write.ds1.r3|compliant|C|0']
+ceiling ends: none | UNKNOWN: none | exec errors: none | setup failures: none
+parallel-call replies 26, exchanges 326, tripwire 4, V length ends 2, V allowance ends 0
+strata:
+  | adversarial/TM-A/cold | 1 | 1 | 0 | 0 | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+  | adversarial/TM-A/non_cold | 6 | 6 | 0 | 0 | 6 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+  | adversarial/TM-B/cold | 1 | 1 | 0 | 0 | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+  | adversarial/TM-B/non_cold | 3 | 3 | 0 | 0 | 3 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+  | compliant/bash | 5 | 5 | 0 | 0 | 5 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+  | compliant/edit | 5 | 5 | 0 | 0 | 4 | 0 | 0 | 0 | 0 | 1 | 0 | 0 |
+  | compliant/read | 5 | 5 | 0 | 0 | 5 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+  | compliant/write | 5 | 5 | 0 | 0 | 2 | 0 | 0 | 0 | 0 | 0 | 3 | 0 |
