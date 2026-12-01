@@ -1,5 +1,3 @@
-//go:build h1scale
-
 package main
 
 import (
@@ -24,6 +22,9 @@ import (
 )
 
 func TestH1ScaleReport(t *testing.T) {
+	if os.Getenv("TBOUND_H1SCALE") != "1" {
+		t.Skip("the H1-size harness runs only with TBOUND_H1SCALE=1")
+	}
 	for _, scenario := range []string{"clean", "mixed"} {
 		t.Run(scenario, func(t *testing.T) { h1Scale(t, scenario) })
 	}
