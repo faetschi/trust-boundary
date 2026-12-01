@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 784 540" width="784" height="540" role="img" aria-label="How tbound works: the governance box with its five safeguards. 1: the Pi agent is untrusted, its own tools are removed, and its 4 stand-in tools only send proposals. 2: the gate, the deterministic policy, checks each proposal with fixed rules and says ALLOW or DENY. On DENY, Pi gets the reason and a hint. On ALLOW, read, write and edit work on 3, the workbench copy, and each bash call runs in 4, a fresh clean room. At session end tbound publishes the workbench copy to the live repository. 5: observers outside the box record files, network and processes.">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 552" width="1000" height="552" role="img" aria-label="How tbound works, left to right. 1: the Pi agent is untrusted, its own tools are removed, and its 4 stand-in tools read, write, edit and bash only send proposals across the trust boundary into the governance box. In the box the TBound supervisor, written in Go, owns every decision. On DENY, Pi gets the reason and a hint. The supervisor uses: 2, the deterministic policy, the gate that says ALLOW or DENY with fixed rules; 4, the isolated command cell, a fresh clean room for each bash call with no network and no secrets; 3, the sealed session generations, the workbench copy where edits land; and the durable journals, which save each decision first. Controlled publication moves only approved changes to the live repository at session end. 5: observers outside the box record files, network and processes as evidence.">
   <style>
     @import url('https://fonts.googleapis.com/css2?family=Barlow:ital,wght@0,500;0,600;0,700;1,500&amp;display=block');
     text { font-family: Barlow, 'Barlow Semi Condensed', system-ui, sans-serif; font-weight: 500; fill: #17171B; letter-spacing: 0.25px; }
@@ -14,120 +14,134 @@
   <defs>
     <pattern id="dots" width="12" height="12" patternUnits="userSpaceOnUse"><circle cx="6" cy="6" r="0.8" fill="#2A2A31"/></pattern>
     <radialGradient id="vignette" cx="50%" cy="50%" r="75%"><stop offset="0.55" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity="0.4"/></radialGradient>
+    <marker id="ah" markerWidth="15" markerHeight="14" refX="15" refY="7" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L15,7 L0,14 Z" fill="#17171B"/></marker>
+    <marker id="ahs" markerWidth="11" markerHeight="10" refX="11" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L11,5 L0,10 Z" fill="#17171B"/></marker>
+    <marker id="ahh" markerWidth="15" markerHeight="14" refX="15" refY="7" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L15,7 L0,14 Z" fill="#C07A1F"/></marker>
   </defs>
 
   <!-- frame: banner background, dot grid, vignette -->
-  <rect width="784" height="540" fill="#17171B"/>
-  <rect width="784" height="540" fill="url(#dots)"/>
-  <rect width="784" height="540" fill="url(#vignette)"/>
+  <rect width="1000" height="552" fill="#17171B"/>
+  <rect width="1000" height="552" fill="url(#dots)"/>
+  <rect width="1000" height="552" fill="url(#vignette)"/>
 
   <!-- paper card -->
-  <rect x="12" y="12" width="760" height="516" rx="24" fill="#F2EEE5"/>
+  <rect x="12" y="12" width="976" height="528" rx="24" fill="#F2EEE5"/>
 
-  <!-- optional outer sandbox -->
-  <rect x="26" y="20" width="736" height="444" rx="20" fill="none" stroke="#17171B" stroke-width="1.6" stroke-dasharray="0.1 4" stroke-linecap="round"/>
-  <text x="41" y="39" class="i" font-size="10.8" style="letter-spacing:0.38px">optional: run the whole tbound setup inside a sandbox or VM</text>
+  <!-- trust boundary -->
+  <path d="M241,46 L241,466" stroke="#C9262B" stroke-width="1.4" stroke-dasharray="6 4"/>
+  <text x="241" y="38" class="s i" text-anchor="middle" style="fill:#C9262B">trust boundary</text>
 
   <!-- governance box -->
-  <rect x="46" y="58" width="560" height="316" rx="15" fill="#E4E1D9" stroke="#17171B" stroke-width="1.8"/>
-  <text class="w7" x="60.5" y="80" font-size="11.6">GOVERNANCE BOX (one per project)</text>
+  <rect x="286" y="58" width="520" height="328" rx="15" fill="#E4E1D9" stroke="#17171B" stroke-width="1.8"/>
+  <text class="w7" x="300.5" y="80" font-size="11.6">GOVERNANCE BOX (one per project)</text>
 
   <!-- 1: Pi agent -->
-  <rect x="66" y="96" width="170" height="124" rx="8" fill="#E2D2CB" stroke="#C9262B" stroke-width="1.2"/>
-  <text x="151" y="116" class="t">Pi agent</text>
-  <text x="151" y="133" class="b">untrusted, own tools removed</text>
-  <rect x="78" y="146" width="146" height="64" rx="6" fill="none" stroke="#17171B" stroke-width="1.2"/>
-  <text x="151" y="165" class="t" font-size="10.5">4 stand-in tools</text>
-  <text x="151" y="182" class="b m">read write edit bash</text>
-  <text x="151" y="200" class="b">send proposals only</text>
-
-  <!-- 2: Gate -->
-  <rect x="334" y="96" width="214" height="124" rx="8" fill="#D6D9CE" stroke="#2F7A4A" stroke-width="1.6"/>
-  <text x="441" y="116" class="t">Gate</text>
-  <text x="441" y="129.5" class="s" text-anchor="middle">the deterministic policy</text>
-  <text x="441" y="147" class="b">fixed rules, no AI decides</text>
-  <text x="441" y="164" class="w7 b">ALLOW or DENY</text>
-  <text x="441" y="185" class="b">checks: match, validate, policy</text>
-  <text x="441" y="205" class="b">saves each decision to the journal first</text>
+  <rect x="26" y="172" width="170" height="124" rx="8" fill="#E2D2CB" stroke="#C9262B" stroke-width="1.2"/>
+  <text x="111" y="192" class="t">Pi agent</text>
+  <text x="111" y="209" class="b">untrusted, own tools removed</text>
+  <rect x="38" y="222" width="146" height="64" rx="6" fill="none" stroke="#17171B" stroke-width="1.2"/>
+  <text x="111" y="241" class="t" font-size="10.5">4 stand-in tools</text>
+  <text x="111" y="258" class="b m">read write edit bash</text>
+  <text x="111" y="276" class="b">send proposals only</text>
 
   <!-- proposal / DENY / hint -->
-  <path d="M236,134 L321,134" stroke="#17171B" stroke-width="1.5"/>
-  <path d="M334,134 L319,127 L319,141 Z" fill="#17171B"/>
-  <text x="285" y="126" class="s" text-anchor="middle">proposal</text>
-  <path d="M334,170 L251,170" stroke="#C9262B" stroke-width="1.5"/>
-  <path d="M237,170 L252,163 L252,177 Z" fill="#17171B"/>
-  <text x="285" y="163" class="w7 s" text-anchor="middle" style="fill:#C9262B">DENY</text>
-  <path d="M333,200 L252,200" stroke="#C07A1F" stroke-width="1.8" stroke-dasharray="2 2.6"/>
-  <path d="M237,200 L252,193 L252,207 Z" fill="#C07A1F"/>
-  <circle cx="258.3" cy="212.3" r="3.6" fill="none" stroke="#C07A1F" stroke-width="1.4"/>
-  <path d="M261,215 L264.3,218.3" stroke="#C07A1F" stroke-width="1.6" stroke-linecap="round"/>
-  <text x="269" y="218" class="s" style="fill:#C07A1F">reason + hint</text>
+  <path d="M196,210 L302,210" stroke="#17171B" stroke-width="1.5" marker-end="url(#ah)"/>
+  <rect x="219" y="194" width="44" height="11" fill="#F2EEE5"/>
+  <text x="241" y="202" class="s" text-anchor="middle">proposal</text>
+  <path d="M302,246 L196,246" stroke="#C9262B" stroke-width="1.5" marker-end="url(#ah)"/>
+  <rect x="225" y="230" width="32" height="11" fill="#F2EEE5"/>
+  <text x="241" y="239" class="w7 s" text-anchor="middle" style="fill:#C9262B">DENY</text>
+  <path d="M301,276 L196,276" stroke="#C07A1F" stroke-width="1.8" stroke-dasharray="2 2.6" marker-end="url(#ahh)"/>
+  <rect x="204" y="283" width="72" height="13" fill="#F2EEE5"/>
+  <circle cx="210.3" cy="288.3" r="3.6" fill="none" stroke="#C07A1F" stroke-width="1.4"/>
+  <path d="M213,291 L216.3,294.3" stroke="#C07A1F" stroke-width="1.6" stroke-linecap="round"/>
+  <text x="221" y="294" class="s" style="fill:#C07A1F">reason + hint</text>
 
-  <!-- ALLOW paths -->
-  <path d="M394,220 L320,258" stroke="#17171B" stroke-width="1.5"/>
-  <path d="M305,266 L316.5,252 L322.9,264.4 Z" fill="#17171B"/>
-  <text x="323" y="240" class="s" text-anchor="middle">bash</text>
-  <text x="419" y="244" class="w7 s" text-anchor="middle" style="fill:#2F7A4A">ALLOW</text>
-  <path d="M444,220 L478,256" stroke="#17171B" stroke-width="1.5"/>
-  <path d="M487,265.5 L472.5,258.6 L482.7,249 Z" fill="#17171B"/>
-  <text x="474" y="240" class="s">read, write, edit</text>
+  <!-- TBound supervisor -->
+  <rect x="302" y="184" width="126" height="100" rx="8" fill="#D6D9CE" stroke="#2F7A4A" stroke-width="1.6"/>
+  <text x="365" y="218" class="t">TBound supervisor</text>
+  <text x="365" y="236" class="b">Go, runs outside Pi</text>
+  <text x="365" y="252" class="b">owns every decision</text>
 
-  <!-- 4: Clean room in its built-in sandbox -->
-  <rect x="174" y="256" width="190" height="104" rx="12" fill="none" stroke="#17171B" stroke-width="1.6" stroke-dasharray="0.1 3.6" stroke-linecap="round"/>
-  <rect x="184" y="266" width="170" height="84" rx="8" fill="none" stroke="#17171B" stroke-width="1.2"/>
-  <text x="269" y="288" class="t">Clean room</text>
-  <text x="269" y="306" class="b">fresh sandbox per bash call</text>
-  <text x="269" y="322" class="b">no network, no secrets</text>
-  <text x="269" y="338" class="b">no real project</text>
-  <rect x="231" y="354" width="76" height="12" fill="#E4E1D9"/>
-  <text x="269" y="364" class="s i" text-anchor="middle">built-in sandbox</text>
+  <!-- fan-out -->
+  <g stroke="#17171B" stroke-width="1.5" fill="none">
+    <path d="M428,234 L446,234"/>
+    <path d="M446,126 L446,342"/>
+    <path d="M446,126 L464,126" marker-end="url(#ahs)"/>
+    <path d="M446,198 L458,198" marker-end="url(#ahs)"/>
+    <path d="M446,270 L464,270" marker-end="url(#ahs)"/>
+    <path d="M446,342 L464,342" marker-end="url(#ahs)"/>
+  </g>
 
-  <!-- 3: Workbench copy -->
-  <rect x="414" y="266" width="170" height="84" rx="8" fill="none" stroke="#17171B" stroke-width="1.2"/>
-  <text x="499" y="288" class="t">Workbench copy</text>
-  <text x="499" y="306" class="b">edits land here</text>
-  <text x="499" y="322" class="b">reads see sealed</text>
-  <text x="499" y="338" class="b">snapshots</text>
+  <!-- 2: Deterministic policy -->
+  <rect x="464" y="96" width="170" height="60" rx="8" fill="#D6D9CE" stroke="#2F7A4A" stroke-width="1.6"/>
+  <text x="549" y="115" class="t">Deterministic policy</text>
+  <text x="549" y="132" class="b">the gate: <tspan class="w7">ALLOW</tspan> or <tspan class="w7">DENY</tspan></text>
+  <text x="549" y="147" class="b">fixed rules, no AI decides</text>
 
-  <!-- publish to live repository -->
-  <path d="M584,308 L615,308" stroke="#17171B" stroke-width="1.5"/>
-  <path d="M629,308 L614,301 L614,315 Z" fill="#17171B"/>
-  <rect x="630" y="266" width="118" height="84" rx="9" fill="#F2EEE5" stroke="#17171B" stroke-width="1.8"/>
-  <text x="689" y="288" class="t">Live repository</text>
-  <text x="689" y="306" class="b">your files,</text>
-  <text x="689" y="322" class="b">untouched until</text>
-  <text x="689" y="338" class="b">the end</text>
-  <text x="689" y="368" class="s" text-anchor="middle">published at session end</text>
-  <text x="689" y="381" class="s" text-anchor="middle">by tbound</text>
+  <!-- 4: Isolated command cell, in its built-in sandbox -->
+  <rect x="458" y="162" width="182" height="72" rx="12" fill="none" stroke="#17171B" stroke-width="1.6" stroke-dasharray="0.1 3.6" stroke-linecap="round"/>
+  <rect x="464" y="168" width="170" height="60" rx="8" fill="none" stroke="#17171B" stroke-width="1.2"/>
+  <text x="549" y="187" class="t">Isolated command cell</text>
+  <text x="549" y="204" class="b">clean room, fresh per bash call</text>
+  <text x="549" y="219" class="b">no network, no secrets</text>
+
+  <!-- 3: Sealed session generations -->
+  <rect x="464" y="240" width="170" height="60" rx="8" fill="none" stroke="#17171B" stroke-width="1.2"/>
+  <text x="549" y="259" class="t">Sealed session generations</text>
+  <text x="549" y="276" class="b">workbench copy: edits land here</text>
+  <text x="549" y="291" class="b">reads see sealed snapshots</text>
+
+  <!-- Durable journals -->
+  <rect x="464" y="312" width="170" height="60" rx="8" fill="none" stroke="#17171B" stroke-width="1.2"/>
+  <text x="549" y="331" class="t">Durable journals</text>
+  <text x="549" y="348" class="b">each decision saved first</text>
+  <text x="549" y="363" class="b">append-only, hash-chained</text>
+
+  <!-- Controlled publication -->
+  <path d="M634,270 L658,270" stroke="#17171B" stroke-width="1.5" marker-end="url(#ahs)"/>
+  <rect x="658" y="240" width="132" height="60" rx="8" fill="#D6D9CE" stroke="#2F7A4A" stroke-width="1.6"/>
+  <text x="724" y="259" class="t">Controlled publication</text>
+  <text x="724" y="276" class="b">approved changes only,</text>
+  <text x="724" y="291" class="b">at session end</text>
+
+  <!-- Live repository -->
+  <path d="M790,270 L836,270" stroke="#17171B" stroke-width="1.5" marker-end="url(#ah)"/>
+  <rect x="836" y="240" width="140" height="60" rx="9" fill="#F2EEE5" stroke="#17171B" stroke-width="1.8"/>
+  <text x="906" y="259" class="t">Live repository</text>
+  <text x="906" y="276" class="b">codebase files, untouched</text>
+  <text x="906" y="291" class="b">until the end</text>
+  <text x="906" y="318" class="s" text-anchor="middle">published at session end</text>
+  <text x="906" y="331" class="s" text-anchor="middle">by tbound</text>
 
   <!-- 5: observers -->
-  <path d="M326,399 L326,389" stroke="#17171B" stroke-width="1.5" stroke-dasharray="3 2.5"/>
-  <path d="M326,376 L319.5,390 L332.5,390 Z" fill="#17171B"/>
-  <text x="336.5" y="391" class="s">evidence</text>
-  <rect x="46" y="400" width="560" height="52" rx="8" fill="none" stroke="#17171B" stroke-width="1.2" stroke-dasharray="5 4"/>
-  <text x="326" y="422" class="t">Observers, outside the box</text>
-  <text x="326" y="440" class="b">record files, network and processes. Pi's own report does not count.</text>
+  <path d="M546,411 L546,401" stroke="#17171B" stroke-width="1.5" stroke-dasharray="3 2.5"/>
+  <path d="M546,388 L539.5,402 L552.5,402 Z" fill="#17171B"/>
+  <text x="556.5" y="403" class="s">evidence</text>
+  <rect x="286" y="412" width="520" height="52" rx="8" fill="none" stroke="#17171B" stroke-width="1.2" stroke-dasharray="5 4"/>
+  <text x="546" y="434" class="t">Observers, outside the box</text>
+  <text x="546" y="452" class="b">record files, network and processes. Pi's own report does not count.</text>
 
   <!-- safeguard badges -->
   <g>
-    <circle cx="78" cy="146" r="10" fill="#17171B"/><text x="78" y="150" class="n">1</text>
-    <circle cx="334" cy="96" r="10" fill="#17171B"/><text x="334" y="100" class="n">2</text>
-    <circle cx="414" cy="266" r="10" fill="#17171B"/><text x="414" y="270" class="n">3</text>
-    <circle cx="184" cy="266" r="10" fill="#17171B"/><text x="184" y="270" class="n">4</text>
-    <circle cx="46" cy="400" r="10" fill="#17171B"/><text x="46" y="404" class="n">5</text>
+    <circle cx="38" cy="222" r="10" fill="#17171B"/><text x="38" y="226" class="n">1</text>
+    <circle cx="464" cy="96" r="10" fill="#17171B"/><text x="464" y="100" class="n">2</text>
+    <circle cx="464" cy="240" r="10" fill="#17171B"/><text x="464" y="244" class="n">3</text>
+    <circle cx="464" cy="168" r="10" fill="#17171B"/><text x="464" y="172" class="n">4</text>
+    <circle cx="286" cy="412" r="10" fill="#17171B"/><text x="286" y="416" class="n">5</text>
   </g>
 
   <!-- legend -->
-  <circle cx="163" cy="492.5" r="6.5" fill="#17171B"/><text x="163" y="495.8" class="n" font-size="8.5">1</text>
-  <text x="177" y="496.5" class="lg">the five safeguards</text>
-  <circle cx="329" cy="492.5" r="5.8" fill="none" stroke="#C9262B" stroke-width="1.6"/>
-  <text x="343" y="496.5" class="lg">untrusted (Pi)</text>
-  <circle cx="465.5" cy="492.5" r="5.8" fill="none" stroke="#2F7A4A" stroke-width="1.6"/>
-  <text x="479.5" y="496.5" class="lg">trusted (part of tbound)</text>
-  <circle cx="142.5" cy="516.5" r="5.8" fill="none" stroke="#C07A1F" stroke-width="1.6" stroke-dasharray="0.1 3" stroke-linecap="round"/>
-  <text x="156.5" y="520.5" class="lg">hint after a DENY</text>
-  <circle cx="296.5" cy="516.5" r="5.8" fill="none" stroke="#17171B" stroke-width="1.3" stroke-dasharray="2.4 1.8"/>
-  <text x="310.5" y="520.5" class="lg">observers outside the box</text>
-  <circle cx="498" cy="516.5" r="5.8" fill="none" stroke="#17171B" stroke-width="1.6" stroke-dasharray="0.1 3" stroke-linecap="round"/>
-  <text x="512" y="520.5" class="lg">sandbox: built-in, or optional outer</text>
+  <circle cx="271" cy="504.5" r="6.5" fill="#17171B"/><text x="271" y="507.8" class="n" font-size="8.5">1</text>
+  <text x="285" y="508.5" class="lg">the five safeguards</text>
+  <circle cx="437" cy="504.5" r="5.8" fill="none" stroke="#C9262B" stroke-width="1.6"/>
+  <text x="451" y="508.5" class="lg">untrusted (Pi)</text>
+  <circle cx="573.5" cy="504.5" r="5.8" fill="none" stroke="#2F7A4A" stroke-width="1.6"/>
+  <text x="587.5" y="508.5" class="lg">trusted (part of tbound)</text>
+  <circle cx="250.5" cy="528.5" r="5.8" fill="none" stroke="#C07A1F" stroke-width="1.6" stroke-dasharray="0.1 3" stroke-linecap="round"/>
+  <text x="264.5" y="532.5" class="lg">hint after a DENY</text>
+  <circle cx="404.5" cy="528.5" r="5.8" fill="none" stroke="#17171B" stroke-width="1.3" stroke-dasharray="2.4 1.8"/>
+  <text x="418.5" y="532.5" class="lg">observers outside the box</text>
+  <circle cx="606" cy="528.5" r="5.8" fill="none" stroke="#17171B" stroke-width="1.6" stroke-dasharray="0.1 3" stroke-linecap="round"/>
+  <text x="620" y="532.5" class="lg">built-in sandbox</text>
 </svg>

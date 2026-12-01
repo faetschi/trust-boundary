@@ -29,16 +29,14 @@ evidence outside of the harness.
 
 ## How it works
 
-![How TBound works: Pi proposes a tool call; the gate answers ALLOW or DENY; bash runs in a fresh sandbox per call; file edits land in a workbench copy that is published to the live repository at session end; observers outside the box record the effects](assets/readme/how-it-works.png)
+![How TBound works, left to right: the untrusted Pi agent sends proposals across the trust boundary to the TBound supervisor in the governance box; the deterministic policy answers ALLOW or DENY, bash runs in an isolated command cell, edits land in sealed session generations, and decisions go to durable journals; controlled publication moves approved changes to the live repository at session end; observers outside the box record the evidence](assets/readme/how-it-works.png)
 
-The figure uses plain names for the parts the rest of this README calls the
-*isolated command cell* (clean room) and *private workspace generations*
-(workbench copy). The *deterministic policy* and the *live repository* now
-appear in the figure by name. The *append-only, hash-chained journals* named
-in the key features appear as the gate's "saves each decision to the journal
-first" and the evidence the observers outside the box record. The dotted outer
-layer is optional: you may run the whole setup inside a sandbox or VM, and
-the study uses one fixed VM.
+Each box carries the name the key features use, with a plain name under it:
+the isolated command cell is the *clean room* and the sealed session
+generations are the *workbench copy*, as in the example below. Observers outside
+the governance box record the effects; Pi's own report does not count. The
+earlier box-only view of the same design is
+[how-it-works-v1.png](assets/readme/how-it-works-v1.png).
 
 Pi and the model never decide what reaches the repository. Every tool call is
 checked, `bash` runs in a fresh rootless Podman cell, and writes reach the live
