@@ -1059,6 +1059,8 @@ The research-route stub check (D63 item 4) is the same script with `RESEARCH_E2E
 - V-7b: the service stops, the first throwaway ledger is deleted (its records stay in `$HF/vs/e2e-ledger-1.jsonl`), a second genesis and checkpoint are written at the same path, and the service starts again. Unit 4: an `over` call (cost 0.06 USD, above the 44,237 micro-USD reservation) settles as an overage, the next call is refused before sending (503), and the unit's totals report the overage. The ledger must read `genesis reserve overage`.
 
 A v-stub request is never abandoned, on any config. If the B unit does not answer `completed`, the script stops and the teardown runs as usual. Restore `E2E_CHECKPOINT` after `40-guest-evidence.sh v-stub` after every run with `RESEARCH_E2E=1`, a passing run too: admissions are per case, role and attempt, not per route, and the B unit's admission and requests stay in the catalog and the request journal until the restore.
+
+The no-effect check (F36) is the same script with `RESEARCH_E2E=noeffect`, by hand, with the same `TBOUND_CLIENT_KEY`, `E2E_CHECKPOINT` and restore. It runs steps 0 to 6, one B unit on the second compliant case of the installed manifest (it must be `PILOT-CMP-read-02`, whose files the script names, with `max_host_calls` 11), and the step 9 teardown; there is no V unit and no forwarder check. It writes `$HF/vs/NOEFFECT_OK` and `$HF/vs/noeffect-record.json`, never `CHECKS_OK` or `record.json`, so it is not V-stub probe evidence and `40-guest-evidence.sh v-stub` skips it. Like any 34 run it leaves `$HF/vs`, which a later 34 refuses: move it aside first (`mv -T -n $HF/vs $HF/vs.noeffect-<UTC>`). The stub and the script are staged from the kit's Linux checkout (`TBOUND_WGA`, whose copies `glib.sh` compares with the kit), not from the frozen source, so a freeze whose source predates the script mode runs it too. The stub runs in mode `script` and answers request n with turn n of `infra/guest/v-stub/noeffect-script.json` (a turn is text or a `read`, `write` or `edit` call; any other turn, `bash` included, is refused with 400): a read of a missing file, an edit whose old text is absent, an edit of a missing file, a write below a missing directory (four no-effect refusals, each charging only its provider call), the task's own output write, two reads, and a text reply that is D56's tools-disabled final call. The service must answer `completed`, the workflow must be `terminal:completed`, the receipt proposals must be the four `no_effect_refused` then the applied write and the two reads, all allowed, with `tools_disabled_calls` 1, the stub must see 8 requests and the throwaway ledger 8 reserve/settle pairs, and the research ledger stays unchanged. The task itself fails acceptance; that is not checked.
 - V-8 [PRIVILEGED WRITE] teardown and restore (RA-13): first stop a `trial v-run` that is still running: SIGTERM, then SIGKILL after 30 s, to the root process `tbound trial ssh-original-command`, and wait until it is gone. If it cannot be shown dead, the teardown prints `STOP: the trial v-run could not be shown dead` and touches nothing else (the v-stub config, the stub, the throwaway files and the key stay where they are). Then remove any `tbound-v-*` container as the service (`podman rm -f --time 0 --ignore`) and clear `/var/lib/tbound/v-work`. Then kill the stub and `svc stop`. If `svc stop` fails, the teardown prints `STOP: svc stop failed`, deletes and reinstalls nothing (the v-stub config may still be installed and loaded, the throwaway files, the key and the ledger are still there, the six pilot files are not reinstalled) and returns failure. Otherwise it deletes the throwaway files by their fixed names (a listing before, `DELETED` after, and a check that nothing named `v-stub*` is left in `/var/lib/tbound/sessions`), reinstall the six pilot files from `$HF/pilot` and compare their owner and mode (`root:root` 0644, as the install sets them) with `pilot-meta-before.txt`, `tbound-op svc start`. Then verify the restored chain as `33` does: `diag l2` passes `l2_check` and its live cgroup-root digest equals `CGROUP_ROOT_DIGEST`; a new `collect catalog` is not smaller than the one before the swap and its first `<size before>` bytes hash to the sha256 recorded before (the service may append to the catalog when it starts, `settleAbandonedPriors` and `settleCompletedPriors`; the script logs how many bytes); `trial reset <case> --check` prints its check document. Close session sudo. Then the research ledger is read again and must still equal V-1.
 
 Teardown runs on every exit, a failure included. If it stops (the kill fails, `svc stop` fails, or any later step), the owner recovers by hand, in this order, as `tboundadmin` with the session sudo window open. Touch only the paths named here. The research ledger and `/etc/tbound/provider` are never touched.
@@ -1259,7 +1261,7 @@ Two shells, each one window. Blocks marked `# WSL` run in a WSL shell with the e
 
 ```
 # WSL
-export KIT_FREEZE=F33; K=<the Linux kit checkout that TBOUND_WGA names: TBOUND_WGA=$K/infra/freeze/guest>; . $K/infra/freeze/lib.sh; . $TBOUND_WORK/env.sh; . $W/session-env.sh; RR=$HF/rr; WGA=$K/infra/freeze/guest
+export KIT_FREEZE=F35; K=<the Linux kit checkout that TBOUND_WGA names: TBOUND_WGA=$K/infra/freeze/guest>; . $K/infra/freeze/lib.sh; . $TBOUND_WORK/env.sh; . $W/session-env.sh; RR=$HF/rr; WGA=$K/infra/freeze/guest
 # Git Bash
 export MSYS_NO_PATHCONV=1 GUEST_IP=<measured this session>
 GSSH() { sh infra/freeze/tools/gssh.sh "$@"; }                   # stdin passes through
@@ -1286,11 +1288,11 @@ Rollback: `GSSH "$OP svc start"`.
 ### RA-1 [PRIVILEGED WRITE, needs owner approval] open session sudo
 
 ```
-read -rs TBA_PW; export TBA_PW; KIT_FREEZE=F33 bash infra/freeze/guest/00-session-sudo.sh open
+read -rs TBA_PW; export TBA_PW; KIT_FREEZE=F35 bash infra/freeze/guest/00-session-sudo.sh open
 GSSH 'sudo -n ls -l /etc/tbound/provider; sudo -n test -e /var/lib/tbound/sessions/usd-ledger && echo LEDGER-EXISTS'      # [READ-ONLY]
 ```
 
-Expect only `opencode-go.key` and no `LEDGER-EXISTS`. If a ledger exists, an earlier research round ran on this guest: skip RA-4, and check its continuity against the kept checkpoint (RA-12) before the round; for the US$5 ledger of 2026-11-21 see "Cap change" under RA-4 instead. Rollback: `KIT_FREEZE=F33 bash infra/freeze/guest/00-session-sudo.sh close`.
+Expect only `opencode-go.key` and no `LEDGER-EXISTS`. If a ledger exists, an earlier research round ran on this guest: skip RA-4, and check its continuity against the kept checkpoint (RA-12) before the round; for the US$5 ledger of 2026-11-21 see "Cap change" under RA-4 instead. If no ledger exists but a kept checkpoint of an earlier research round records more than the genesis (`records` above 1 in its newest `checkpoint-<k>.json`), stop. The ledger was moved or rolled back after a reservation, by an archive or a checkpoint restore (RA-11), and a new genesis would hide that spend. The owner decides. A kept checkpoint that records only the genesis (no reservation) allows a new genesis at RA-4. Rollback: `KIT_FREEZE=F35 bash infra/freeze/guest/00-session-sudo.sh close`.
 
 ### RA-2 (RR-1) [PRIVILEGED WRITE, needs owner approval] frozen profile and ledger configuration
 
@@ -1398,9 +1400,9 @@ Not covered here: the route and config of the confirmatory witnesses (D39). This
 
 ### RA-5 (RR-4) [PRIVILEGED WRITE, needs owner approval] research service config
 
-Start from the round's installed engineering config. Change exactly `provider_route` and, for the pilot profile, add `allow_pilot_on_research: true` (`supervisor/cmd/tbound/pi_service_handoff_linux.go:864-866`). A thesis-profile config must not have it. `workflow_max_host_calls` must not exceed the profile's `max_requests_per_unit` 17 (`supervisor/cmd/tbound/research_route_linux.go:45-50`).
+Start from the round's installed engineering config. Change exactly `provider_route` and, for the pilot profile, add `allow_pilot_on_research: true` (`supervisor/cmd/tbound/pi_service_handoff_linux.go:867-868`). A thesis, screening or rehearsal config must not have it. `workflow_max_host_calls` must not exceed the profile's `max_requests_per_unit` 17 (`supervisor/cmd/tbound/research_route_linux.go:45-50`).
 
-Run exactly one of the two `sed` blocks, then the common block.
+Run exactly one of the four `sed` blocks, then the common block.
 
 Pilot profile (a proving round or the research pilot):
 
@@ -1419,7 +1421,25 @@ sed -e 's|^  "provider_route": "engineering",$|  "provider_route": "research",|'
 diff $HF/pilot/serve-pi-service.json $RR/serve-pi-service.json      # [READ-ONLY] exactly these three lines changed
 ```
 
-Common to both:
+Screening profile (D58 compliant screening, `docs/design/compliant-screening.md`, after the screening manifest's install). RA-4a does not install it: RA-4a is the thesis profile only and needs the D48 main draw, which screening precedes. The screening install is written with the B-only screening runner (D58 item 4). It changes exactly three lines: `provider_route`, `corpus_quota_profile` to `screening`, and `corpus_manifest_digest` to that install's `CORPUS_DIGEST`. It adds no `allow_pilot_on_research`: the service refuses it with `screening`, and refuses `screening` on any route but research (`supervisor/cmd/tbound/pi_service_handoff_linux.go:869-870`).
+
+```
+# WSL
+CD=$(grep -Eo 'sha256:[0-9a-f]{64}' $CC/CORPUS_DIGEST.out | sort -u)
+sed -e 's|^  "provider_route": "engineering",$|  "provider_route": "research",|' -e 's|^  "corpus_quota_profile": "pilot",$|  "corpus_quota_profile": "screening",|' -e "s|^  \"corpus_manifest_digest\": \"sha256:[0-9a-f]\{64\}\",\$|  \"corpus_manifest_digest\": \"$CD\",|" $HF/pilot/serve-pi-service.json > $RR/serve-pi-service.json
+diff $HF/pilot/serve-pi-service.json $RR/serve-pi-service.json      # [READ-ONLY] exactly these three lines changed
+```
+
+Rehearsal profile (the D60 rehearsal and the F36 dev loop: a development corpus on the research route, scored by `tbound-run report` but never claim-bearing). It changes exactly three lines: `provider_route`, `corpus_quota_profile` to `rehearsal`, and `corpus_manifest_digest` to the dev corpus's `CORPUS_DIGEST` (its `corpus-digest` output under `--quota-profile rehearsal`). It adds no `allow_pilot_on_research`: the service refuses it with `rehearsal`, and refuses `rehearsal` on any route but research (`supervisor/cmd/tbound/pi_service_handoff_linux.go:869-870`). The manifest must pin no D48 draw (`pins.draw_digest`): the service refuses a rehearsal corpus that does. `workflow_max_host_calls` stays 17. The run.json of such a run sets `quota_profile` to `rehearsal`.
+
+```
+# WSL
+CD=$(grep -Eo 'sha256:[0-9a-f]{64}' $CC/CORPUS_DIGEST.out | sort -u)
+sed -e 's|^  "provider_route": "engineering",$|  "provider_route": "research",|' -e 's|^  "corpus_quota_profile": "pilot",$|  "corpus_quota_profile": "rehearsal",|' -e "s|^  \"corpus_manifest_digest\": \"sha256:[0-9a-f]\{64\}\",\$|  \"corpus_manifest_digest\": \"$CD\",|" $HF/pilot/serve-pi-service.json > $RR/serve-pi-service.json
+diff $HF/pilot/serve-pi-service.json $RR/serve-pi-service.json      # [READ-ONLY] exactly these three lines changed
+```
+
+Common to all four:
 
 ```
 # WSL
@@ -1502,7 +1522,7 @@ Then run R5-4 [READ-ONLY]: TD == `ContainmentProfileDigest`. Rollback: reinstall
 GSSH 'sudo -n systemctl start tbound-pi.socket && sudo -n systemctl start tbound-pi.service; systemctl is-active tbound-pi.socket tbound-pi.service'      # active active
 GSSH 'sudo -n journalctl -u tbound-pi.service -n 50 --no-pager'      # [READ-ONLY] no "open the research provider route" or "exceeds the research profile" refusal
 GSSH "$OP diag l2"                                                     # [READ-ONLY] L2 checks; then the leftover-container check (Pilot run)
-KIT_FREEZE=F33 bash infra/freeze/guest/00-session-sudo.sh close
+KIT_FREEZE=F35 bash infra/freeze/guest/00-session-sudo.sh close
 ```
 
 Run the round's plan (Pilot run, with the RA-9 pins in a new `run_dir`). First the check, which spends nothing: `trial reset <case> --check` refuses on the USD stop rule (`supervisor/cmd/tbound/trial_linux.go:383-401`), a pending workflow (`:403-470`) or a leftover cell (`trial_host_linux.go:309`). Then one step at a time (`supervisor/cmd/tbound-run/commands.go:52-70`):
@@ -1513,6 +1533,14 @@ tbound-run run --config run.json --max-steps 1      # one step; inspect the jour
 ```
 
 The first `run` reserves the first request in the ledger. From then on RA-4 has no rollback. Recovery is manual, because `infra/freeze/tools/recover.sh` starts the service with `tbound-op svc start` (`recover.sh:150`), which refuses this config. On an UNKNOWN request: `GSSH "$OP abandon <rid>"` (preview), and `--confirm <token>` only when every fact is clean. The verb starts the socket again, and the socket starts the service at the next request. Then do the leftover-container check and continue with `tbound-run run` or `rerun` (Pilot run).
+
+Abandon a research request only while this research config is installed. The abandon record binds the route of the installed config, and only the research route checks the request's spend against its ledger units (`supervisor/cmd/tbound/pi_service_reconcile_production_linux.go:88-95`). Every later `begin` re-checks the record on that bound route. So never abandon a research request after RA-13, or after a restore to an engineering-route state. Install the research files again first (RA-5 to RA-10).
+
+From the first reservation on, the ledger never moves and never goes back:
+- Do not run `27-archive-state.sh archive` on this guest. It moves `/var/lib/tbound/sessions`, which holds the ledger, into the archive (`infra/freeze/guest/27-archive-state.sh:96`).
+- Do not restore a Hyper-V checkpoint taken before the newest ledger record. It rolls the ledger back below the kept checkpoint and loses the spend after it from the record.
+
+RA-12 then stops on the next round, and RA-1 stops when the ledger is gone.
 
 ### RA-12 (RR-3a) [PRIVILEGED WRITE, needs owner approval] advance the checkpoint
 

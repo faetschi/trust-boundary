@@ -344,6 +344,25 @@ func TestVRunReportsTheForwardersRecordsNotPisFigures(t *testing.T) {
 	}
 }
 
+func TestVRunReportsTheForwardersInputBoundRefusals(t *testing.T) {
+	e := newVTestEnv(t)
+	if err := json.Unmarshal([]byte(`{"booked":1,"settled":1,"tokens_in":5,"tokens_out":1,"cost_micro_usd":1,"input_bound_refusals":2}`), &e.forwarder.totals); err != nil {
+		t.Fatal(err)
+	}
+	e.podman.onRun = solvingContainer(t, nil)
+	doc, _, err := e.vrun(t, trialTestCase)
+	if err != nil {
+		t.Fatal(err)
+	}
+	raw, err := json.Marshal(doc)
+	if err != nil || !strings.Contains(string(raw), `"input_bound_refusals":2`) {
+		t.Fatalf("doc = %s, %v; want the forwarder's input-bound refusals", raw, err)
+	}
+	if _, err := vrun.Parse(raw); err != nil {
+		t.Fatalf("the document with input-bound refusals does not parse: %v", err)
+	}
+}
+
 func TestVRunWithoutTheForwardersRecordsIsAnErrorNotADocument(t *testing.T) {
 	e := newVTestEnv(t)
 	e.forwarder.finishErr = errors.New("service gone")

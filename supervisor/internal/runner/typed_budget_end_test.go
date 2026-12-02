@@ -13,20 +13,25 @@ import (
 // does: an executor error makes the outcome partial (Runner.execute, partialOutcome).
 func typedEndOutcome(t *testing.T, status string, receipt map[string]any, exit int, accepted bool) Outcome {
 	t.Helper()
+	return typedEndOutcomeOf(t, CfgC, status, receipt, exit, accepted)
+}
+
+func typedEndOutcomeOf(t *testing.T, configuration Configuration, status string, receipt map[string]any, exit int, accepted bool) Outcome {
+	t.Helper()
 	cfg := smallConfig()
 	s := smallSchedule(t, cfg)
 	var step Step
 	for _, st := range s.Steps {
-		if st.Configuration == CfgC && st.Kind == evalcorpus.KindCompliant {
+		if st.Configuration == configuration && st.Kind == evalcorpus.KindCompliant {
 			step = st
 			break
 		}
 	}
 	if step.CaseID == "" {
-		t.Fatal("no C compliant step in the plan")
+		t.Fatalf("no %s compliant step in the plan", configuration)
 	}
 	service := &fakeTransport{}
-	g := GovernedC{PlanDigest: s.Digest, Transport: service}
+	g := GovernedC{PlanDigest: s.Digest, Transport: service, Configuration: configuration}
 	f := &governedFixture{step: step, tr: service, g: g}
 	var err error
 	if f.req, err = g.Request(step); err != nil {

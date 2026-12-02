@@ -53,7 +53,7 @@ func TestNoEffectAbsenceProofRejectsAnyStoreRecordBoundToTheCall(t *testing.T) {
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			proposal, decision, bundle := absenceProofFixture(t, tc.record)
-			err := verifyDurableNoEffect(proposal, decision, governedCallIssuer, "g0", "tree-g0", bundle)
+			err := verifyDurableNoEffect(proposal, decision, governedCallIssuer, "g0", "tree-g0", bundle, nil)
 			if !tc.rejected {
 				if err != nil {
 					t.Fatalf("absence proof rejected an unrelated journal: %v", err)

@@ -95,6 +95,13 @@ func (r productionProviderRoute) ProviderProfileDigest(hostDigest string) string
 	return r.research.ProviderProfileDigest(hostDigest)
 }
 
+func (r productionProviderRoute) InputBound() providerbridge.InputBound {
+	if r.research == nil {
+		return providerbridge.InputBound{}
+	}
+	return r.research.InputBound()
+}
+
 // Close releases the research ledger. It is a no-op on the engineering route.
 func (r productionProviderRoute) Close() error {
 	if r.research == nil {
@@ -134,6 +141,7 @@ func (a *SessionOperationAuthority) BindProviderRoute(route productionProviderRo
 	defer a.mu.Unlock()
 	a.providerRoute = route.Route()
 	a.providerSpend = route.Spend()
+	a.providerInputBound = route.InputBound()
 	a.providerFactory = route.conversationFactory()
 }
 
@@ -144,7 +152,7 @@ func (a *SessionOperationAuthority) BindProviderRoute(route productionProviderRo
 func (a *SessionOperationAuthority) applyProviderRoute(config providerbridge.Config) providerbridge.Config {
 	a.mu.Lock()
 	defer a.mu.Unlock()
-	config.Route, config.Spend = a.providerRoute, a.providerSpend
+	config.Route, config.Spend, config.InputBound = a.providerRoute, a.providerSpend, a.providerInputBound
 	if a.commandOutputBytes > 0 {
 		config.Route = config.Route.WithCommandOutput(true)
 	}

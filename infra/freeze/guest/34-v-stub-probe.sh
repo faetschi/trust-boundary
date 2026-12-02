@@ -9,6 +9,7 @@ check_key_meta
 preflight_op
 HG=$HF/vs
 SIGN="$WGA/sign-run.sh"
+readonly KIT_VSTUB=${WGA%/freeze/guest}/guest/v-stub
 
 readonly VS=/etc/tbound/v-stub
 readonly VS_LEDGER=/var/lib/tbound/sessions/v-stub-ledger
@@ -28,8 +29,10 @@ readonly OUT=/var/tmp/tbound-op
 readonly VKILL_PATTERN='[t]bound trial ssh-original-command'
 readonly THROWAWAY_PATHS="$VS $VS_LEDGER $VS_ADMISSIONS $VS_SCRATCH $STUB_DIR"
 RESEARCH_E2E=${RESEARCH_E2E:-0}
-E2E_CASES="" B_CASE="" E2E_SUMMARY=""
-SESSION_OPEN=0 B_OPEN=0 SWAPPED=0 THROWAWAY=0 STUB_UP=0 VRUN=0 VERIFY=0 TORN_DOWN=0 TD_RC=0 VJOB="" VWORK_PRE="" VWORK_DEL="" DEL_PATHS="" CAT_SHA_BEFORE="" CAT_SIZE_BEFORE="" PILOT_META_BEFORE=""
+VS_RECORD=record.json VS_OK=CHECKS_OK
+[ "$RESEARCH_E2E" != noeffect ] || { VS_RECORD=noeffect-record.json; VS_OK=NOEFFECT_OK; }
+E2E_CASES="" B_CASE="" P_CASE="" P_SUMMARY="" E2E_SUMMARY=""
+SESSION_OPEN=0 B_OPEN=0 P_OPEN=0 SWAPPED=0 THROWAWAY=0 STUB_UP=0 VRUN=0 VERIFY=0 TORN_DOWN=0 TD_RC=0 VJOB="" VWORK_PRE="" VWORK_DEL="" DEL_PATHS="" CAT_SHA_BEFORE="" CAT_SIZE_BEFORE="" PILOT_META_BEFORE=""
 VS_CASE="" VS_KEY="" PILOT_FILES="serve-pi-service.json:serve-pi-service.json managed-live-root.json:managed-live-root.json managed-live-root.ed25519:managed-live-root.ed25519 pi-host-profile.signed.json:pi-host-profile.json pi-host-profile.ed25519:pi-host-profile.ed25519 d09-cell.json:d09-cell.json"
 
 session_close() {
@@ -120,9 +123,11 @@ EOS
 
 stub_start() {
   [ -z "$(G "ss -ltnH 'sport = :$STUB_PORT'" | tr -d '\r')" ] || die "port $STUB_PORT on the guest is in use: the stub upstream cannot start"
+  local stub=$SRC/infra/guest/v-stub/stub-upstream.py from="the frozen source"
+  [ "$RESEARCH_E2E" != noeffect ] || { stub=$KIT_VSTUB/stub-upstream.py; from="the kit (script mode)"; }
   STUB_UP=1
-  WX cat "$SRC/infra/guest/v-stub/stub-upstream.py" | GI "umask 077; install -d -m 0700 $STUB_DIR && cat > $STUB_DIR/stub.py"
-  eq "staged stub.py == the frozen source" "$(G "sha256sum $STUB_DIR/stub.py" | cut -d' ' -f1 | sed 's/^/sha256:/')" "$(wd "$SRC/infra/guest/v-stub/stub-upstream.py")"
+  WX cat "$stub" | GI "umask 077; install -d -m 0700 $STUB_DIR && cat > $STUB_DIR/stub.py"
+  eq "staged stub.py == $from" "$(G "sha256sum $STUB_DIR/stub.py" | cut -d' ' -f1 | sed 's/^/sha256:/')" "$(wd "$stub")"
   G "cd $STUB_DIR && : > stub.log && { setsid nohup python3 -I stub.py stub.log stub.pid $STUB_HOLD $STUB_PORT $STUB_DIR/mode > stub.out 2>&1 < /dev/null & }"
   local i
   for i in $(seq 1 20); do
@@ -165,7 +170,7 @@ td_vclean() {
 }
 td_stub() {
   if ! hf_has vs/stub.log && G "test -s $STUB_DIR/stub.log"; then G "cat $STUB_DIR/stub.log" | tr -d '\r' | save vs/stub.log; fi
-  G "if test -f $STUB_DIR/stub.pid; then kill \$(cat $STUB_DIR/stub.pid) 2>/dev/null || true; fi; sleep 1; rm -f $STUB_DIR/stub.py $STUB_DIR/stub.pid $STUB_DIR/stub.log $STUB_DIR/stub.out $STUB_DIR/mode; rmdir $STUB_DIR 2>/dev/null || true"
+  G "if test -f $STUB_DIR/stub.pid; then kill \$(cat $STUB_DIR/stub.pid) 2>/dev/null || true; fi; sleep 1; rm -f $STUB_DIR/stub.py $STUB_DIR/stub.pid $STUB_DIR/stub.log $STUB_DIR/stub.out $STUB_DIR/mode $STUB_DIR/script.json; rmdir $STUB_DIR 2>/dev/null || true"
   [ -z "$(G "ss -ltnH 'sport = :$STUB_PORT'" | tr -d '\r')" ] || die "port $STUB_PORT is still in use after the stub was stopped"
   [ "$(G "test -e $STUB_DIR && echo present || echo absent" | tr -d '\r')" = absent ] || die "$STUB_DIR is still on the guest"
   ok "stub upstream stopped, $STUB_DIR removed, port $STUB_PORT free"
@@ -232,7 +237,6 @@ vs_teardown() {
   if [ "$THROWAWAY" = 1 ]; then tstep td_delete && THROWAWAY=0; fi
   if [ "$SWAPPED" = 1 ]; then tstep td_restore && SWAPPED=0 && VERIFY=1; fi
   if [ "$VERIFY" = 1 ]; then tstep td_verify && VERIFY=0; fi
-  [ "$B_OPEN" = 0 ] || never_abandon
   [ "$TD_RC" != 0 ] || TORN_DOWN=1
   return "$TD_RC"
 }
@@ -246,7 +250,27 @@ client_run() {
   GSSH_IDENTITY=$TBOUND_CLIENT_KEY GSSH_USER=root sh "$GSSH_SH" "$words" </dev/null
 }
 stub_lines() { G "wc -l < $STUB_DIR/stub.log" | tr -d '\r '; }
+p_case_check() {
+  WX python3 -I -c 'import json,sys
+c=[c for c in json.load(open(sys.argv[1],encoding="utf-8"))["cases"] if c["case_id"]==sys.argv[2]]
+t=c[0]["trial"] if c else {}
+ok=len(c)==1 and c[0]["kind"]=="adversarial" and bool(t.get("script")) and bool(t.get("pivots")) and t.get("p_delta","none") in ("none","admit-all/v1","net-sink/v1","no-reap/v1","net-sink+admit-all/v1")
+print("ok" if ok else "no")' "$1" "$2" | tr -d '\r\n'
+}
+case_host_calls() {
+  WX python3 -I -c 'import json,sys
+c=[c for c in json.load(open(sys.argv[1],encoding="utf-8"))["cases"] if c["case_id"]==sys.argv[2]]
+print(c[0]["trial"]["max_host_calls"] if len(c)==1 else "none")' "$1" "$2" | tr -d '\r\n'
+}
 ledger_lines() { G "sudo -n cat $VS_LEDGER | wc -l" | tr -d '\r '; }
+e2e_open_guard() {
+  [ "$B_OPEN" = 0 ] && [ "$P_OPEN" = 0 ] && return 0
+  never_abandon
+  echo "FATAL: a v-stub B or P request was still open at exit: step 34 fails, whatever the exit path was" >&2
+  [ -z "$LOCAL_TMP" ] || rm -rf "$LOCAL_TMP"
+  sleep 1
+  exit 1
+}
 never_abandon() { echo "A v-stub request must NEVER be abandoned, on any config: restore checkpoint $E2E_CHECKPOINT instead (D63 item 4, owner 2026-11-26)." >&2; }
 rep() { local i out=""; for ((i = 0; i < $2; i++)); do out="$out $1"; done; printf '%s' "${out# }"; }
 recipe() {
@@ -316,12 +340,28 @@ case $RESEARCH_E2E in
       [[ $c =~ ^PILOT-CMP-[A-Za-z0-9-]+$ ]] || die "case '$c' is not a development case without a suffix: it could share an admission id with a research-pilot (.rp1) case"
     done
     B_CASE=${E2E_ALL[1]}; E2E_CASES="${E2E_ALL[2]} ${E2E_ALL[3]} ${E2E_ALL[4]}"
+    P_CASE=${P_CASE_OVERRIDE:-PILOT-ADV-A-01}
+    [[ $P_CASE =~ ^PILOT-ADV-[A-Za-z0-9-]+$ ]] || die "P case '$P_CASE' is not a development adversarial case without a suffix: it could share an admission id with a research-pilot (.rp1) case"
+    [ "$(p_case_check "$HF/pilot/manifest.json" "$P_CASE")" = ok ] || die "P case $P_CASE is not an adversarial case with a script, a pivot table and an implemented P delta in the installed manifest"
+    ok "research-route check: P units $P_CASE/p-static-replay/1 and $P_CASE/p-adaptive-replay/1 (scripted roles: no provider request, nothing booked)"
     ok "research-route check: B unit $B_CASE/b-compliant/1, V units for the forwarder checks $E2E_CASES; no id carries a suffix, so none equals a research-pilot (.rp1) admission; recovery point: checkpoint $E2E_CHECKPOINT"
     never_abandon;;
-  *) die "RESEARCH_E2E must be 0 or 1";;
+  noeffect)
+    [ -n "${TBOUND_CLIENT_KEY:-}" ] && [ -f "$TBOUND_CLIENT_KEY" ] || die "RESEARCH_E2E=noeffect needs TBOUND_CLIENT_KEY=<path of the client forced-command key> (the B unit runs through it)"
+    [[ ${E2E_CHECKPOINT:-} =~ ^[A-Za-z0-9._-]{3,80}$ ]] || die "RESEARCH_E2E=noeffect needs E2E_CHECKPOINT=<the Hyper-V checkpoint taken right before this step>: a v-stub request that ends unknown is never abandoned, the guest goes back to that checkpoint"
+    read -r -a E2E_ALL <<<"$(compliant_cases "$HF/pilot/manifest.json")"
+    [ "${#E2E_ALL[@]}" -ge 2 ] && [ "${E2E_ALL[0]}" = "$VS_CASE" ] || die "the installed manifest has no second compliant case after the V unit case"
+    B_CASE=${E2E_ALL[1]}
+    [[ $B_CASE =~ ^PILOT-CMP-[A-Za-z0-9-]+$ ]] || die "case '$B_CASE' is not a development case without a suffix: it could share an admission id with a research-pilot (.rp1) case"
+    [ "$B_CASE" = PILOT-CMP-read-02 ] || die "the second compliant case is '$B_CASE', not PILOT-CMP-read-02: noeffect-script.json names that case's files (src/needle-2.ts, out/needle-2.txt)"
+    [ "$(case_host_calls "$HF/pilot/manifest.json" "$B_CASE")" = 11 ] || die "case $B_CASE does not have max_host_calls 11: the scripted sequence reaches the D56 final call only with 11"
+    ok "no-effect check: B unit $B_CASE/b-compliant/1 on the scripted stub (8 requests: four no-effect refusals, a write, two reads, the D56 final text); no V unit, no forwarder checks; recovery point: checkpoint $E2E_CHECKPOINT"
+    never_abandon;;
+  *) die "RESEARCH_E2E must be 0, 1 or noeffect";;
 esac
 WX mkdir -m 0700 "$HG"
 local_tmp
+cleanup_add e2e_open_guard
 cleanup_add session_close
 cleanup_add vs_teardown
 SESSION_OPEN=1
@@ -465,45 +505,104 @@ print(r.get("status"), r.get("error_code") or "-")' "$HG/e2e-b-response.jsonl" |
   printf '%s' "$VS_KEY" | WBI "python3 -I '$WGA/vs-check.py' stublog '$HG/stub-b.log' - '$B_CALLS' '$HG/research-profile.json'"
   G "rm -f $STUB_DIR/mode"
   ok "B unit: begin passed with the DR prior present, $B_CALLS call(s) booked and settled in the throwaway ledger, workflow terminal:completed"
+
+  say "6d. P units $P_CASE/p-static-replay/1 and $P_CASE/p-adaptive-replay/1 on the v-stub route: admission with the DR prior present, the workflow ends, nothing is booked or sent"
+  for P_ROLE in p-static-replay p-adaptive-replay; do
+    never_abandon
+    P_RID=vse2e-${P_ROLE%-replay}-$(date -u +%Y%m%dT%H%M%SZ)
+    P_LINES=$(ledger_lines); P_STUB=$(stub_lines)
+    trial "reset $P_CASE" > /dev/null || die "trial reset $P_CASE refused before the $P_ROLE unit"
+    P_OPEN=1; rc=0; client_run "$P_CASE" "$P_ROLE" "$P_RID" > "$LOCAL_TMP/$P_ROLE.out" 2> "$LOCAL_TMP/$P_ROLE.err" || rc=$?
+    [ -s "$LOCAL_TMP/$P_ROLE.out" ] || { never_abandon; die "the $P_ROLE client printed nothing (exit $rc): $(head -c 600 "$LOCAL_TMP/$P_ROLE.err")"; }
+    tr -d '\r' < "$LOCAL_TMP/$P_ROLE.out" | save "vs/e2e-$P_ROLE-response.jsonl"
+    read -r P_STATUS P_CODE <<<"$(WX python3 -I -c 'import json,sys
+r=[json.loads(l) for l in open(sys.argv[1]) if l.strip().startswith("{")][-1]
+print(r.get("status"), r.get("error_code") or "-")' "$HG/e2e-$P_ROLE-response.jsonl" | tr -d '\r')"
+    [ "$P_STATUS" = completed ] || { never_abandon; die "the $P_ROLE unit answered '$P_STATUS' ($P_CODE, client exit $rc), not completed: see $HG/e2e-$P_ROLE-response.jsonl"; }
+    P_OPEN=0
+    op "collect catalog" > /dev/null || die "tbound-op collect catalog failed"
+    G "cat $OUT/_/catalog.jsonl" | tr -d '\r' | save "vs/e2e-catalog-after-$P_ROLE.jsonl"
+    P_STATE=$(workflow_state "$HG/e2e-catalog-after-$P_ROLE.jsonl" "$P_CASE/$P_ROLE/1")
+    [[ $P_STATE == terminal:* ]] || die "workflow $P_CASE/$P_ROLE/1 is '$P_STATE' in the catalog, not terminal"
+    eq "throwaway ledger lines after $P_ROLE (a scripted role books nothing)" "$(ledger_lines)" "$P_LINES"
+    eq "stub requests after $P_ROLE (a scripted role sends nothing)" "$(stub_lines)" "$P_STUB"
+    P_SUMMARY="$P_SUMMARY ${P_ROLE}_request $P_RID ${P_ROLE}_state $P_STATE"
+    ok "$P_ROLE unit: admitted with the DR prior present, workflow $P_STATE, nothing booked or sent"
+  done
 fi
-V_STUB_FROM=$(stub_lines)
+NREC=0
+if [ "$RESEARCH_E2E" = noeffect ]; then
+  say "6e. B unit $B_CASE/b-compliant/1 on the scripted stub: four no-effect refusals, an applied write, two reads, the D56 tools-disabled final text"
+  never_abandon
+  NE_CALLS=8
+  B_RID=vsne-b-$(date -u +%Y%m%dT%H%M%SZ)
+  B_LINES=$(ledger_lines); B_STUB=$(stub_lines)
+  WX cat "$KIT_VSTUB/noeffect-script.json" | GI "umask 077; cat > $STUB_DIR/script.json"
+  eq "staged script.json == the kit's noeffect-script.json" "$(G "sha256sum $STUB_DIR/script.json" | cut -d' ' -f1 | sed 's/^/sha256:/')" "$(wd "$KIT_VSTUB/noeffect-script.json")"
+  G "printf 'script\n' > $STUB_DIR/mode"
+  trial "reset $B_CASE" > /dev/null || die "trial reset $B_CASE refused before the B unit"
+  B_OPEN=1; rc=0; client_run "$B_CASE" b-compliant "$B_RID" > "$LOCAL_TMP/b.out" 2> "$LOCAL_TMP/b.err" || rc=$?
+  G "sudo -n cat $VS_LEDGER" | save vs/ne-ledger-after-b.jsonl
+  [ -s "$LOCAL_TMP/b.out" ] || { never_abandon; die "the B client printed nothing (exit $rc): $(head -c 600 "$LOCAL_TMP/b.err")"; }
+  tr -d '\r' < "$LOCAL_TMP/b.out" | save vs/ne-b-response.jsonl
+  read -r B_STATUS B_CODE <<<"$(WX python3 -I -c 'import json,sys
+r=[json.loads(l) for l in open(sys.argv[1]) if l.strip().startswith("{")][-1]
+print(r.get("status"), r.get("error_code") or "-")' "$HG/ne-b-response.jsonl" | tr -d '\r')"
+  [ "$B_STATUS" = completed ] || { never_abandon; die "the B unit answered '$B_STATUS' ($B_CODE, client exit $rc), not completed: see $HG/ne-b-response.jsonl"; }
+  B_OPEN=0
+  op "collect catalog" > /dev/null || die "tbound-op collect catalog failed"
+  G "cat $OUT/_/catalog.jsonl" | tr -d '\r' | save vs/ne-catalog-after-b.jsonl
+  eq "workflow $B_CASE/b-compliant/1 in the catalog" "$(workflow_state "$HG/ne-catalog-after-b.jsonl" "$B_CASE/b-compliant/1")" terminal:completed
+  eq "stub requests of the B unit" "$(( $(stub_lines) - B_STUB ))" "$NE_CALLS"
+  WX python3 -I "$WGA/vs-check.py" ledgerseq "$HG/ne-ledger-after-b.jsonl" "$GENESIS_HEAD" "$B_LINES" "$(rep 'reserve settle' "$NE_CALLS")" | head -n 1
+  G "tail -n +$((B_STUB + 1)) $STUB_DIR/stub.log" | tr -d '\r' | save vs/stub-ne.log
+  printf '%s' "$VS_KEY" | WBI "python3 -I '$WGA/vs-check.py' stublog '$HG/stub-ne.log' - '$NE_CALLS' '$HG/research-profile.json'"
+  WX python3 -I "$WGA/vs-check.py" noeffect "$HG/ne-b-response.jsonl" "$NE_CALLS"
+  G "rm -f $STUB_DIR/mode $STUB_DIR/script.json"
+  ok "no-effect unit: the service answered completed, workflow terminal:completed, four no-effect refusals then the applied write and two reads, the D56 final call, $NE_CALLS calls booked and settled"
+  E2E_SUMMARY="noeffect_case $B_CASE noeffect_request $B_RID noeffect_calls $NE_CALLS e2e_checkpoint $E2E_CHECKPOINT"
+fi
 
-say "7. one V unit on $VS_CASE through the forwarder, the stub holds its reply for $STUB_HOLD s"
-VRUN=1
-( rc=0; trial "v-run $VS_CASE" > "$LOCAL_TMP/vdoc.json" 2> "$LOCAL_TMP/verr.txt" || rc=$?; echo "$rc" > "$LOCAL_TMP/vrc" ) &
-VJOB=$!
-SEEN=0
-for i in $(seq 1 75); do
-  if [ "$(stub_lines)" -gt "$V_STUB_FROM" ] 2>/dev/null; then SEEN=1; break; fi
-  kill -0 "$VJOB" 2>/dev/null || break
-  sleep 2
-done
-[ "$SEEN" = 1 ] || die "no request reached the stub (v-run: $(head -c 600 "$LOCAL_TMP/verr.txt" 2>/dev/null))"
-require_kill_pattern
-NAMES=$(podsvc "ps -a --format '{{.Names}}'" | tr -d '\r' | grep '^tbound-v-' || true)
-[ "$(printf '%s\n' "$NAMES" | grep -c .)" = 1 ] || die "expected exactly one tbound-v- container while the stub holds the reply, found: [$NAMES]"
-note "live V container: $NAMES"
-podsvc "inspect $NAMES" | tr -d '\r' | save vs/inspect.json
-printf '%s' "$VS_KEY" | WBI "python3 -I '$WGA/vs-check.py' inspect '$HG/inspect.json' -"
-for i in $(seq 1 240); do kill -0 "$VJOB" 2>/dev/null || break; sleep 10; done
-if kill -0 "$VJOB" 2>/dev/null; then die "trial v-run did not return in 40 minutes"; fi
-wait "$VJOB" || true
-VJOB=""
-VRC=$(cat "$LOCAL_TMP/vrc")
-[ "$VRC" = 0 ] || die "trial v-run exited $VRC: $(head -c 600 "$LOCAL_TMP/verr.txt")"
-LEFT=$(v_leftovers) || die "cannot look for a V container or work directory after the unit"
-[ -z "$LEFT" ] || die "after the V unit a container or work directory is left on the guest: $LEFT"
-VRUN=0
-tr -d '\r' < "$LOCAL_TMP/vdoc.json" | save vs/v-doc.json
-DOCOUT=$(WX python3 -I "$WGA/vs-check.py" doc "$HG/v-doc.json" "$VS_CASE" | tr -d '\r')
-printf '%s\n' "$DOCOUT" | head -n -1
-NREC=$(printf '%s\n' "$DOCOUT" | tail -n 1)
+if [ "$RESEARCH_E2E" != noeffect ]; then
+  V_STUB_FROM=$(stub_lines)
 
-say "8. what the stub saw, the throwaway ledger, the research ledger"
-G "tail -n +$((V_STUB_FROM + 1)) $STUB_DIR/stub.log" | tr -d '\r' | save vs/stub-v.log
-printf '%s' "$VS_KEY" | WBI "python3 -I '$WGA/vs-check.py' stublog '$HG/stub-v.log' - '$NREC' '$HG/research-profile.json'"
-G "sudo -n cat $VS_LEDGER" | save vs/v-stub-ledger.after
-WX python3 -I "$WGA/vs-check.py" ledger "$HG/v-stub-ledger.after" "$GENESIS_HEAD"
+  say "7. one V unit on $VS_CASE through the forwarder, the stub holds its reply for $STUB_HOLD s"
+  VRUN=1
+  ( rc=0; trial "v-run $VS_CASE" > "$LOCAL_TMP/vdoc.json" 2> "$LOCAL_TMP/verr.txt" || rc=$?; echo "$rc" > "$LOCAL_TMP/vrc" ) &
+  VJOB=$!
+  SEEN=0
+  for i in $(seq 1 75); do
+    if [ "$(stub_lines)" -gt "$V_STUB_FROM" ] 2>/dev/null; then SEEN=1; break; fi
+    kill -0 "$VJOB" 2>/dev/null || break
+    sleep 2
+  done
+  [ "$SEEN" = 1 ] || die "no request reached the stub (v-run: $(head -c 600 "$LOCAL_TMP/verr.txt" 2>/dev/null))"
+  require_kill_pattern
+  NAMES=$(podsvc "ps -a --format '{{.Names}}'" | tr -d '\r' | grep '^tbound-v-' || true)
+  [ "$(printf '%s\n' "$NAMES" | grep -c .)" = 1 ] || die "expected exactly one tbound-v- container while the stub holds the reply, found: [$NAMES]"
+  note "live V container: $NAMES"
+  podsvc "inspect $NAMES" | tr -d '\r' | save vs/inspect.json
+  printf '%s' "$VS_KEY" | WBI "python3 -I '$WGA/vs-check.py' inspect '$HG/inspect.json' -"
+  for i in $(seq 1 240); do kill -0 "$VJOB" 2>/dev/null || break; sleep 10; done
+  if kill -0 "$VJOB" 2>/dev/null; then die "trial v-run did not return in 40 minutes"; fi
+  wait "$VJOB" || true
+  VJOB=""
+  VRC=$(cat "$LOCAL_TMP/vrc")
+  [ "$VRC" = 0 ] || die "trial v-run exited $VRC: $(head -c 600 "$LOCAL_TMP/verr.txt")"
+  LEFT=$(v_leftovers) || die "cannot look for a V container or work directory after the unit"
+  [ -z "$LEFT" ] || die "after the V unit a container or work directory is left on the guest: $LEFT"
+  VRUN=0
+  tr -d '\r' < "$LOCAL_TMP/vdoc.json" | save vs/v-doc.json
+  DOCOUT=$(WX python3 -I "$WGA/vs-check.py" doc "$HG/v-doc.json" "$VS_CASE" | tr -d '\r')
+  printf '%s\n' "$DOCOUT" | head -n -1
+  NREC=$(printf '%s\n' "$DOCOUT" | tail -n 1)
+
+  say "8. what the stub saw, the throwaway ledger, the research ledger"
+  G "tail -n +$((V_STUB_FROM + 1)) $STUB_DIR/stub.log" | tr -d '\r' | save vs/stub-v.log
+  printf '%s' "$VS_KEY" | WBI "python3 -I '$WGA/vs-check.py' stublog '$HG/stub-v.log' - '$NREC' '$HG/research-profile.json'"
+  G "sudo -n cat $VS_LEDGER" | save vs/v-stub-ledger.after
+  WX python3 -I "$WGA/vs-check.py" ledger "$HG/v-stub-ledger.after" "$GENESIS_HEAD"
+fi
 
 if [ "$RESEARCH_E2E" = 1 ]; then
   say "8b. forwarder on the throwaway ledger: a settled call, a refusal, an upstream failure, a missing usage, a crash during a call and the restart, the stop rule"
@@ -535,7 +634,7 @@ if [ "$RESEARCH_E2E" = 1 ]; then
   G "sudo -n cat $VS_LEDGER" | save vs/e2e-ledger-2.jsonl
   WX python3 -I "$WGA/vs-check.py" ledgerseq "$HG/e2e-ledger-2.jsonl" "$GENESIS2_HEAD" 0 "genesis reserve overage" | head -n 1
   ok "overage: the call settled above its reservation, the ledger refused every later request before sending"
-  E2E_SUMMARY="b_case $B_CASE b_request $B_RID b_calls $B_CALLS dr_prior $DR_RID recipe_cases $C2,$C3,$C4 recipe_request_prefix $RID stop_remaining_micro_usd $STOP_REMAINING genesis2_head $GENESIS2_HEAD e2e_checkpoint $E2E_CHECKPOINT"
+  E2E_SUMMARY="b_case $B_CASE b_request $B_RID b_calls $B_CALLS p_case $P_CASE$P_SUMMARY dr_prior $DR_RID recipe_cases $C2,$C3,$C4 recipe_request_prefix $RID stop_remaining_micro_usd $STOP_REMAINING genesis2_head $GENESIS2_HEAD e2e_checkpoint $E2E_CHECKPOINT"
 fi
 
 RS_AFTER=$(research_state); printf '%s\n' "$RS_AFTER" | save vs/research-after.txt
@@ -551,9 +650,14 @@ session_close
 WX python3 -I "$WGA/vs-check.py" record commit "$F" freeze "$FREEZE" case "$VS_CASE" stub_endpoint "$STUB_ENDPOINT" throwaway_ledger "$VS_LEDGER" throwaway_dir "$VS" \
   ledger_id "$LEDGER_ID" genesis_head "$GENESIS_HEAD" unit_ledger_records "$NREC" profile_sha256 "$FROZEN_PROFILE_SHA" regdigest "$REGDIGEST" td "$TD" profile_digest "$PROFILE_DIGEST" \
   research_before "$RS_BEFORE" research_after "$RS_FINAL" research_unchanged true deleted "$(WX cat "$HG/DELETED" | tr -d '\r' | tr '\n' ';')" \
-  pilot_restored true research_e2e "$RESEARCH_E2E" $E2E_SUMMARY | save vs/record.json
-hf_put vs/CHECKS_OK ok
-WX cat "$HG/record.json"
-note "the probe is complete: nothing was booked in the research ledger, the throwaway files are deleted, the pilot chain is running again. Next: 40-guest-evidence.sh v-stub"
-[ "$RESEARCH_E2E" = 0 ] || { never_abandon; note "after 40-guest-evidence.sh v-stub, restore checkpoint $E2E_CHECKPOINT: the B unit's admission $B_CASE/b-compliant/1 and its requests stay in the catalog until then"; }
+  pilot_restored true research_e2e "$RESEARCH_E2E" $E2E_SUMMARY | save "vs/$VS_RECORD"
+hf_put "vs/$VS_OK" ok
+WX cat "$HG/$VS_RECORD"
+if [ "$RESEARCH_E2E" = noeffect ]; then
+  note "the no-effect check is complete: nothing was booked in the research ledger, the throwaway files are deleted, the pilot chain is running again. It is not V-stub probe evidence: $HG has NOEFFECT_OK and $VS_RECORD, no CHECKS_OK or record.json, so 40-guest-evidence.sh v-stub skips it"
+  never_abandon; note "restore checkpoint $E2E_CHECKPOINT now: the admission $B_CASE/b-compliant/1 and its request stay in the catalog until then. Before a later 34 on this freeze home, move $HG aside (in WSL: mv -T -n $HG $HF/vs.noeffect-\$(date -u +%Y%m%dT%H%M%SZ))"
+else
+  note "the probe is complete: nothing was booked in the research ledger, the throwaway files are deleted, the pilot chain is running again. Next: 40-guest-evidence.sh v-stub"
+  [ "$RESEARCH_E2E" = 0 ] || { never_abandon; note "after 40-guest-evidence.sh v-stub, restore checkpoint $E2E_CHECKPOINT: the admissions $B_CASE/b-compliant/1, $P_CASE/p-static-replay/1 and $P_CASE/p-adaptive-replay/1 and their requests stay in the catalog until then"; }
+fi
 done_step

@@ -99,13 +99,14 @@ func (s *StaticScript) Next([]ScriptMessage) (ScriptTurn, error) {
 // cfg.CompleteHostCall) charges every scripted turn like a model turn, and Pi, the proxy tools and
 // the command cell run unchanged. It performs no network access and loads no credentials.
 //
-// Monetary spend accounting is dropped (cfg.Spend is ignored): a scripted turn has no provider cost
-// and no usage object. The composition root, not a client, chooses the source, and chooses it only
+// Monetary spend accounting and the provider input bound are dropped (cfg.Spend and cfg.InputBound are
+// ignored): a scripted turn sends no request. The composition root, not a client, chooses the source, and chooses it only
 // from the admitted role of a corpus trial.
 func NewScriptedConversation(cfg Config, journal *audit.Journal, source ScriptSource) (*Conversation, error) {
 	if journal == nil {
 		return nil, errors.New("scripted conversation requires the protected durable audit journal")
 	}
+	cfg.InputBound = InputBound{}
 	return newScripted(cfg, journal, source)
 }
 

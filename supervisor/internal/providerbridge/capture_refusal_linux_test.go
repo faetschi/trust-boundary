@@ -97,7 +97,7 @@ func TestCaptureRefusalProductGateAndReplay(t *testing.T) {
 					case "valid response":
 						evidence.Response = []byte(`data: {"id":"valid","model":"minimax/minimax-m2.5","created":1,"choices":[{"index":0,"delta":{"content":"valid"},"finish_reason":"stop"}]}` + "\n\ndata: [DONE]\n\n")
 						evidence.ResponseDigest = digestBytes(evidence.Response)
-						if reason := captureRefusalReason(evidence.Response); reason != "" {
+						if reason := captureRefusalReason(evidence.Response, evidence.HostCall.TokenUpperBound); reason != "" {
 							t.Fatalf("usable response fixture was rejected: %s", reason)
 						}
 					case "host call":

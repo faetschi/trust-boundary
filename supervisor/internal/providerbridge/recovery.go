@@ -507,8 +507,9 @@ func replayTranscript(journal *audit.Journal, pins RecoveryPins, verifier StoreR
 				len(evidence.Response) > broker.MaxDurableExchangeBytes-len(evidence.Request.Body) {
 				return TranscriptProjection{}, replayError("provider exchange exceeds its durable raw-byte budget")
 			}
-			captured, err := openrouter.CaptureSSEForRoute(bytes.NewReader(evidence.Response), route)
-			if err != nil || !route.AcceptsResponseModel(captured.Model()) || captured.ResponseID() != evidence.ResponseID {
+			captured, err := openrouter.CaptureExchange(evidence.Response, route, completionLimit, evidence.CeilingTypedEnd)
+			if err != nil || !route.AcceptsResponseModel(captured.Model()) || captured.ResponseID() != evidence.ResponseID ||
+				captured.DroppedToolCalls() != evidence.DroppedToolCalls {
 				return TranscriptProjection{}, replayError("captured response does not parse to the recorded provider identity")
 			}
 			if !validText(captured.ResponseID(), MaxIdentityBytes) {
@@ -555,6 +556,9 @@ func replayTranscript(journal *audit.Journal, pins RecoveryPins, verifier StoreR
 				return TranscriptProjection{}, replayError("durable exchange claims a tool call absent from the provider response")
 			}
 			assistantText := captured.AssistantText()
+			if evidence.CeilingTypedEnd {
+				assistantText, finishReason = "", "stop"
+			}
 			replayedTurn := Turn{
 				SchemaVersion: bridgeSchemaVersion, ResponseID: captured.ResponseID(), Model: projectedModel(route, captured.Model()),
 				Created: captured.Created(), Generation: currentGeneration, Sequence: providerSequence + 1,
@@ -589,6 +593,24 @@ func replayTranscript(journal *audit.Journal, pins RecoveryPins, verifier StoreR
 			} else {
 				state = replayAwaitPrompt
 			}
+
+		case InputBoundEndEvent:
+			if state != replayAwaitExchange || pendingHostCall != nil || resampledRequest != nil || providerSequence >= MaxTranscriptTurns {
+				return TranscriptProjection{}, replayError("provider input-bound end is out of order")
+			}
+			var evidence InputBoundEndEvidence
+			if err := unmarshalCanonicalEvent(record.Event.Data, &evidence); err != nil ||
+				evidence.WorkflowID != cfg.WorkflowID || evidence.ConversationID != cfg.ConversationID ||
+				evidence.Turn != providerSequence+1 || evidence.CompletionLimit == 0 ||
+				verifyReplayEventID(record, cfg.ConversationID, "input-bound-end", ordinal) != nil {
+				return TranscriptProjection{}, replayError("provider input-bound end identity is invalid")
+			}
+			if err := verifyInputBoundEnd(evidence, cfg, route, history); err != nil {
+				return TranscriptProjection{}, errors.Join(ErrTranscriptReplay, err)
+			}
+			providerSequence++
+			turnRetries = 0
+			state = replayAwaitPrompt
 
 		case SoftRefusalEvent:
 			if !cfg.ProductSoftRefusals || state != replayAwaitDecision || pending == nil || softRefusalCount == math.MaxUint64 || resultCount == math.MaxUint64 {
@@ -843,7 +865,7 @@ func replayTranscript(journal *audit.Journal, pins RecoveryPins, verifier StoreR
 				evidence.StatusCode != 200 || evidence.ResponseDigest != digestBytes(evidence.Response) ||
 				len(evidence.Request.Body) > broker.MaxDurableExchangeBytes ||
 				len(evidence.Response) > broker.MaxDurableExchangeBytes-len(evidence.Request.Body) ||
-				evidence.Reason == "" || (evidence.Reason != captureRefusalReason(evidence.Response) && evidence.Reason != legacyCaptureRefusalReason(evidence.Response)) ||
+				evidence.Reason == "" || (evidence.Reason != captureRefusalReason(evidence.Response, evidence.HostCall.TokenUpperBound) && evidence.Reason != legacyCaptureRefusalReason(evidence.Response)) ||
 				verifyReplayEventID(record, cfg.ConversationID, captureRefusalID, ordinal) != nil {
 				return TranscriptProjection{}, replayError("product provider capture refusal differs from its reserved request or rejected response")
 			}
@@ -924,23 +946,33 @@ func validateRecoveryPins(pins RecoveryPins) error {
 
 func verifyReplayRequestWithCompletionLimit(request requestEvidence, profileID, conversationID string,
 	route openrouter.Route, history []openrouter.Message, completionLimit uint64) error {
+	want, err := rebuiltRequest(profileID, conversationID, route, history, completionLimit, request.ToolsDisabled)
+	if err != nil {
+		return err
+	}
+	if request.ProfileID != want.ProfileID || request.Method != want.Method || request.URL != want.URL ||
+		request.Host != want.Host || request.ContentLength != want.ContentLength ||
+		!reflect.DeepEqual(request.Headers, want.Headers) || !bytes.Equal(request.Body, want.Body) {
+		return errors.New("recorded provider request does not byte-match the pinned broker history and fixed HTTP profile")
+	}
+	return nil
+}
+
+func rebuiltRequest(profileID, conversationID string, route openrouter.Route, history []openrouter.Message,
+	completionLimit uint64, toolsDisabled bool) (requestEvidence, error) {
 	route = route.Resolved()
 	build := openrouter.BuildRequestForRoute
-	if request.ToolsDisabled {
+	if toolsDisabled {
 		build = openrouter.BuildToolsDisabledRequestForRoute
 	}
 	built, err := build(route, history, completionLimit)
 	if err != nil {
-		return err
+		return requestEvidence{}, err
 	}
 	endpoint, _ := url.Parse(route.Endpoint)
-	wantHeaders := httpHeaders(route.RequestHeaders(conversationID))
-	if request.ProfileID != profileID || request.Method != "POST" || request.URL != route.Endpoint ||
-		request.Host != endpoint.Host || request.ContentLength != int64(len(built.Body())) ||
-		!reflect.DeepEqual(request.Headers, wantHeaders) || !bytes.Equal(request.Body, built.Body()) {
-		return errors.New("recorded provider request does not byte-match the pinned broker history and fixed HTTP profile")
-	}
-	return nil
+	return requestEvidence{ProfileID: profileID, Method: "POST", URL: route.Endpoint, Host: endpoint.Host,
+		ContentLength: int64(len(built.Body())), Headers: httpHeaders(route.RequestHeaders(conversationID)),
+		Body: built.Body(), ToolsDisabled: toolsDisabled}, nil
 }
 
 func validHostCallBinding(binding HostCallBinding) bool {
