@@ -13,7 +13,8 @@ PATH = "/api/v1/chat/completions"
 MODEL = "deepseek/deepseek-v4.1-flash"
 USAGE = {"prompt_tokens": 11, "completion_tokens": 3, "cost": 0.000002}
 OVER_USAGE = {"prompt_tokens": 11, "completion_tokens": 3, "cost": 0.06}
-MODES = ("ok", "quick", "fail500", "nousage", "hold", "over")
+MODES = ("ok", "quick", "fail500", "nousage", "hold", "over", "script")
+SCRIPT_TOOLS = ("read", "write", "edit")
 HOLD_MODE_SECONDS = 600
 MAX_BODY = 4 << 20
 
@@ -22,7 +23,9 @@ if len(sys.argv) not in (4, 5, 6):
 LOG, PIDFILE, HOLD = sys.argv[1], sys.argv[2], float(sys.argv[3])
 BIND_PORT = int(sys.argv[4]) if len(sys.argv) >= 5 else PORT
 MODE_FILE = sys.argv[5] if len(sys.argv) == 6 else None
+SCRIPT_FILE = os.path.join(os.path.dirname(MODE_FILE), "script.json") if MODE_FILE else None
 LOCK = threading.Lock()
+SCRIPT_SERVED = [0]
 
 
 def record(entry):
@@ -41,6 +44,37 @@ def stream(usage=USAGE):
     body = chunk({"role": "assistant", "content": "ok"}) + chunk({}, "stop")
     if usage is not None:
         body += chunk({}, None, {"choices": [], "usage": usage})
+    return (body + "data: [DONE]\n\n").encode()
+
+
+def script_turn():
+    with LOCK:
+        index = SCRIPT_SERVED[0]
+        SCRIPT_SERVED[0] += 1
+    try:
+        with open(SCRIPT_FILE, encoding="utf-8") as handle:
+            turns = json.load(handle)
+    except (OSError, TypeError, ValueError):
+        return index, None
+    if not isinstance(turns, list) or index >= len(turns) or not isinstance(turns[index], dict):
+        return index, None
+    turn = turns[index]
+    if set(turn) == {"text"} and isinstance(turn["text"], str):
+        return index, turn
+    if set(turn) == {"tool", "arguments"} and turn["tool"] in SCRIPT_TOOLS and isinstance(turn["arguments"], dict):
+        return index, turn
+    return index, None
+
+
+def script_stream(index, turn):
+    rid = {"id": "stub-script-%d" % (index + 1)}
+    if "text" in turn:
+        body = chunk({"role": "assistant", "content": turn["text"]}, None, rid) + chunk({}, "stop", rid)
+    else:
+        call = {"index": 0, "id": "stub-call-%d" % (index + 1), "type": "function",
+                "function": {"name": turn["tool"], "arguments": json.dumps(turn["arguments"], separators=(",", ":"))}}
+        body = chunk({"role": "assistant", "tool_calls": [call]}, None, rid) + chunk({}, "tool_calls", rid)
+    body += chunk({}, None, dict(rid, choices=[], usage=USAGE))
     return (body + "data: [DONE]\n\n").encode()
 
 
@@ -95,8 +129,14 @@ class Handler(BaseHTTPRequestHandler):
             self.wfile.write(payload)
             self.close_connection = True
             return
-        time.sleep(HOLD_MODE_SECONDS if mode == "hold" else HOLD if mode == "ok" else 0)
-        payload = stream(None if mode == "nousage" else OVER_USAGE if mode == "over" else USAGE)
+        if mode == "script":
+            index, turn = script_turn()
+            if turn is None:
+                return self.refuse(400)
+            payload = script_stream(index, turn)
+        else:
+            time.sleep(HOLD_MODE_SECONDS if mode == "hold" else HOLD if mode == "ok" else 0)
+            payload = stream(None if mode == "nousage" else OVER_USAGE if mode == "over" else USAGE)
         self.send_response(200)
         self.send_header("Content-Type", "text/event-stream")
         self.send_header("Cache-Control", "no-cache")

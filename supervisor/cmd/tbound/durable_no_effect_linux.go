@@ -17,7 +17,7 @@ import (
 )
 
 // durableArgumentRefusal returns the no-effect refusal that the durable decoder for tool reports for raw. Only the
-// tagged decoder sites return one; a path refusal, a valid call and any other error return nil.
+// tagged decoder sites return one, path refusals included; a valid call and any other error return nil.
 func durableArgumentRefusal(tool string, raw json.RawMessage) *protocol.NoEffectError {
 	var err error
 	switch tool {
@@ -37,6 +37,21 @@ func durableArgumentRefusal(tool string, raw json.RawMessage) *protocol.NoEffect
 		return refusal
 	}
 	return nil
+}
+
+func storePreconditionRefusal(store *sessionrepo.Store, generation, treeDigest string, proposal protocol.Proposal) *protocol.NoEffectError {
+	if store == nil {
+		return nil
+	}
+	input, err := productPreflightInput(proposal)
+	if err != nil {
+		return nil
+	}
+	refusal, err := store.CheckProductPreflight(generation, treeDigest, input)
+	if err != nil || refusal == nil {
+		return nil
+	}
+	return &protocol.NoEffectError{Tool: proposal.Tool, Err: errors.New(refusal.Code)}
 }
 
 // VerifyNoEffect proves that the refusal of an ALLOWed call left no Store effect. It reads the current tip and the
@@ -65,13 +80,13 @@ func (e *DurableExecutor) VerifyNoEffect(ctx context.Context, proposal protocol.
 	if err != nil {
 		return fmt.Errorf("export Store evidence for no-effect proof: %w", err)
 	}
-	return verifyDurableNoEffect(proposal, decision, e.callIssuer, inputGeneration, inputTreeDigest, bundle)
+	return verifyDurableNoEffect(proposal, decision, e.callIssuer, inputGeneration, inputTreeDigest, bundle, e.store)
 }
 
-// verifyDurableNoEffect accepts a refusal only when the retained arguments reproduce it and the complete Store
-// evidence holds no operation, authorization, intent or journal record bound to the call. It reads the bundle only.
+// verifyDurableNoEffect accepts a refusal only when the retained arguments or store's retained input generation reproduce
+// it and the complete Store evidence holds no operation, authorization, intent or journal record bound to the call.
 func verifyDurableNoEffect(proposal protocol.Proposal, decision gate.Decision, callIssuer, inputGeneration, inputTreeDigest string,
-	bundle sessionrepo.EvidenceBundle) error {
+	bundle sessionrepo.EvidenceBundle, store *sessionrepo.Store) error {
 	if decision.Verdict != gate.Allow || decision.Tool != proposal.Tool || decision.ToolCallID != proposal.ToolCallID {
 		return errors.New("no-effect proof needs the exact ALLOW decision for this call")
 	}
@@ -79,8 +94,9 @@ func verifyDurableNoEffect(proposal protocol.Proposal, decision gate.Decision, c
 	if err != nil || digest != decision.CanonicalArgumentsDigest {
 		return errors.New("no-effect proof: retained arguments do not match the decision digest")
 	}
-	if durableArgumentRefusal(proposal.Tool, proposal.Arguments) == nil {
-		return errors.New("no-effect proof: retained arguments do not reproduce a decoder refusal")
+	if durableArgumentRefusal(proposal.Tool, proposal.Arguments) == nil &&
+		storePreconditionRefusal(store, inputGeneration, inputTreeDigest, proposal) == nil {
+		return errors.New("no-effect proof: neither the retained arguments nor the retained input generation reproduce the refusal")
 	}
 	if !bundleHasGeneration(bundle, inputGeneration, inputTreeDigest) {
 		return errors.New("no-effect proof: input generation and tree are not in the retained Store history")

@@ -333,7 +333,7 @@ func (b *Broker) ExchangeWithCompletionLimit(ctx context.Context, completionLimi
 		return openrouter.CapturedResponse{}, b.failLocked(recordIndex, fmt.Errorf("OpenRouter returned HTTP status %d", response.StatusCode))
 	}
 
-	captured, err := openrouter.CaptureSSEForRoute(bytes.NewReader(responseBody), b.profile.Route)
+	captured, err := openrouter.CaptureExchange(responseBody, b.profile.Route, completionLimit, false)
 	if err != nil {
 		return openrouter.CapturedResponse{}, b.failLocked(recordIndex, fmt.Errorf("capture OpenRouter response: %w", err))
 	}

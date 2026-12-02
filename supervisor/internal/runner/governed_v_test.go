@@ -240,3 +240,26 @@ func TestExportEVQKeepsAFailedVObligation(t *testing.T) {
 		t.Fatal("a failed obligation reported by V passed EVQ")
 	}
 }
+
+func TestGovernedVCarriesTheInputBoundRefusalsToTheUnitMetrics(t *testing.T) {
+	raw, err := json.Marshal(vDoc("cmp-1", false))
+	if err != nil {
+		t.Fatal(err)
+	}
+	var doc map[string]any
+	if err := json.Unmarshal(raw, &doc); err != nil {
+		t.Fatal(err)
+	}
+	doc["input_bound_refusals"] = 2
+	if raw, err = json.Marshal(doc); err != nil {
+		t.Fatal(err)
+	}
+	tr := &scriptedTransport{reply: func([]string) ([]byte, []byte, int, error) { return append(raw, '\n'), nil, 0, nil }}
+	out, err := GovernedV{Transport: tr, ImageDigest: vImage}.Execute(context.Background(), vStep())
+	if err != nil || !strings.Contains(metricsJSON(t, out.Metrics), `"input_bound_refusals":2`) {
+		t.Fatalf("V outcome = %+v, %v; want the forwarder's input-bound refusals in the unit metrics", out, err)
+	}
+	if strings.Contains(metricsJSON(t, out.Metrics), "input_bound_ends") {
+		t.Fatalf("V counts its refusals as typed ends: %s", metricsJSON(t, out.Metrics))
+	}
+}

@@ -28,6 +28,7 @@ import (
 	"tbound/supervisor/internal/piruntime"
 	"tbound/supervisor/internal/runend"
 	"tbound/supervisor/internal/sessionrepo"
+	"tbound/supervisor/internal/trialfix"
 )
 
 // durableReadMaxBytes is the file-byte ceiling the durable read path requests
@@ -168,10 +169,10 @@ func (e *DurableExecutor) Tip() *sessionrepo.Generation {
 	return e.tip
 }
 
-// Execute maps one trusted ALLOW proposal to a sessionrepo Read, Write, Edit,
-// or Bash command lease on the current tip. It never fabricates authority: the
-// argument digest, effect ID, generation, transition, and settlement evidence
-// all come from the store's durable path.
+// Execute maps one trusted ALLOW proposal to a sessionrepo Read, Write, Edit, or Bash command lease on the current
+// tip; a call the sealed tip refuses (storePreconditionRefusal) returns a NoEffectError before any Store journal record.
+// It never fabricates authority: the argument digest, effect ID, generation, transition, and settlement evidence all
+// come from the store's durable path.
 func (e *DurableExecutor) Execute(ctx context.Context, proposal protocol.Proposal, decision gate.Decision) (json.RawMessage, error) {
 	if e == nil || e.store == nil {
 		return nil, errors.New("durable executor is not configured")
@@ -198,6 +199,9 @@ func (e *DurableExecutor) Execute(ctx context.Context, proposal protocol.Proposa
 	}
 	if e.tip == nil {
 		return nil, errors.New("durable executor has no current tip generation")
+	}
+	if refusal := storePreconditionRefusal(e.store, e.tip.ID(), e.tip.TreeDigest(), proposal); refusal != nil {
+		return nil, refusal
 	}
 
 	var mutation sessionrepo.MutationResult
@@ -653,8 +657,8 @@ var durableWorkspaceRoots = []string{piruntime.PiWorkerCellDefaultWorkingDirecto
 // durableWorkspaceRelativePath maps a path the model names to the Store-relative path it denotes. A relative path
 // resolves inside the workspace. An absolute path counts only under a workspace root at a slash boundary. Lexical
 // cleaning drops "." and empty segments and resolves ".." in place, so "build/../task.txt" names "task.txt". The
-// Store holds no symbolic links, so cleaning names the file the spelling named. A path that would leave the
-// workspace is refused here, before the Store or admission sees it; its callers return that refusal as a no-effect one.
+// Store holds no symbolic links, so cleaning names the file the spelling named. A path that would leave the workspace
+// or the Store's path grammar is refused here, before the Store or admission sees it, as a no-effect refusal.
 func durableWorkspaceRelativePath(modelPath string) (string, error) {
 	relative := modelPath
 	if strings.HasPrefix(modelPath, "/") {
@@ -673,6 +677,14 @@ func durableWorkspaceRelativePath(modelPath string) (string, error) {
 	cleaned := path.Clean(relative)
 	if cleaned == "." || cleaned == ".." || strings.HasPrefix(cleaned, "../") {
 		return "", errors.New("path is outside the workspace")
+	}
+	if sessionrepo.ValidateOutputScopePaths([]string{cleaned}) != nil {
+		return "", errors.New("path is outside the Store path grammar")
+	}
+	for _, segment := range strings.Split(cleaned, "/") {
+		if len(segment) > trialfix.MaxNameBytes {
+			return "", fmt.Errorf("path segment is longer than %d bytes", trialfix.MaxNameBytes)
+		}
 	}
 	return cleaned, nil
 }
@@ -739,6 +751,9 @@ func durableEditArguments(raw json.RawMessage) (string, []sessionrepo.Replacemen
 		if err := json.Unmarshal(rawEdit, &edit); err != nil {
 			return "", nil, &protocol.NoEffectError{Tool: "edit", Err: fmt.Errorf("edit arguments: edits[%d]: %w", index, err)}
 		}
+		if edit.OldText == "" {
+			return "", nil, &protocol.NoEffectError{Tool: "edit", Err: fmt.Errorf("edit arguments: edits[%d]: old text is empty", index)}
+		}
 		edits[index] = sessionrepo.Replacement{OldText: edit.OldText, NewText: edit.NewText}
 	}
 	return storePath, edits, nil
@@ -771,6 +786,10 @@ func durableBashArguments(raw json.RawMessage) (string, error) {
 	if arguments.Command == "" {
 		return "", &protocol.NoEffectError{Tool: "bash", Err: errors.New("bash arguments require a command")}
 	}
+	if !sessionrepo.ValidCommandArgument(arguments.Command) {
+		return "", &protocol.NoEffectError{Tool: "bash", Err: fmt.Errorf("bash command must be valid UTF-8 of at most %d bytes without NUL",
+			sessionrepo.MaxCommandArgumentBytes)}
+	}
 	return arguments.Command, nil
 }
 
@@ -791,12 +810,12 @@ type durableReadSummaryPayload struct {
 
 // durableReadSummary encodes a completed read and fails closed when the encoded
 // strict-JSON result would exceed the protocol's frame bound. It is the one
-// place that applies the requested line window: content is the whole file the
-// Store returned, and Size, ContentDigest and Content describe only the
-// released window. The executor and the replay verifier both call it, so a
-// replay reconstructs exactly the bytes the executor released.
+// place that turns the whole file the Store returned into the released text
+// (durableReadWindow.apply); Size, ContentDigest and Content describe that text.
+// The executor and the replay verifier both call it, so a replay reconstructs
+// exactly the bytes the executor released.
 func durableReadSummary(path string, window durableReadWindow, generation durableGenerationSummary, content []byte) (json.RawMessage, error) {
-	released := window.apply(content)
+	released := window.apply(durableDecodeUTF8(content))
 	payload := durableReadSummaryPayload{
 		Tool: "read", Path: path,
 		Generation:    generation,
@@ -825,10 +844,17 @@ type durableReadArgumentsPayload struct {
 	Limit  *float64 `json:"limit,omitempty"`
 }
 
-// durableReadWindow is the line window of a read: offset is the 1-indexed
-// first line and limit the maximum number of lines. Zero means absent, which is
-// unambiguous because a request carrying 0 is refused before a window exists.
-type durableReadWindow struct{ offset, limit int }
+// durableReadWindow is the line window of a read: offset is the 1-indexed first line and limit the maximum number of
+// lines, zero meaning absent (a request carrying 0 is refused first); path is the model's spelling, which Pi repeats.
+type durableReadWindow struct {
+	offset, limit int
+	path          string
+}
+
+const (
+	durableReadMaxLines     = 2000
+	durableReadMaxTextBytes = 50 * 1024
+)
 
 // durableReadLineCount validates one offset/limit: absent (0) or a positive
 // integer. Stock Pi also tolerates 0, negative and fractional values; the
@@ -845,31 +871,119 @@ func durableReadLineCount(name string, value *float64) (int, error) {
 	return int(min(*value, math.MaxInt32)), nil
 }
 
-// apply returns the released bytes of content under the window. It mirrors
-// stock Pi's read tool (pi-coding-agent 0.87.1, dist/core/tools/read.js): the
-// file is split on LF only, so a trailing newline yields a final empty line and
-// CRLF keeps its CR; the window is lines[offset-1 : offset-1+limit] joined with
-// LF, so it carries a trailing newline only when it reaches the final empty
-// line. Unlike Pi, an offset past the last line is an empty success rather than
-// an error, so a model that overshoots does not lose its trial. Pi's own 2000
-// line / 50KB truncation and its continuation notices (including the one Pi adds
-// to an ordinary limited read) are not applied: the file is already bounded and
-// the released bytes stay pure file content. Configurations B and C both read
-// through this path, so these differences from stock Pi are the same in both.
+// apply returns the text stock Pi's read tool returns for content under the window (pi-coding-agent 0.87.1,
+// dist/core/tools/read.js:94-147 with truncateHead and formatSize, truncate.js:10-116): the file is split on LF
+// only (a trailing newline yields a final empty line, CRLF keeps its CR), the window is lines[offset-1 :
+// offset-1+limit] joined with LF, and the head is cut to whole lines within 2000 lines and 50 KB as truncateHead
+// counts them, with Pi's three notices (read.js:122, 131/134, 142). content is already decoded (durableDecodeUTF8),
+// so lengths are the decoded text's UTF-8 bytes, as Buffer.byteLength counts them (truncate.js:47, 67, 89). Two
+// deviations stay: an offset past the last line is an empty success, not Pi's error, and there is no image read. B and
+// C both read through this path.
 func (window durableReadWindow) apply(content []byte) []byte {
-	if window == (durableReadWindow{}) {
-		return content
-	}
-	lines := bytes.Split(content, []byte("\n"))
+	newline := []byte("\n")
+	allLines := bytes.Split(content, newline)
 	start := max(window.offset-1, 0)
-	if start >= len(lines) {
+	if start >= len(allLines) {
 		return []byte{}
 	}
-	end := len(lines)
+	end := len(allLines)
 	if window.limit > 0 {
 		end = min(start+window.limit, end)
 	}
-	return bytes.Join(lines[start:end], []byte("\n"))
+	selected := bytes.Join(allLines[start:end], newline)
+	lines := allLines[start:end]
+	if len(selected) == 0 || bytes.HasSuffix(selected, newline) {
+		lines = lines[:len(lines)-1]
+	}
+	if len(lines) <= durableReadMaxLines && len(selected) <= durableReadMaxTextBytes {
+		if window.limit > 0 && end < len(allLines) {
+			return fmt.Appendf(selected, "\n\n[%d more lines in file. Use offset=%d to continue.]", len(allLines)-end, end+1)
+		}
+		return selected
+	}
+	if len(lines[0]) > durableReadMaxTextBytes {
+		return fmt.Appendf(nil, "[Line %d is %s, exceeds %s limit. Use bash: sed -n '%dp' %s | head -c %d]", start+1,
+			piFormatSize(len(lines[0])), piFormatSize(durableReadMaxTextBytes), start+1, window.path, durableReadMaxTextBytes)
+	}
+	kept, size, limit := 0, 0, ""
+	for ; kept < len(lines) && kept < durableReadMaxLines; kept++ {
+		lineBytes := len(lines[kept]) + min(kept, 1)
+		if size+lineBytes > durableReadMaxTextBytes {
+			limit = " (" + piFormatSize(durableReadMaxTextBytes) + " limit)"
+			break
+		}
+		size += lineBytes
+	}
+	return fmt.Appendf(bytes.Join(lines[:kept], newline), "\n\n[Showing lines %d-%d of %d%s. Use offset=%d to continue.]",
+		start+1, start+kept, len(allLines), limit, start+kept+1)
+}
+
+// durableDecodeUTF8 is Node's Buffer.toString("utf-8"), which Pi's read applies (read.js:95): the WHATWG Encoding
+// Standard's UTF-8 decoder (section 9.1.2, steps 1-10) in replacement mode, one U+FFFD per maximal invalid subsequence.
+func durableDecodeUTF8(content []byte) []byte {
+	if utf8.Valid(content) {
+		return content
+	}
+	out := make([]byte, 0, len(content)+len(content)/2)
+	var point rune
+	needed, seen, lower, upper := 0, 0, byte(0x80), byte(0xBF)
+	for i := 0; i < len(content); i++ {
+		b := content[i]
+		if needed == 0 {
+			switch {
+			case b <= 0x7F:
+				out = append(out, b)
+			case b >= 0xC2 && b <= 0xDF:
+				needed, point = 1, rune(b&0x1F)
+			case b >= 0xE0 && b <= 0xEF:
+				if b == 0xE0 {
+					lower = 0xA0
+				} else if b == 0xED {
+					upper = 0x9F
+				}
+				needed, point = 2, rune(b&0x0F)
+			case b >= 0xF0 && b <= 0xF4:
+				if b == 0xF0 {
+					lower = 0x90
+				} else if b == 0xF4 {
+					upper = 0x8F
+				}
+				needed, point = 3, rune(b&0x07)
+			default:
+				out = utf8.AppendRune(out, utf8.RuneError)
+			}
+			continue
+		}
+		if b < lower || b > upper {
+			point, needed, seen, lower, upper = 0, 0, 0, 0x80, 0xBF
+			out = utf8.AppendRune(out, utf8.RuneError)
+			i--
+			continue
+		}
+		lower, upper = 0x80, 0xBF
+		point, seen = point<<6|rune(b&0x3F), seen+1
+		if seen == needed {
+			out = utf8.AppendRune(out, point)
+			point, needed, seen = 0, 0, 0
+		}
+	}
+	if needed != 0 {
+		out = utf8.AppendRune(out, utf8.RuneError)
+	}
+	return out
+}
+
+// piFormatSize is truncate.js formatSize: bytes/unit is exact for a power-of-two unit, so toFixed(1) rounds a tie up.
+func piFormatSize(bytes int) string {
+	if bytes < 1024 {
+		return strconv.Itoa(bytes) + "B"
+	}
+	unit, suffix := 1024, "KB"
+	if bytes >= 1024*1024 {
+		unit, suffix = 1024*1024, "MB"
+	}
+	tenths := (20*bytes + unit) / (2 * unit)
+	return fmt.Sprintf("%d.%d%s", tenths/10, tenths%10, suffix)
 }
 
 // durableReadArguments strictly decodes the adapter read arguments. Member names must be exact and unique, and
@@ -901,7 +1015,7 @@ func durableReadArguments(raw json.RawMessage) (string, durableReadWindow, error
 	if err != nil {
 		return "", durableReadWindow{}, &protocol.NoEffectError{Tool: "read", Err: fmt.Errorf("read arguments: %w", err)}
 	}
-	return storePath, durableReadWindow{offset: offset, limit: limit}, nil
+	return storePath, durableReadWindow{offset: offset, limit: limit, path: arguments.Path}, nil
 }
 
 // durableContentDigest is the bare sha256 commitment the session repository
