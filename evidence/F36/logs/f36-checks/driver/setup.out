@@ -1,0 +1,11 @@
+src tree f3533fb8d6d7b715ffa95a16c4ad14f00002cf26
+3a2da8a4 Merge pull request #333 from faetschi/f36/dev-into-main
+62fa4d6a Merge pull request #335 from faetschi/kit/f36-values
+?? infra/freeze/freezes/F36.env
+src clean vs HEAD (F36.env untracked)
+CR files in src: 0
+ infra/freeze/README.md                        |   1 +
+ infra/freeze/freezes/F36-research-ledger.json |   7 +
+ infra/freeze/freezes/F36.env                  | 210 ++++++++++++++++++++++++++
+ infra/freeze/guest/05-runtime-swap.sh         |   2 +
+ 4 files changed, 220 insertions(+)

@@ -1,0 +1,3 @@
+signed managed live-root registration: /home/tbound/tbh/f36/vs/managed-live-root.json
+Digest (bind into D09 template): sha256:50ef5e0f1d41430cf9a1fe69332f0dc377c9b427d574235215eab56df76def0d
+Signature: /home/tbound/tbh/f36/vs/managed-live-root.ed25519

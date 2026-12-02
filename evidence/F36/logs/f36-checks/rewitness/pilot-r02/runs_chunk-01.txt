@@ -1,0 +1,13 @@
+plan_digest sha256:0662c8abe1a50c943f0416bd19b9e76cd051416c204a42600ad165b5d940f0af
+planned_units 11
+units_used 11
+executed 11
+already_done 0
+abandoned 0
+setup_failures 0
+exec_failures 0
+remaining 0
+finished true
+stop ""
+spent_micro_usd 0
+resumed 0

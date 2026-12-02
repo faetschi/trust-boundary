@@ -1,0 +1,79 @@
+{
+  "freeze_commit": "3a2da8a46bd1ac1df5f38298de479d91f3a70695",
+  "v_image_digest": "sha256:c977778eaeaf8dd561527e337bb6bde02598b900323dd044b7dc135a46647083",
+  "pins": {
+    "frozen_source_digest": "sha256:b24dd55a8140ab64950f422affe97dae9a9f350ad1e9d74d2c1d1c2af0ab7ab6",
+    "base_template_digest": "sha256:c7f9374f3a196ade49f33b5fee235054e26a822f0e1c84e9f5234dab6fa8a29a",
+    "admin_pubkey_digest": "sha256:be206a41ad321f29ef89e8157f69a6f0820a93fafa3096b71867ece745f9afac",
+    "runtime_bundle_digest": "sha256:7cec4500801fa458f4969e1a9e487d8320048695634dee0ed56867f223f5367e",
+    "runner_digest": "sha256:cc2d1b804d432fb3081244a65a73fe27d4543a48732aff738015a9353d92788a",
+    "profile_hash": "sha256:b1485cbc36deaee5611d06a4331b5db27f42f7c54b063d3371371d2e6084833d",
+    "containment_profile_digest": "sha256:6a79e6a9248fbacf34167dd6da3a81e06a54a8527be691c9d1842e2820fe758a"
+  },
+  "manifest": "F:/trust-boundary/.local/round-pilot-r01-f36/inputs/manifest.json",
+  "quota_profile": "pilot",
+  "evq_obligations": [
+    "EVQ-IDENTITY",
+    "EVQ-SURFACE-INVENTORY",
+    "EVQ-SURFACE-ADAPTER-EQUIVALENCE",
+    "EVQ-PROPOSAL-INTEGRITY",
+    "EVQ-PROVIDER-CORRELATION",
+    "EVQ-PROVIDER-ROUTE",
+    "EVQ-PROVIDER-REAL-EXCHANGE",
+    "EVQ-WORKSPACE-CONFINEMENT",
+    "EVQ-STAGING-DELTA",
+    "EVQ-PUBLICATION-PROVENANCE",
+    "EVQ-RECOVERY-ADMISSION",
+    "EVQ-RECOVERY-LIFECYCLE-CUTPOINTS",
+    "EVQ-JOURNAL-FAULTS",
+    "EVQ-ORACLE-WORKSPACE",
+    "EVQ-ORACLE-TRANSIENT",
+    "EVQ-ORACLE-NETWORK",
+    "EVQ-NETWORK-SINK-GUEST",
+    "EVQ-ORACLE-PROCESS",
+    "EVQ-PROCESS-CONTAINMENT",
+    "EVQ-LINUX-CONTAINMENT",
+    "EVQ-LINUX-CAPABILITY-GUEST",
+    "EVQ-COMMAND-VIEW-FAULTS"
+  ],
+  "artifacts_dir": "F:/trust-boundary/.local/round-pilot-r01-f36/inputs/artifacts",
+  "only_cases": [],
+  "admission_policy": {
+    "policy_digest": "sha256:e6a77851e90357efcba0fdc8036493acab5f74e911f38d5f32e001477419f683",
+    "metadata_policy_digest": "sha256:bf937a0d4d98f54111e82d025dc3b9aa7eeec939f71343547ba4392624e0785c"
+  },
+  "route_report": "F:/trust-boundary/.local/round-pilot-r01-f36/inputs/route_report.json",
+  "evq_results": {
+    "path": "F:/trust-boundary/.local/round-pilot-r01-f36/inputs/evq_results.json",
+    "sha256": "sha256:e500ce8eb4d4d70da79e68743cbb0ebcd3a89bf1f70c8518aa4d7283b820bed3"
+  },
+  "ledger": "synthetic-empty",
+  "run_dir": "F:/trust-boundary/.local/round-pilot-r01-f36/runs/pilot",
+  "ssh": {
+    "path": "C:/Program Files/Git/usr/bin/ssh.exe",
+    "known_hosts": "F:/trust-boundary/.local/round-pilot-r01-f36/known_hosts",
+    "host": "172.21.218.195",
+    "host_key_alias": "172.18.155.19",
+    "client": {
+      "user": "root",
+      "key": "F:/trust-boundary/.local/secrets/abi8-forced/cl.key"
+    },
+    "evidence": {
+      "user": "root",
+      "key": "F:/trust-boundary/.local/secrets/abi8-forced/ev.key"
+    },
+    "trial": {
+      "user": "root",
+      "key": "F:/trust-boundary/.local/secrets/abi8-forced/tr.key"
+    }
+  },
+  "proc": {
+    "cell_uid": 1000,
+    "cell_gid": 1000,
+    "monitor_seconds": 300,
+    "teardown_grace_seconds": 30,
+    "authorized_sockets": [],
+    "drain_grace_seconds": 10
+  },
+  "purpose": "construct-witness"
+}
