@@ -1,0 +1,10 @@
+boot 9486d26b-a4a6-4ddf-9df9-5b729a7d0fa8 2026-12-02T16:46:07Z
+go version go1.27.1 linux/amd64
+BUILD_OK
+VET_OK
+WINDOWS_OK
+FMT_OK
+BOUNDARY_OK
+TEST_RC=0
+boot 9486d26b-a4a6-4ddf-9df9-5b729a7d0fa8 2026-12-02T17:21:17Z
+tests {'pass': 8038, 'skip': 53} packages {'skip': 4, 'pass': 59}

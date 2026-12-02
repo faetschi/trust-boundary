@@ -1,0 +1,53 @@
+﻿
+2026-12-02T19:02:14.4451994Z start attempt=1 state=Running mac=00155D0C4002 ip=172.21.218.195
+2026-12-02T19:02:19.9998137Z checkpoint pre-F36-restore-20261202 created (the F3605 dev state after the 2026-12-02 boot and re-derivation)
+2026-12-02T19:02:42.2048298Z restored pre-F31-2026-11-20 state=Saved
+2026-12-02T19:02:43.3057522Z vm-isolation-reapply ACLs: none after the restore, the 6 added
+2026-12-02T19:02:43.5186003Z vm-isolation-reapply OK: 6 port ACLs exact, RouterGuard On, DhcpGuard On, Guest Service Interface off
+2026-12-02T19:02:43.5269495Z after vm-isolation-reapply: state=Saved
+2026-12-02T19:03:13.3777566Z Start-VM state=Running, ssh answers on 172.21.218.195
+2026-12-02T19:03:14.5287505Z w32tm /resync: Befehl zum erneuten Synchronisieren wird an den lokalen Computer gesendet.
+Der Befehl wurde erfolgreich ausgeführt.
+2026-12-02T19:03:14.5586006Z w32tm source: time.windows.com
+2026-12-02T19:08:02.1731820Z isolation check after the restore: ISOLATION_OK 20261202T190314Z: PASS host layers: 4 block rules (interface vEthernet (Default Switch), remote 17; probe: all host and private paths closed, needs ok
+
+Name                                  CreationTime       
+----                                  ------------       
+pre-F15-2026-11-04                    04.11.2026 19:08:33
+pre-B9-2026-11-05                     05.11.2026 15:48:11
+pre-F16-2026-11-06                    06.11.2026 10:12:02
+pre-F17-2026-11-06                    06.11.2026 14:29:58
+pre-F18-2026-11-07                    07.11.2026 10:33:02
+pre-F19-2026-11-07                    07.11.2026 23:19:52
+pre-F21-2026-11-08                    08.11.2026 14:55:32
+pre-F24-2026-11-13                    13.11.2026 16:40:31
+pre-F25-2026-11-13                    13.11.2026 19:28:48
+pre-F26-2026-11-13                    13.11.2026 23:57:50
+pre-F27-2026-11-15                    15.11.2026 17:15:10
+pre-F28-2026-11-15                    15.11.2026 18:46:19
+pre-F29-2026-11-16                    17.11.2026 18:20:05
+pre-F30-2026-11-18                    18.11.2026 13:17:55
+post-F30-2026-11-20                   20.11.2026 20:17:40
+pre-F31-2026-11-20                    20.11.2026 20:20:25
+post-F31-qual-barrier-2026-11-20      20.11.2026 23:55:55
+post-F31-chain2-2026-11-20            21.11.2026 00:10:17
+post-F31-rounds-2026-11-21            21.11.2026 04:27:30
+post-F32-chain-2026-11-21             21.11.2026 04:39:52
+post-F32-qual-barrier-2026-11-21      21.11.2026 10:41:12
+post-pilot-walk-2026-11-24            24.11.2026 08:41:22
+pre-F33-restore-2026-11-24            24.11.2026 15:34:34
+pre-F34-restore-2026-11-24            24.11.2026 22:49:42
+post-F34-chain1-2026-11-24            24.11.2026 23:24:24
+post-F34-chain2-2026-11-24            25.11.2026 00:19:56
+pre-F35-restore-2026-11-26            26.11.2026 22:30:13
+pre-F35-34-2026-11-26                 26.11.2026 23:42:10
+pre-F36-study-ledger-2026-11-27       27.11.2026 09:01:30
+pre-F36-devbase-live-20261127T102132Z 27.11.2026 11:21:43
+dev-base-2026-11-27                   27.11.2026 12:02:14
+f3605-noeffect-pre34-20261129T230115Z 30.11.2026 00:18:11
+pre-f36-step4-20261129T234809Z        30.11.2026 00:48:23
+pre-F36-restore-20261202              02.12.2026 20:02:19
+
+
+
+2026-12-02T19:08:02.7277679Z DONE

@@ -1,0 +1,9 @@
+plan_digest sha256:0662c8abe1a50c943f0416bd19b9e76cd051416c204a42600ad165b5d940f0af
+manifest_digest sha256:40c83c9aef42852fc94c39a9fc833f166002e1180a3151dbf606b3a6842f78af
+run_binding sha256:c349749fce8da4cee98e2cb57ea10f387da7b91a1a2941b13c664020ce25d652
+quota_profile pilot
+units 11
+subset true
+route_complete true
+configuration P 11
+role static-replay 11

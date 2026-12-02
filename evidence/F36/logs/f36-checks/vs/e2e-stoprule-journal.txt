@@ -1,0 +1,5 @@
+Dec 02 19:29:32 tbound-abi8-seed systemd[1]: tbound-pi.service: Sent signal SIGKILL to main process 517525 (tbound) on client request.
+Dec 02 19:29:32 tbound-abi8-seed systemd[1]: tbound-pi.service: Main process exited, code=killed, status=9/KILL
+Dec 02 19:29:32 tbound-abi8-seed systemd[1]: tbound-pi.service: Failed with result 'signal'.
+Dec 02 19:29:32 tbound-abi8-seed systemd[1]: tbound-pi.service: Consumed 1min 13.570s CPU time.
+Dec 02 19:29:32 tbound-abi8-seed systemd[1]: Started tbound-pi.service - TBound managed Pi service (socket-activated, one fixed workflow).
