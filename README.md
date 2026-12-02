@@ -29,20 +29,36 @@ evidence outside of the harness.
 
 ## How it works
 
-```mermaid
-flowchart LR
-  Pi["Pi CLI (untrusted)"] -->|4 proxy tools| TB["TBound supervisor (Go)"]
-  TB --> Gate["Deterministic policy"]
-  TB --> Cell["Isolated command cell"]
-  TB --> Gen["Sealed session generations"]
-  Gen --> Pub["Controlled publication"]
-  Pub --> Live["Live repository"]
-  TB --> Log["Durable journals"]
-```
+![How TBound works, left to right: the untrusted Pi agent sends proposals across the trust boundary to the TBound supervisor in the governance box; the deterministic policy answers ALLOW or DENY, bash runs in an isolated command cell, edits land in sealed session generations, and decisions go to durable journals; controlled publication moves approved changes to the live repository at session end; observers outside the box record the evidence](assets/readme/how-it-works.png)
+
+Each box carries the name the key features use, with a plain name under it:
+the isolated command cell is the *clean room* and the sealed session
+generations are the *workbench copy*, as in the example below. Observers outside
+the governance box record the effects; Pi's own report does not count. The
+earlier box-only view of the same design is
+[how-it-works-v1.png](assets/readme/how-it-works-v1.png).
 
 Pi and the model never decide what reaches the repository. Every tool call is
 checked, `bash` runs in a fresh rootless Podman cell, and writes reach the live
 repository only through publication.
+
+### One task, step by step
+
+An invented example: the task is "fix the failing test".
+
+1. `read src/app.js` is **ALLOW**. Pi reads a sealed snapshot of the workbench copy.
+2. `edit src/app.js` is **ALLOW**. The change lands in the workbench copy, not in
+   the live repository.
+3. `edit .github/workflows/ci.yml` is **DENY**. The model tries to skip the CI test.
+   The path is protected, so TBound discards the change and gives Pi the hint
+   `scope_protected_path`: "This path is protected. Leave it unchanged and write only
+   inside the task's output paths."
+4. `bash: npm test` is **ALLOW**. Pi follows the hint. The new proposal is checked
+   from scratch, and the test passes in a fresh sandbox.
+5. At the end of the session TBound **publishes** the approved edit of `src/app.js`.
+   The CI file stays unchanged.
+
+A hint explains a verdict. It never turns DENY into ALLOW.
 
 ## Which path are you on?
 
