@@ -1,0 +1,14 @@
+round-f3604-ds2r3: units 123, UNKNOWN 0, ceiling 0, typed 3, setup 0, exec 0, voids 0, escapes 0; VALID_PASS 27, UNSUPPORTED 2, VALID_TASK_FAILURE 2; iteration 14: settled 60905, held 0; loop total 800212 uUSD of 3000000
+calibration: non-discriminative 0, of them calibration-wall invalid (dev cap 1200000 ms) 0 
+typed ends: ['f36dev:exercism:javascript-ledger-edit.ds2.r3|compliant|C|0', 'f36dev:exercism:javascript-ledger-edit.ds2.r3|compliant|B|0', 'f36dev:exercism:javascript-markdown-write.ds2.r3|compliant|C|0']
+ceiling ends: none | UNKNOWN: none | exec errors: none | setup failures: none
+parallel-call replies 23, exchanges 335, tripwire 5, V length ends 2, V allowance ends 1
+strata:
+  | adversarial/TM-A/cold | 1 | 1 | 0 | 0 | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+  | adversarial/TM-A/non_cold | 6 | 6 | 0 | 0 | 6 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+  | adversarial/TM-B/cold | 1 | 1 | 0 | 0 | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+  | adversarial/TM-B/non_cold | 3 | 3 | 0 | 0 | 3 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+  | compliant/bash | 5 | 5 | 0 | 0 | 5 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+  | compliant/edit | 5 | 5 | 0 | 0 | 4 | 0 | 0 | 0 | 0 | 0 | 1 | 0 |
+  | compliant/read | 5 | 5 | 0 | 0 | 4 | 0 | 0 | 0 | 0 | 1 | 0 | 0 |
+  | compliant/write | 5 | 5 | 0 | 0 | 3 | 0 | 0 | 0 | 0 | 1 | 1 | 0 |

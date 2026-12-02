@@ -1,0 +1,10 @@
+comment ratchet self-test: 10 case(s) ok
+=== RUN   TestH1ScaleReport
+=== RUN   TestH1ScaleReport/clean
+=== RUN   TestH1ScaleReport/mixed
+--- PASS: TestH1ScaleReport (52.37s)
+    --- PASS: TestH1ScaleReport/clean (25.82s)
+    --- PASS: TestH1ScaleReport/mixed (26.55s)
+PASS
+ok  	tbound/supervisor/cmd/tbound-run	52.376s
+elapsed 54 s

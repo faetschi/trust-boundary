@@ -1,0 +1,6 @@
+# files whose host LAN and Tailscale addresses are replaced by LAN-ADDR and TAILSCALE-ADDR here: path, original bytes, original sha256
+ISOLATION.md 16855 7d3bed12f42aa29cd49b45e764c01252cc0570cd35f22608832eedc00efcd61e
+isolation/rederive-20261201/check-logs/isolation-check-20261201T182507Z.txt 670 9ffef867565994b34d4c9c5a669dc31923ed18c77be05a30d328d72d95b25ee0
+stubcheck/logs/iso-f3605-noeffect-pre34-20261129T230115Z/isolation-check-20261129T231943Z.txt 557 bc5bdf475c8b241809c05ccef20b1fa79535a8f90a386376df2e35c7eed5d818
+stubcheck/logs/iso-f3605-noeffect-pre34-20261129T230115Z/isolation-check-20261129T232744Z.txt 557 f8ae915a2c56d1066d7cc1fdf265389288b67a75db663d7ef7981a4df1e63fcb
+stubcheck/logs/iso-f3605-noeffect-pre34-20261129T230115Z/isolation-check-20261129T233741Z.txt 557 a3d53c6e94301936061374be5d3eac907d431e54ff4643b29262323dd4a25c0b

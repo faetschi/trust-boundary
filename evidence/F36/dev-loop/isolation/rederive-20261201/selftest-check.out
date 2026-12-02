@@ -1,0 +1,10 @@
+OK  the stale state before the apply: rc 1, - rule TBound-GuestIso-IF-TCP is bound to ['c623d3ef-e151-41a5-8045-e436100bf7cc'], not the live 'vEthernet (Default Switch)' adapter (a stale binding
+OK  the real after-read (planned state): rc 0, PASS host layers: 4 block rules (interface vEthernet (Default Switch), remote 172.21.32.0/255.255.240.0, fe80::215:5dff:fe0c:4002), 6 ACL entries (All
+OK  an interface rule on the old adapter GUID: rc 1, - rule TBound-GuestIso-IF-TCP is bound to ['c623d3ef-e151-41a5-8045-e436100bf7cc'], not the live 'vEthernet (Default Switch)' adapter (a stale binding
+OK  an interface rule on another alias: rc 1, - rule TBound-GuestIso-IF-UDP is bound to ['vEthernet (WSL)'], not the live 'vEthernet (Default Switch)' adapter (a stale binding reads back as a GUID
+OK  an address rule on the old subnet: rc 1, - rule TBound-GuestIso-ADDR-TCP blocks ['172.29.48.0/255.255.240.0', 'fe80::215:5dff:fe0c:4002'], not the pinned ['172.21.32.0/255.255.240.0', 'fe80::
+OK  a moved Default Switch: rc 1, - the live Default Switch address '172.30.0.1' is not the pinned SWITCH_GW 172.21.32.1 (a reviewed edit of isolation.conf is needed)
+OK  the old Allow ACL: rc 1, - VM port ACLs [('Outbound', 'Allow', '172.29.48.1'), ('Outbound', 'Deny', '10.0.0.0/8'), ('Outbound', 'Deny', '100.64.0.0/10'), ('Outbound', 'Deny', 
+OK  an extra ACL: rc 1, - VM port ACLs [('Outbound', 'Allow', '0.0.0.0/0'), ('Outbound', 'Allow', '172.21.32.1'), ('Outbound', 'Deny', '10.0.0.0/8'), ('Outbound', 'Deny', '10
+OK  a disabled rule: rc 1, - rule TBound-GuestIso-ADDR-UDP is not an enabled inbound UDP block on ports ['1-52', '54-66', '68-65535']: {'name': 'TBound-GuestIso-ADDR-UDP', 'enab
+SELFTEST_OK

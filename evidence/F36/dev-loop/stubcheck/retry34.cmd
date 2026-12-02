@@ -1,0 +1,3 @@
+@echo off
+if exist F:\trust-boundary\.local\f36-devloop\stubcheck\retry34.out exit /b 3
+"C:\Program Files\Git\bin\bash.exe" -c "bash /f/trust-boundary/.local/f36-devloop/stubcheck/retry34.sh > /f/trust-boundary/.local/f36-devloop/stubcheck/retry34.out 2>&1; echo EXIT=$? >> /f/trust-boundary/.local/f36-devloop/stubcheck/retry34.out; date -u +%%FT%%TZ > /f/trust-boundary/.local/f36-devloop/stubcheck/retry34.done"

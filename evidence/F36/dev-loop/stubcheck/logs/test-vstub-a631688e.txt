@@ -1,0 +1,14 @@
+PASS pilot_meta refuses five files
+PASS pilot_meta passes six lines through
+PASS td_vkill and the live check both use VKILL_PATTERN
+PASS the kill pattern matches a process whose command line is the forced command, and not its own pgrep
+PASS the kill pattern matches nothing once that process is gone
+PASS script mode: request n gets turn n (tool call or text, own ids, fixed usage); a bash turn, an unknown tool and a request past the script are refused with 400
+PASS stublog accepts the script mode's records
+PASS the kit's noeffect-script.json: 8 turns (read, edit, edit, write, write, read, read, text), the 9th request refused
+PASS noeffect accepts four refusals in order, the applied write, two reads and the D56 final call
+PASS noeffect refuses another order
+PASS noeffect refuses a receipt without the D56 final call
+PASS noeffect refuses a denied proposal
+PASS noeffect refuses a provider-turn count other than the stub's
+all passed

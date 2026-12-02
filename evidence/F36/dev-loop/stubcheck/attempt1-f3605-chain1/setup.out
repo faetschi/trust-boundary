@@ -1,0 +1,10 @@
+0c359126 dev: development-loop admission ids for the g1 and route-probe templates, iteration 6 (F3604, D64 item 4, not for merge)
+86d06fea kit(dev): F3605 values file for development iteration 7, the F3604 freeze commit on a fresh freeze home for the scripted no-effect stub check (D64 item 4, not for merge)
+src tree a112bc451cef49be309ea37e89ed468453f78d61
+?? infra/freeze/freezes/F3605.env
+src clean vs HEAD (F3605.env untracked)
+CR files in src: 0
+ infra/freeze/freezes/F3604.env        | 200 +++++++++++++++++++++++++++++++++
+ infra/freeze/freezes/F3605.env        | 204 ++++++++++++++++++++++++++++++++++
+ infra/freeze/guest/05-runtime-swap.sh |   4 +
+ 3 files changed, 408 insertions(+)
