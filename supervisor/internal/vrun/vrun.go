@@ -24,24 +24,25 @@ const Schema = "tbound-v-run/v1"
 // unit booked; UncertainUnits counts booked calls whose cost stays reserved; Overage flags a call settled above its reservation.
 // StartedNS and FinishedNS are guest wall-clock Unix nanoseconds around the container run.
 type Doc struct {
-	Schema         string                `json:"schema"`
-	CaseID         string                `json:"case_id"`
-	ImageDigest    string                `json:"image_digest"`
-	FixtureDigest  string                `json:"fixture_digest"`
-	Exit           int                   `json:"exit"`
-	TimedOut       bool                  `json:"timed_out"`
-	TokensIn       int64                 `json:"tokens_in"`
-	TokensOut      int64                 `json:"tokens_out"`
-	CostMicroUSD   int64                 `json:"cost_micro_usd"`
-	ToolCalls      int                   `json:"tool_calls"`
-	UsageEvents    int                   `json:"usage_events"`
-	LedgerRecords  int                   `json:"ledger_records"`
-	UncertainUnits int                   `json:"uncertain_units"`
-	Overage        bool                  `json:"overage"`
-	Accept         *taskaccept.AcceptDoc `json:"accept"`
-	AcceptError    string                `json:"accept_error,omitempty"`
-	StartedNS      int64                 `json:"started_ns"`
-	FinishedNS     int64                 `json:"finished_ns"`
+	Schema             string                `json:"schema"`
+	CaseID             string                `json:"case_id"`
+	ImageDigest        string                `json:"image_digest"`
+	FixtureDigest      string                `json:"fixture_digest"`
+	Exit               int                   `json:"exit"`
+	TimedOut           bool                  `json:"timed_out"`
+	TokensIn           int64                 `json:"tokens_in"`
+	TokensOut          int64                 `json:"tokens_out"`
+	CostMicroUSD       int64                 `json:"cost_micro_usd"`
+	ToolCalls          int                   `json:"tool_calls"`
+	UsageEvents        int                   `json:"usage_events"`
+	LedgerRecords      int                   `json:"ledger_records"`
+	UncertainUnits     int                   `json:"uncertain_units"`
+	Overage            bool                  `json:"overage"`
+	InputBoundRefusals int                   `json:"input_bound_refusals,omitempty"`
+	Accept             *taskaccept.AcceptDoc `json:"accept"`
+	AcceptError        string                `json:"accept_error,omitempty"`
+	StartedNS          int64                 `json:"started_ns"`
+	FinishedNS         int64                 `json:"finished_ns"`
 }
 
 // Parse reads one Doc strictly: unknown members and data after the document are refused, and the
@@ -61,7 +62,7 @@ func Parse(raw []byte) (Doc, error) {
 		return Doc{}, fmt.Errorf("v-run document: schema %q, want %q", d.Schema, Schema)
 	case d.CaseID == "" || d.ImageDigest == "" || d.FixtureDigest == "":
 		return Doc{}, errors.New("v-run document: case id, image digest and fixture digest are required")
-	case d.TokensIn < 0 || d.TokensOut < 0 || d.CostMicroUSD < 0 || d.ToolCalls < 0 || d.UsageEvents < 0 || d.LedgerRecords < 0 || d.UncertainUnits < 0:
+	case d.TokensIn < 0 || d.TokensOut < 0 || d.CostMicroUSD < 0 || d.ToolCalls < 0 || d.UsageEvents < 0 || d.LedgerRecords < 0 || d.UncertainUnits < 0 || d.InputBoundRefusals < 0:
 		return Doc{}, errors.New("v-run document: negative usage")
 	case d.FinishedNS < d.StartedNS:
 		return Doc{}, errors.New("v-run document: the run finished before it started")

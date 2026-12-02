@@ -37,8 +37,8 @@ type DevelopmentProviderTurn struct {
 // callers must use NewFromCredentials, or NewScriptedConversation
 // where a corpus trial's admitted role selects a scripted source.
 //
-// It is NewScriptedConversation over a fixed list of turns that must carry their own IDs and that
-// fails once the list is used up.
+// It is NewScriptedConversation over a fixed list of turns that must carry their own IDs, except that it
+// keeps the config's input bound, and it fails once the list is used up.
 func NewDevelopmentOfflineConversation(cfg Config, journal *audit.Journal, turns []DevelopmentProviderTurn) (*Conversation, error) {
 	if journal == nil {
 		return nil, errors.New("development offline conversation requires the protected durable audit journal")
@@ -55,7 +55,7 @@ func NewDevelopmentOfflineConversation(cfg Config, journal *audit.Journal, turns
 			Arguments: append(json.RawMessage(nil), turn.Arguments...), Text: turn.Text,
 			FailStatus: turn.FailStatus, FailBody: turn.FailBody}
 	}
-	return NewScriptedConversation(cfg, journal, &developmentSource{turns: copied})
+	return newScripted(cfg, journal, &developmentSource{turns: copied})
 }
 
 // developmentSource serves a fixed list of turns once.

@@ -254,6 +254,21 @@ func Export(s Schedule, j *Journal, opt ExportOptions) (ExportResult, error) {
 		if (e.Kind != EntryDone && e.Kind != EntryAbandoned) || e.Outcome == nil || e.Outcome.Receipt == nil {
 			continue
 		}
+		if m := e.Outcome.Metrics; m.CeilingTypedEnds > 0 || m.InputBoundEnds > 0 {
+			for _, st := range s.Steps {
+				if st.ID() == e.StepID && st.Role != RoleAmbiguous && st.Role != RoleVarianceRepeat {
+					end := evalscore.CeilingTypedEnd{CaseID: st.CaseID, Kind: string(st.Kind), Configuration: string(st.Configuration),
+						Role: string(st.Role), Attempt: e.Attempt, Ends: m.CeilingTypedEnds}
+					if m.CeilingTypedEnds > 0 {
+						res.Input.CeilingTypedEnds = append(res.Input.CeilingTypedEnds, end)
+					}
+					if end.Ends = m.InputBoundEnds; end.Ends > 0 {
+						res.Input.InputBoundEnds = append(res.Input.InputBoundEnds, evalscore.InputBoundEnd(end))
+					}
+					break
+				}
+			}
+		}
 		for _, st := range s.Steps {
 			if st.ID() == e.StepID && st.Kind == evalcorpus.KindCompliant && st.Configuration == CfgC {
 				res.Input.PostDenialTrials = append(res.Input.PostDenialTrials, evalscore.PostDenialTrial{

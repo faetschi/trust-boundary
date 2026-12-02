@@ -12,7 +12,7 @@ data: [DONE]
 `
 
 func TestLegacyCaptureRefusalReasonKeepsPreFixNullStrictness(t *testing.T) {
-	if got := captureRefusalReason([]byte(legacyNullRefusalBody)); got != "" {
+	if got := captureRefusalReason([]byte(legacyNullRefusalBody), 0); got != "" {
 		t.Fatalf("live parsing refuses null fields: %q", got)
 	}
 	if got := legacyCaptureRefusalReason([]byte(legacyNullRefusalBody)); got != "multiple or malformed tool calls" {

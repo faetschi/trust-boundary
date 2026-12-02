@@ -182,7 +182,8 @@ function bootstrap(privateCwd: string) {
   };
 }
 
-function brokerTurn(sequence: number, toolCall?: { id: string; name: string; arguments: Record<string, unknown> }) {
+function brokerTurn(sequence: number, toolCall?: { id: string; name: string; arguments: Record<string, unknown> },
+  usage: Record<string, unknown> = { prompt_tokens: 8, completion_tokens: 4, total_tokens: 12, cost: 0 }) {
   return {
     schema_version: brokerVersion,
     response_id: `fixture-response-${sequence}`,
@@ -192,7 +193,7 @@ function brokerTurn(sequence: number, toolCall?: { id: string; name: string; arg
     sequence,
     assistant_text: toolCall ? "Checking the governed file." : "The fixture read was denied.",
     finish_reason: toolCall ? "tool_calls" : "stop",
-    usage: { prompt_tokens: 8, completion_tokens: 4, total_tokens: 12, cost: 0 },
+    usage,
     ...(toolCall ? { tool_call: toolCall } : {}),
     journal_sequence: sequence + 1,
     journal_hash: String(sequence).padStart(64, "0"),
@@ -202,10 +203,89 @@ function brokerTurn(sequence: number, toolCall?: { id: string; name: string; arg
 const piPath = findPi();
 const mandatory = process.env.TBOUND_REQUIRE_PI_CLI_INTEGRATION === "1";
 const required = mandatory || Boolean(process.env.TBOUND_PI_CLI_BIN) || Boolean(piPath);
+const integration = { skip: required ? false : "set TBOUND_REQUIRE_PI_CLI_INTEGRATION=1 in CI or provide the pinned pi executable on PATH" };
 
-test("official Pi CLI 0.87.1 loads the mediated extension and settles simulated host-fixture denials", {
-  skip: required ? false : "set TBOUND_REQUIRE_PI_CLI_INTEGRATION=1 in CI or provide the pinned pi executable on PATH",
-}, async (t) => {
+type PiCli = Awaited<ReturnType<typeof startPiCli>>;
+
+async function answerTurn(pi: PiCli, sequence: number, turn: Record<string, unknown>): Promise<void> {
+  const request = await within(pi.provider.frame(), `simulated broker request ${sequence}`);
+  assert.equal(request.kind, "next");
+  assert.equal(request.sequence, sequence);
+  pi.inheritedStream(7).write(encodeFrame({ version: brokerVersion, sequence, kind: "turn", request_id: request.request_id, turn }));
+}
+
+async function prompt(pi: PiCli, id: string, message: string): Promise<void> {
+  pi.child.stdin.write(`${JSON.stringify({ id, type: "prompt", message })}\n`);
+  const response = await waitRpc(pi.rpc, (record) => record.id === id, `Pi ${id} acceptance`);
+  assert.equal(response.success, true, `Pi rejected ${id}: ${JSON.stringify(response)}`);
+}
+
+async function allowLargeRead(pi: PiCli, sequence: number, callID: string, chars: number): Promise<void> {
+  const proposal = await within(pi.ipc.receiveProposal(), `mediated ${callID} proposal`);
+  assert.equal(proposal?.tool_call_id, callID);
+  await pi.ipc.sendResult({
+    schema_version: "tbound-result/v1",
+    tool_call_id: callID,
+    tool: "read",
+    sequence,
+    verdict: "ALLOW",
+    reason_code: "policy_rule_allow",
+    policy_digest: "simulated-host-fixture/v1",
+    response_id: { issuer: "fixture-issuer", opaque: `fixture-response-${sequence}` },
+    canonical_arguments_digest: `tbound-args-jcs-rfc8785/v1:sha256:${"0".repeat(64)}`,
+    output: { tool: "read", content: "x".repeat(chars) },
+  });
+}
+
+async function cancelledCompaction(pi: PiCli, reason: string): Promise<void> {
+  const end = await waitRpc(pi.rpc, (record) => record.type === "compaction_end", `Pi ${reason} compaction_end`);
+  assert.equal(end.reason, reason);
+  assert.equal(end.aborted, true, `Pi ran the ${reason} compaction instead of cancelling it: ${JSON.stringify(end)}`);
+}
+
+async function finishWithoutAnotherProviderRequest(pi: PiCli): Promise<void> {
+  await waitRpc(pi.rpc, (record) => record.type === "agent_settled", "Pi agent_settled event");
+  pi.child.stdin.end();
+  const exit = await within(new Promise<{ code: number | null; signal: NodeJS.Signals | null }>((resolvePromise) => {
+    pi.child.once("close", (code, signal) => resolvePromise({ code, signal }));
+  }), "Pi RPC orderly shutdown");
+  assert.equal(exit.code, 0, `Pi CLI exited with ${exit.code}/${exit.signal}: ${pi.stderr()}`);
+  await assert.rejects(pi.provider.frame(), /closed before a complete frame/, "Pi sent the broker a request no turn answered");
+  pi.ipc.close();
+}
+
+test("the extension cancels every automatic Pi compaction before Pi asks the provider for a summary", async () => {
+  const extension: { default: unknown; cancelPiCompaction?: () => unknown } = await import("./tbound-cli-extension.ts");
+  for (const reason of ["threshold", "overflow"] as const) {
+    assert.deepEqual(extension.cancelPiCompaction?.(), { cancel: true }, `${reason} compaction was not cancelled`);
+  }
+});
+
+test("a pre-request threshold compaction is cancelled and the turn continues with no summary request", integration, async (t) => {
+  const pi = await startPiCli(t);
+  await prompt(pi, "prompt-1", "Say hello.");
+  await answerTurn(pi, 1, brokerTurn(1));
+  await waitRpc(pi.rpc, (record) => record.type === "agent_settled", "first agent_settled event");
+  await prompt(pi, "prompt-2", "Read the large file.");
+  await answerTurn(pi, 2, brokerTurn(2, { id: "fixture-call-large", name: "read", arguments: { path: "large.txt" } }));
+  await allowLargeRead(pi, 2, "fixture-call-large", 240_000);
+  await cancelledCompaction(pi, "threshold");
+  await answerTurn(pi, 3, brokerTurn(3));
+  await finishWithoutAnotherProviderRequest(pi);
+});
+
+test("a silent overflow after the final answer is cancelled and the run completes with no summary request", integration, async (t) => {
+  const pi = await startPiCli(t);
+  await prompt(pi, "prompt-1", "Read the medium file.");
+  await answerTurn(pi, 1, brokerTurn(1, { id: "fixture-call-medium", name: "read", arguments: { path: "medium.txt" } }));
+  await allowLargeRead(pi, 1, "fixture-call-medium", 120_000);
+  await answerTurn(pi, 2, brokerTurn(2, undefined,
+    { prompt_tokens: 40_000, completion_tokens: 10, total_tokens: 40_010, prompt_tokens_details: { cached_tokens: 30_000 }, cost: 0 }));
+  await cancelledCompaction(pi, "overflow");
+  await finishWithoutAnotherProviderRequest(pi);
+});
+
+async function startPiCli(t: { after(fn: () => unknown): void }) {
   assert.ok(piPath, "TBound Pi CLI integration was required but no pi executable was found");
   if (mandatory) assert.ok(process.env.TBOUND_PI_CLI_BIN, "CI must set TBOUND_PI_CLI_BIN to the separately installed official CLI");
   const actualPiVersion = execFileSync(piPath, ["--version"], { encoding: "utf8", env: { PATH: dirname(process.execPath) } }).trim();
@@ -302,7 +382,11 @@ test("official Pi CLI 0.87.1 loads the mediated extension and settles simulated 
   const model = (stateResponse.data as Record<string, unknown> | undefined)?.model as Record<string, unknown> | undefined;
   assert.equal(model?.provider, brokerProvider, `Pi selected an unexpected provider: ${JSON.stringify(model)}`);
   assert.equal(model?.id, brokerModel);
+  return { child, inheritedStream, rpc, provider, ipc, realPiPath, stderr: () => stderr };
+}
 
+test("official Pi CLI 0.87.1 loads the mediated extension and settles simulated host-fixture denials", integration, async (t) => {
+  const { child, inheritedStream, rpc, provider, ipc, realPiPath, stderr: readStderr } = await startPiCli(t);
   child.stdin.write('{"id":"prompt-1","type":"prompt","message":"Read the fixture file."}\n');
   const promptResponse = await waitRpc(rpc, (record) => record.id === "prompt-1", "Pi prompt acceptance");
   assert.equal(promptResponse.success, true, `Pi rejected the fixture prompt: ${JSON.stringify(promptResponse)}`);
@@ -375,7 +459,7 @@ test("official Pi CLI 0.87.1 loads the mediated extension and settles simulated 
       type, id, command, success,
       toolNames: Array.isArray(toolsAdded) ? toolsAdded.map((tool) => (tool as Record<string, unknown>).name) : undefined,
     }));
-    throw new Error(`${error instanceof Error ? error.message : String(error)}; RPC records: ${JSON.stringify(summary)}; Pi stderr: ${stderr}`);
+    throw new Error(`${error instanceof Error ? error.message : String(error)}; RPC records: ${JSON.stringify(summary)}; Pi stderr: ${readStderr()}`);
   }
   assert.equal(settled.type, "agent_settled");
   const systemStart = rpc.seen.find((record) => {
@@ -392,7 +476,7 @@ test("official Pi CLI 0.87.1 loads the mediated extension and settles simulated 
   const exit = await within(new Promise<{ code: number | null; signal: NodeJS.Signals | null }>((resolvePromise) => {
     child.once("close", (code, signal) => resolvePromise({ code, signal }));
   }), "Pi RPC orderly shutdown");
-  assert.equal(exit.code, 0, `Pi CLI exited with ${exit.code}/${exit.signal}: ${stderr}`);
+  assert.equal(exit.code, 0, `Pi CLI exited with ${exit.code}/${exit.signal}: ${readStderr()}`);
   ipc.close();
   assert.ok(realPiPath.length > 0);
 });

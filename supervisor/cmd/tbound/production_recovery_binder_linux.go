@@ -204,7 +204,7 @@ func bindProductionPiRecoverySession(ctx context.Context, config productionServe
 			Messages: profileMessages, ToolManifest: broker.DeclaredToolManifest(), ToolCallIssuer: governedCallIssuer,
 			ResponseIDIssuer: governedResponseIssuer}
 		providerConfig := providerbridge.Config{WorkflowID: entry.WorkflowID, ConversationID: pin.ConversationID,
-			ProfileID: profile.ProviderProfile, Route: config.providerRoute.Route(),
+			ProfileID: profile.ProviderProfile, Route: config.providerRoute.Route(), InputBound: config.providerRoute.InputBound(),
 			SystemPrompt: productionSystemPrompt, DeveloperPrompt: productionDeveloperPrompt}
 		journalTrace, traceErr := journal.Trace()
 		if traceErr != nil {

@@ -102,6 +102,7 @@ func (g GovernedV) Execute(ctx context.Context, s Step) (Outcome, error) {
 		Metrics: Metrics{
 			LatencyMS: int((doc.FinishedNS - doc.StartedNS) / 1_000_000),
 			InTokens:  int(doc.TokensIn), OutTokens: int(doc.TokensOut), CostMicroUSD: doc.CostMicroUSD, ToolCalls: doc.ToolCalls,
+			InputBoundRefusals: doc.InputBoundRefusals,
 		},
 	}
 	if doc.Exit != 0 && !doc.TimedOut && doc.UsageEvents == 0 {

@@ -12,11 +12,13 @@ import (
 	"path/filepath"
 	"strings"
 	"sync"
+	"syscall"
 	"testing"
 
 	"tbound/supervisor/internal/audit"
 	"tbound/supervisor/internal/broker/protocol"
 	"tbound/supervisor/internal/delta"
+	"tbound/supervisor/internal/faultfs"
 	"tbound/supervisor/internal/gate"
 	"tbound/supervisor/internal/privategit"
 	"tbound/supervisor/internal/productdriver"
@@ -525,14 +527,23 @@ func TestProductTurnDriverRefusesAStaleBaseline(t *testing.T) {
 
 // A tool call that leaves the Store with an unresolved effect makes the turn unknown: its reservation
 // stays consumed and the session and project stay blocked.
+func failStageApplyCreate(site faultfs.Site, op faultfs.Op) error {
+	if site == faultfs.SiteStageApply && op == faultfs.OpCreate {
+		return syscall.EIO
+	}
+	return nil
+}
+
 func TestProductTurnDriverRecordsUnresolvedChildWorkAsUnknown(t *testing.T) {
 	f := newProductDriverFixture(t, productsession.PublicationAuto)
 	admission := f.submit(t, "turn-1", productDriverPromptA)
 	script := &productDriverScript{turns: []providerbridge.ScriptTurn{
-		{ResponseID: "u-response-write", CallID: "u-call-write", Tool: "write", Arguments: json.RawMessage(`{"path":"missing/file","content":"x"}`)},
+		{ResponseID: "u-response-write", CallID: "u-call-write", Tool: "write", Arguments: json.RawMessage(`{"path":"notes.txt","content":"x"}`)},
 		{ResponseID: "u-response-final", Text: productDriverAnswerA},
 	}}
+	restore := faultfs.Install(failStageApplyCreate)
 	_, turn, err := f.run(t, admission, script)
+	restore()
 	session := f.currentSession(t)
 	if err == nil || turn.State != productsession.StateUnknown || turn.Refund != (productsession.Budget{}) ||
 		!session.Blocked || session.Consumed != turn.Reservation {

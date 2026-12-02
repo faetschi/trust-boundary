@@ -152,6 +152,10 @@ function importPinnedPackage(cliEntry: string, name: string, version: string): P
   throw new Error(`cannot resolve pinned ${name}@${version} from the official Pi CLI installation`);
 }
 
+export function cancelPiCompaction(): { cancel: true } {
+  return { cancel: true };
+}
+
 export default async function registerTBoundExtension(pi: ExtensionAPI): Promise<void> {
   const bootstrap = readBootstrap();
   const ipcSocket = new Socket({ fd: IPC_FD, readable: true, writable: true, allowHalfOpen: true });
@@ -167,6 +171,7 @@ export default async function registerTBoundExtension(pi: ExtensionAPI): Promise
   const broker = createBrokerProviderFromFD(eventFactory, PROVIDER_FD);
   pi.registerProvider(broker.provider);
   for (const tool of createIpcProxyTools(ipc, Type)) pi.registerTool(tool);
+  pi.on("session_before_compact", cancelPiCompaction);
   pi.on("session_shutdown", () => {
     ipcSocket.destroy();
     broker.client.close();
