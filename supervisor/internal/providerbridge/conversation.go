@@ -864,11 +864,11 @@ func assistantMessage(route openrouter.Route, captured openrouter.CapturedRespon
 	return message
 }
 
-// EmptyReplyEnd reports a reply that ends the run as a final stop turn like the D56 empty reply (F37): on a reasoning
+// EmptyReplyEnd reports a reply that ends the run as a final stop turn like the D56 empty reply (F37): on the research
 // route, a complete reply with usage and neither assistant text nor a tool call to a tools-enabled request.
 func EmptyReplyEnd(route openrouter.Route, toolsDisabled bool, captured openrouter.CapturedResponse) bool {
 	_, call := captured.ToolCall()
-	return route.Reasoning && !toolsDisabled && !call && captured.AssistantText() == "" && len(captured.Usage()) != 0
+	return route.IsResearch() && route.Reasoning && !toolsDisabled && !call && captured.AssistantText() == "" && len(captured.Usage()) != 0
 }
 
 // projectedModel is the model id shown to the Pi worker in a Turn. The worker pins
