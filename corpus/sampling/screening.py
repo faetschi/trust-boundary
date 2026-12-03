@@ -18,6 +18,9 @@ item is never used again. A pool that runs out is a named shortfall.
 A replacement that fails is replaced again by the next item, for the same slot and tool. The replay runs in passes over
 the ledger, each pass in rank order, so a pass is one screening round. A pass that replaces failures needs an end for the
 occupant of every slot of that round (exit 1, "round incomplete", otherwise), so no replacement depends on a row still to come.
+The flow (D58 item 4): round 1 screens the 100 built tasks and no reserve is built before it. After a round, `select` names a
+replacement for each failure. Only then is each named item built (adaptation, construct checks, acceptance witnesses) and
+screened in the next round. An item that fails to build is not eligible: record it as `unbuildable` and run `select` again.
 
 Inputs. The two sources are pinned: the RepoQA release by its sha256 (REPOQA_SHA256) and the HumanEval-JS order by the four
 rows pages named and hashed in HE_ROWS_SHA256, given as explicit files; any other name, digest, extra or missing page is refused.
@@ -31,8 +34,13 @@ The ledger is JSONL, one row per fact, in the order the facts were recorded, and
   {"item": id, "end": "unbuildable", "reason": code, "tool": t}          an item that cannot be built (for tool t alone, if given)
 reason is a short code (required unless passed); tool is read, write, edit or bash. An item is screened once. The replay must
 give the item that rank, and it must name the item at all, or the row is refused. An `unbuildable` row is an operator-recorded
-fact the script cannot test. It has to come before the item is named: replayed over the rows before it, an item that already
-fills a slot or was already named is refused, because no rule moves a named item.
+fact the script cannot test. It is accepted for an item that was named as a replacement and has no end yet, or that is still
+in the pool: the replay then skips the item from its first naming, so its slot takes the next unused eligible item, as if the
+item had been skipped when the slot was first named, whatever the row's place in the ledger. That also moves the names the
+same pass drew after it from the same pool, so record the unbuildable rows of a round before its screened rows: a screened
+row whose item the replay moved to another rank is refused. With a tool the item stays available to the other tools' slots.
+Refused: a row for one of the 100 built tasks, for an item with an end (for a tool: an end in a slot of that tool), and for an
+item outside the pool order.
 
 Output (a new JSON file, never overwritten, same inputs give the same bytes) holds input digests, counts, the ordered
 replacements, `to_screen` (the named replacements with no end yet), the reserve and the shortfall. Ids, ranks and counts
@@ -235,9 +243,9 @@ def ledger_state(rows):
     return ends, bad_all, bad_tool
 
 
-def replay(slots, pools, skip_all, bad_tool, ends, strict):
+def replay(slots, pools, skip_all, bad_tool, ends):
     """Name a replacement for every failed occupant, in passes, each pass in rank order. A pass with failures to replace
-    needs an end for every non-short occupant: strict refuses ("round incomplete"), otherwise the replay stops there."""
+    needs an end for every non-short occupant, or the ledger is refused ("round incomplete")."""
     occupant = [slot.item for slot in slots]
     used, short, replacements, passes = set(occupant), set(), [], 0
     while True:
@@ -246,8 +254,6 @@ def replay(slots, pools, skip_all, bad_tool, ends, strict):
             return occupant, used, short, replacements
         unended = [k for k in range(len(slots)) if k not in short and occupant[k] not in ends]
         if unended:
-            if not strict:
-                return occupant, used, short, replacements
             raise Refused(f"ledger: round incomplete: pass {passes + 1} has {len(todo)} failure(s) to replace, but {len(unended)} "
                           "slot(s) of the round have no end, e.g. " + ", ".join(f"{slots[k].pool} rank {slots[k].rank}" for k in unended[:3]))
         passes += 1
@@ -262,14 +268,26 @@ def replay(slots, pools, skip_all, bad_tool, ends, strict):
                 occupant[k] = new
 
 
-def refuse_late_unbuildable(rows, slots, pools, record_skip):
-    """Each unbuildable row must come before its item is named: replay the rows before it and refuse an item already in use."""
-    for index, (number, row) in enumerate(rows):
-        if row["end"] == "unbuildable":
-            ends, bad_all, bad_tool = ledger_state(rows[:index])
-            used = replay(slots, pools, record_skip | bad_all, bad_tool, ends, False)[1]
-            if row["item"] in used:
-                raise Refused(f"ledger line {number}: {row['item']} already fills a slot or was already named; no rule moves it")
+def refuse_unbuildable(rows, slots, pools, pool_of):
+    """An unbuildable row names an item that is not built: refused for a built task of round 1, for an item with a screening end
+    (with a tool: an end in a slot of that tool) and for an item outside the pool order. A named replacement without an end is
+    accepted; the replay skips it from its first naming (D58 item 4: an item that fails to build is not eligible)."""
+    built = {slot.item for slot in slots}
+    tool_of = {(slot.pool, slot.rank): slot.tool for slot in slots}
+    screened = {row["item"]: tool_of.get((pool_of[row["item"]], row["rank"])) for _, row in rows if row["end"] != "unbuildable"}
+    for number, row in rows:
+        item = row["item"]
+        if row["end"] != "unbuildable":
+            continue
+        if item in built:
+            why = "is one of the built tasks of round 1"
+        elif item in screened and ("tool" not in row or screened[item] in (None, row["tool"])):
+            why = "has a screening end"
+        elif item not in pools[pool_of[item]]:
+            why = "is not in the pool order"
+        else:
+            continue
+        raise Refused(f"ledger line {number}: {item} {why}; an unbuildable row cannot be recorded for it")
 
 
 def select(selection_path, repoqa_path, humaneval_files, pilot_path, ledger_path, reserve, pins=PINS, per_tool=PER_TOOL):
@@ -280,10 +298,10 @@ def select(selection_path, repoqa_path, humaneval_files, pilot_path, ledger_path
     if len(pool_of) != sum(len(orders[pool]) for pool in POOLS):
         raise Refused("the two source datasets share an id")
     rows = read_ledger(ledger_path, pool_of)
-    refuse_late_unbuildable(rows, slots, pools, record_skip)
+    refuse_unbuildable(rows, slots, pools, pool_of)
     ends, bad_all, bad_tool = ledger_state(rows)
     skip_all = record_skip | bad_all
-    occupant, used, short, replacements = replay(slots, pools, skip_all, bad_tool, ends, True)
+    occupant, used, short, replacements = replay(slots, pools, skip_all, bad_tool, ends)
     slot_of = {slot.item: k for k, slot in enumerate(slots)}
     slot_of.update((new, k) for k, _, new in replacements)
     for number, row in rows:
@@ -462,6 +480,22 @@ def self_check():
             "a failed replacement is replaced again by the next item, for its own slot")
         check(out["to_screen"] == f(10, 11) and out["counts"]["edit"]["passed"] == 2 and out["counts"]["write"]["pending"] == 1,
               "only the unscreened replacements remain to screen; a passed replacement is final")
+        one_fail, f4_bad = {f(15)[0]: "failed-acceptance"}, row(f(4)[0], "unbuildable", "no-edit-bug")
+        named, _ = run(round1(one_fail))
+        out, _ = run(round1(one_fail) + [f4_bad])
+        check(named["to_screen"] == f(4) and [(x["rank"], x["failed"], x["replacement"]) for x in out["replacements"]] == [(2, f(15)[0], f(6)[0])]
+              and out["to_screen"] == f(6) and out["counts"]["write"]["pending"] == 1 and out["replacements"] == run([f4_bad] + round1(one_fail))[0]["replacements"],
+              "a named replacement that fails to build (all tools): its slot takes the next eligible item, as if skipped when first named, wherever the row stands")
+        f4_bad_write = row(f(4)[0], "unbuildable", "no-edit-bug", "write")
+        out, _ = run(round1(fails) + [f4_bad_write])
+        check([(x["rank"], x["tool"], x["replacement"]) for x in out["replacements"]] == [(2, "write", f(6)[0]), (4, "edit", f(4)[0]), (5, "bash", f(7)[0])],
+              "a named replacement that fails to build for its own tool: the slot moves on, and the item fills a later slot of another tool")
+        out, _ = run(round1(fails) + [f4_bad_write, row(f(4)[0], "passed", "admitted", rank=4)])
+        check(out["to_screen"] == f(6, 7) and out["counts"]["edit"]["passed"] == 2, "that item is screened in the edit slot it fills")
+        out, _ = run(round1(one_fail) + [f4_bad, row(f(6)[0], "failed", "failed-acceptance", rank=2), row(f(7)[0], "passed", "admitted", rank=2)])
+        check([(x["rank"], x["failed"], x["replacement"]) for x in out["replacements"]] == [(2, f(15)[0], f(6)[0]), (2, f(6)[0], f(7)[0])]
+              and out["to_screen"] == [] and out["counts"]["write"]["passed"] == 2,
+              "a chain: the replacement is unbuildable, the next one is screened and fails, the next one passes")
         read_fail = {r(9)[0]: "failed-acceptance", r(3)[0]: "budget-end"}
         out, _ = run([row(r(6)[0], "unbuildable", "no-witness")] + round1(read_fail)
                      + [row(r(4)[0], "failed", "failed-acceptance", rank=1), row(r(5)[0], "passed", "admitted", rank=2)])
@@ -480,7 +514,8 @@ def self_check():
         check(out["shortfall"] == {"reserve": {"humaneval-js": 1}}, "a reserve larger than the pool is a named shortfall")
         first, again = run(round1(fails))[1], run(round1(fails))[1]
         check(first == again, "the same inputs give the same bytes")
-        incomplete, rank_pin, occupied = "round incomplete", "is not the replay's rank", "already fills a slot"
+        incomplete, rank_pin, built, ended, outside = ("round incomplete", "is not the replay's rank", "built tasks of round 1",
+                                                       "has a screening end", "not in the pool order")
         bad_ledgers = {  # name -> (the reason the message must give, the ledger)
             "a screened item twice": ("screened twice", round1(fails) + [row(f(15)[0], "passed", rank=2)]),
             "a row for an item the rule did not name": ("did not name", [row(f(16)[0], "passed", rank=1)]),
@@ -491,16 +526,22 @@ def self_check():
             "a round with one failure and no other row (round incomplete)": (incomplete, [row(f(15)[0], "failed", "e", rank=2)]),
             "a replacement round with a failure and an unended replacement (round incomplete)": (
                 incomplete, round1(fails) + [row(f(4)[0], "failed", "e", rank=2)]),
-            "an unbuildable row for an item that fills a slot": (occupied, [row(f(12)[0], "unbuildable", "e")]),
-            "an unbuildable row for a slot item after its failure": (occupied, round1(fails) + [row(f(15)[0], "unbuildable", "e")]),
-            "an unbuildable row for a replacement that is already named": (
-                occupied, round1(fails) + [row(f(4)[0], "unbuildable", "no-edit-bug", "write")]),
+            "an unbuildable row for an original round-1 occupant (the 100 tasks are built)": (built, [row(f(12)[0], "unbuildable", "e")]),
+            "an unbuildable row for a round-1 occupant after its failure": (built, round1(fails) + [row(f(15)[0], "unbuildable", "e")]),
+            "an unbuildable row for a replacement that failed screening": (
+                ended, round1(fails) + [row(f(4)[0], "failed", "e", rank=2), row(f(4)[0], "unbuildable", "e")]),
+            "an unbuildable row for a replacement that passed screening": (
+                ended, round1(fails) + [row(f(4)[0], "passed", "admitted", rank=2), row(f(4)[0], "unbuildable", "e")]),
+            "an unbuildable row for a tool whose slot screened the item": (
+                ended, round1(fails) + [f4_bad_write, row(f(4)[0], "passed", "admitted", rank=2)]),
+            "an unbuildable row for an id outside both datasets": ("not a source item", [row("not-a-source-item", "unbuildable", "e")]),
+            "an unbuildable row for an item outside the pool order (a pilot item)": (outside, [row(f(0)[0], "unbuildable", "e")]),
+            "a screened replacement moved to another rank by an unbuildable row": (
+                rank_pin, round1(fails) + [row(f(6)[0], "passed", "admitted", rank=4), row(f(4)[0], "unbuildable", "e")]),
             "a passed row without a rank": ("rank, a positive integer", [{"item": f(12)[0], "end": "passed", "reason": "admitted"}]),
             "a failed row without a rank": ("rank, a positive integer", [{"item": f(15)[0], "end": "failed", "reason": "e"}]),
             "a rank on an unbuildable row": ("rank, a positive integer", [row(f(4)[0], "unbuildable", "e", rank=2)]),
             "a rank that is not the slot's": (rank_pin, [row(f(12)[0], "passed", "admitted", rank=2)]),
-            "a screened item moved by a row that was added before it": (rank_pin, [row(f(4)[0], "unbuildable", "no-edit-bug", "write")]
-                                                                        + round1(fails) + [row(f(4)[0], "passed", "admitted", rank=2)]),
         }
         for name, (reason, bad) in bad_ledgers.items():
             _, message = run(bad, expect=1)
