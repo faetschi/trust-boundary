@@ -355,7 +355,7 @@ func TestLengthTruncatedStreamSettlesSpendToItsUsageOnlyOnAReasoningRoute(t *tes
 // marking stands, as on the normal path.
 func TestSpendIsNotSettledWhenTheUnknownRecordCannotBeJournaled(t *testing.T) {
 	truncated := withUsage(sseChunks("resp-1", spendTestModel, "length", map[string]any{"role": "assistant", "reasoning_content": "t"}), spendTestModel)
-	reasoningOnly := withUsage(sseChunks("resp-1", spendTestModel, "stop", map[string]any{"role": "assistant", "reasoning_content": "t"}), spendTestModel)
+	reasoningOnly := sseChunks("resp-1", spendTestModel, "stop", map[string]any{"role": "assistant", "reasoning_content": "t"})
 	for name, body := range map[string][]byte{"truncated": truncated, "reasoning-only": reasoningOnly} {
 		spend := &spendRecorder{}
 		c, _ := reasoningConversation(t, spendTestRoute(t).WithReasoning(true), spend, &rawDoer{bodies: [][]byte{body}})

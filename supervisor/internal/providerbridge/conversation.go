@@ -276,6 +276,8 @@ type exchangeEvidence struct {
 	HostCall         *HostCallBinding    `json:"host_call,omitempty"`
 	DroppedToolCalls int                 `json:"dropped_tool_calls,omitempty"`
 	CeilingTypedEnd  bool                `json:"ceiling_typed_end,omitempty"`
+	// EmptyReplyEnd marks the final stop turn of a reply that EmptyReplyEnd proves from the stream (F37).
+	EmptyReplyEnd bool `json:"empty_reply_end,omitempty"`
 }
 
 type hostCallReservationEvidence struct {
@@ -733,14 +735,16 @@ func (c *Conversation) NextTurn(ctx context.Context) (turn Turn, turnErr error) 
 		}
 	}
 	assistantText := projection.AssistantText
-	// An empty reply to a tools-disabled request is the run's final answer (D56 amendment, 2026-11-19).
-	if assistantText == "" && projection.ToolCall == nil && refusedCall == nil && !toolsDisabled && !ceilingTypedEnd {
+	// An empty reply to a tools-disabled request is the run's final answer (D56 amendment, 2026-11-19), and so is one
+	// to a tools-enabled request that EmptyReplyEnd proves (F37).
+	emptyReplyEnd := !ceilingTypedEnd && EmptyReplyEnd(c.route, toolsDisabled, captured)
+	if assistantText == "" && projection.ToolCall == nil && refusedCall == nil && !toolsDisabled && !ceilingTypedEnd && !emptyReplyEnd {
 		emptyErr := errors.New("provider response has neither assistant text nor a tool call")
 		if !c.route.Reasoning {
 			return Turn{}, c.failLocked(emptyErr) // the product route keeps its pre-D50 behaviour
 		}
-		// A reasoning-only reply is a complete exchange: journal it as unknown and settle its spend, so
-		// neither the host call nor the cost is left open, then end the request.
+		// A reasoning-only reply without usage proves no final turn, but it is a complete exchange: journal it as
+		// unknown and settle its spend, so neither the host call nor the cost is left open, then end the request.
 		_, persistErr := c.persistFailedExchangeLocked(records, emptyErr, hostCallBinding)
 		persistErr = settleAfterJournal(persistErr, captured.Usage())
 		disposed = exchangeDisposed(persistErr, records, hostCallBinding)
@@ -796,6 +800,7 @@ func (c *Conversation) NextTurn(ctx context.Context) (turn Turn, turnErr error) 
 		ResponseIDIssuer: responseIssuer, ToolCallIDIssuer: callIssuer,
 		ResponseID: captured.ResponseID(), Model: captured.Model(), ToolCall: projection.ToolCall, RefusedToolCall: refusedCall,
 		HostCall: hostCallBinding, DroppedToolCalls: captured.DroppedToolCalls(), CeilingTypedEnd: ceilingTypedEnd,
+		EmptyReplyEnd: emptyReplyEnd,
 	}
 	encodedEvidence, err := json.Marshal(evidence)
 	if err != nil {
@@ -857,6 +862,13 @@ func assistantMessage(route openrouter.Route, captured openrouter.CapturedRespon
 		message.Reasoning = captured.Reasoning()
 	}
 	return message
+}
+
+// EmptyReplyEnd reports a reply that ends the run as a final stop turn like the D56 empty reply (F37): on a reasoning
+// route, a complete reply with usage and neither assistant text nor a tool call to a tools-enabled request.
+func EmptyReplyEnd(route openrouter.Route, toolsDisabled bool, captured openrouter.CapturedResponse) bool {
+	_, call := captured.ToolCall()
+	return route.Reasoning && !toolsDisabled && !call && captured.AssistantText() == "" && len(captured.Usage()) != 0
 }
 
 // projectedModel is the model id shown to the Pi worker in a Turn. The worker pins
