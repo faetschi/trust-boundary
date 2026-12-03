@@ -555,6 +555,12 @@ func replayTranscript(journal *audit.Journal, pins RecoveryPins, verifier StoreR
 			} else if evidence.ToolCall != nil {
 				return TranscriptProjection{}, replayError("durable exchange claims a tool call absent from the provider response")
 			}
+			// F37: an empty reply to a tools-enabled request replays only as the final stop turn its mark claims and
+			// EmptyReplyEnd proves from the stream; the mark on any other reply is refused.
+			empty := !evidence.CeilingTypedEnd && !evidence.Request.ToolsDisabled && !hasCall && captured.AssistantText() == ""
+			if empty != evidence.EmptyReplyEnd || empty && !EmptyReplyEnd(route, evidence.Request.ToolsDisabled, captured) {
+				return TranscriptProjection{}, replayError("an empty reply to a tools-enabled request is not a proven final stop turn")
+			}
 			assistantText := captured.AssistantText()
 			if evidence.CeilingTypedEnd {
 				assistantText, finishReason = "", "stop"
