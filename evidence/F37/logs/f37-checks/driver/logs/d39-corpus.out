@@ -1,0 +1,4 @@
+== d39 corpus 2026-12-03T17:53:51Z
+To https://github.com/faetschi/trust-boundary.git
+   59511514..81eca5fc  81eca5fc1aa9b45e14426a2ceac755f4e4300797 -> main
+OK corpus: 81eca5fc1aa9b45e14426a2ceac755f4e4300797 tree 665730b4f4d2222ec9b3d0c0af7c69f073503f80; main fast-forwarded; diff to FREEZE_COMMIT only corpus/third (334)

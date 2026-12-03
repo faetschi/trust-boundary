@@ -1,0 +1,7 @@
+0 OK: /home/tbound/tbh/f37/pilot/CYCLE_OK
+5 OK: sudo narrowed (sudo -n true asks for a password)
+1 OK: installed config matches state of: pilot; service=active socket=active
+2 OK: the second compliant case is PILOT-CMP-read-02
+3 OK: /home/tbound/tbh/f37/vs is absent
+4 OK: the catalog (23 records) has none of the 34 admissions
+PRE34_OK 2026-12-03T20:28:45Z

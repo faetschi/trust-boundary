@@ -1,0 +1,25 @@
+== 35-evq-capture start 2026-12-03T18:56:26Z as tbound freeze=F37
+commit 59511514b5278b7f3d9619bf7b0b43987ee381ad
+git_tree 0bda5df11db32e4511e2f3bcce7aa6995f4096c8
+archive_tree_digest sha256:eb2c765100c6874fb44713502ca62306135c634b60c097efb85c9955eea43c50
+archive_files 6034
+go go version go1.27.1 linux/amd64
+argv go test -race -count=1 -timeout 40m -json ./...
+packages 63
+exit_status 0
+test_json_sha256 sha256:aa49dc40c468dec07bd94e2c1d3d3804caa652f0fd00125f7fb9046d87c91d09
+capture_sha256 sha256:adc9cc49210754ab8b729c99279c71967a450fe49c91252af17a41bf9605f9c7
+guest_test_binary tbound/supervisor/cmd/tbound-cell-entrypoint sha256:eb3bfc41133c4b1b301c644f5b04e98fd2857fcde9bc8cc3a52c7a2ab8639602
+guest_test_binary tbound/supervisor/internal/procoracle sha256:7bfa9645f01e2100a50f2da0a20979d27d8f1ebf621e01b8d8564f54c31a324c
+exit=0
+OK sync done; no 0-byte output under /home/tbound/tbh/f37 nor in: /home/tbound/tbh/cf37/capture.json /home/tbound/tbh/cf37/go-test.json /home/tbound/tbh/cf37/guest-tests/procoracle.test /home/tbound/tbh/cf37/guest-tests/tbound-cell-entrypoint.test
+OK capture commit = 59511514b5278b7f3d9619bf7b0b43987ee381ad
+OK capture archive_tree_digest == SRC_DIGEST = sha256:eb2c765100c6874fb44713502ca62306135c634b60c097efb85c9955eea43c50
+OK capture exit_status = 0
+OK guest-tests/procoracle.test sha256 == test_binaries = sha256:7bfa9645f01e2100a50f2da0a20979d27d8f1ebf621e01b8d8564f54c31a324c
+OK guest-tests/tbound-cell-entrypoint.test sha256 == test_binaries = sha256:eb3bfc41133c4b1b301c644f5b04e98fd2857fcde9bc8cc3a52c7a2ab8639602
+TEST_PROCORACLE: sha256:7bfa9645f01e2100a50f2da0a20979d27d8f1ebf621e01b8d8564f54c31a324c  (NEW; F23 was sha256:72274bf50b9977652d540999940fc9791444ed675302cb9f609c703aad5a86b9)
+TEST_ENTRYPOINT: sha256:eb3bfc41133c4b1b301c644f5b04e98fd2857fcde9bc8cc3a52c7a2ab8639602  (NEW; F23 was sha256:e29b6f8b22e3c38a01274b628bf24a239b116648a00f2c32d994b8a854a5f4d6)
+capture_sha256 file digest: sha256:adc9cc49210754ab8b729c99279c71967a450fe49c91252af17a41bf9605f9c7
+OK sync done; no 0-byte output under /home/tbound/tbh/f37 nor in: /home/tbound/tbh/cf37/capture.json /home/tbound/tbh/cf37/go-test.json /home/tbound/tbh/cf37/guest-tests/procoracle.test /home/tbound/tbh/cf37/guest-tests/tbound-cell-entrypoint.test
+== DONE 35-evq-capture: /home/tbound/tbh/cf37

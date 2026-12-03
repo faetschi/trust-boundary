@@ -1,0 +1,34 @@
+== 05-runtime-swap start 2026-12-03T20:10:56Z guest=172.21.218.195
+OK   env.sh commit == frozen values = 59511514b5278b7f3d9619bf7b0b43987ee381ad
+OK   HF path = /home/tbound/tbh/f37
+OK   previous HF path = /home/tbound/tbh/f23
+OK   FROZEN-COMMIT = 59511514b5278b7f3d9619bf7b0b43987ee381ad
+OK   P1 tbound-profile == TBP_DIGEST = sha256:e706b5a354b92552c724bda8f537c9ce2ff410fa6831c8d21d3226b15965df69
+OK   previous frozen commit = 13ed11939c06e552a2d8662fb752bf2b3640ac68
+OK   previous BUNDLE_DIGEST record = sha256:73866d76ad8a8a9f91f40aa8b43168e10f5844f21bb32ef2537065b48b2ff1e1
+OK   previous TBP_DIGEST record = sha256:16a4b00fb4b75b56301ec699c4cd613afda9773b695d9a6d5f0831412604a468
+OK   P2 tar path = /home/tbound/tbound-w.bdZV9m/p2-rebuild/runtime-bundle-59511514-lf.tar
+OK   P2 tar sha256 == HF BUNDLE_TAR_DIGEST = sha256:76f8db27402982429d7776a081adddc8dfdf18656ea88586e0d9486c09ca6348
+OK   P2 tar size (bytes) = 429670400
+OK   tar members = 15541 (used to budget extraction blocks, plus 64 MiB metadata margin)
+OK   27 archive recorded: archive_dir=/root/ga/archive-f23-20261203T201017Z manifest_sha256=23c00da18dcc42fff91287e32e650a711547605cdb4888c00d1b76d0e349c1f9
+session sudo OPEN (sudo -n true works)
+using pinned previous-freeze tbound-profile: audited runtime digest algorithm unchanged in this freeze
+/var/lib/tbound/runtime ext4   ro,nosuid,nodev,relatime
+runtime mount unit sha256: 2bc03ead4ba478d81655029de66a46f4bcb6357c5a24e7f8a3940ed947720ea3
+runtime-src inode: 2050:683646
+Pi runtime bundle tree digest: sha256:73866d76ad8a8a9f91f40aa8b43168e10f5844f21bb32ef2537065b48b2ff1e1
+Tree identity only; this command does not verify profile signature or host trust bindings.
+OK   pre-swap runtime == PREV_BUNDLE_DIGEST = sha256:73866d76ad8a8a9f91f40aa8b43168e10f5844f21bb32ef2537065b48b2ff1e1
+/var/lib/tbound/runtime ext4   ro,nosuid,nodev,relatime
+Pi runtime bundle tree digest: sha256:73866d76ad8a8a9f91f40aa8b43168e10f5844f21bb32ef2537065b48b2ff1e1
+Tree identity only; this command does not verify profile signature or host trust bindings.
+space: old=453931008 retained; new budget=560435200; available=21641359360 bytes (old already allocated)
+/var/lib/tbound/runtime ext4   ro,nosuid,nodev,relatime
+Pi runtime bundle tree digest: sha256:7cec4500801fa458f4969e1a9e487d8320048695634dee0ed56867f223f5367e
+Tree identity only; this command does not verify profile signature or host trust bindings.
+active
+KEEP old tree: /var/lib/tbound/runtime-src.old-73866d76-20261203T201058755436600Z (remove only after the signed profile is installed and verified, P11)
+NOTE kept old tree: /var/lib/tbound/runtime-src.old-73866d76-20261203T201058755436600Z; remove only after the signed profile is installed and verified
+
+== DONE 05-runtime-swap.sh 2026-12-03T20:11:06Z

@@ -1,0 +1,15 @@
+== tags 2026-12-03T18:09:53Z FC=59511514b5278b7f3d9619bf7b0b43987ee381ad CC=81eca5fc1aa9b45e14426a2ceac755f4e4300797
+To https://github.com/faetschi/trust-boundary.git
+ * [new tag]           f37-freeze -> f37-freeze
+ * [new tag]           f37-corpus-1 -> f37-corpus-1
+Good "git" signature for 176620209+faetschi@users.noreply.github.com with ED25519 key SHA256:pWxRejfdFUUE5LuTqLITNEIC+BGXgG8pTHlbctNonwE
+Good "git" signature for 176620209+faetschi@users.noreply.github.com with ED25519 key SHA256:pWxRejfdFUUE5LuTqLITNEIC+BGXgG8pTHlbctNonwE
+309fcc0297a89471b8cda2a25ae2e488e6e8a83d
+59511514b5278b7f3d9619bf7b0b43987ee381ad
+0bda5df11db32e4511e2f3bcce7aa6995f4096c8
+cf17116c0cd009c065ab29c629af72ae8e5e222a
+81eca5fc1aa9b45e14426a2ceac755f4e4300797
+665730b4f4d2222ec9b3d0c0af7c69f073503f80
+213b85f597ce14b96d3300c7be14087984deeead
+diff paths: 334, all under corpus/third/
+OK tags signed, pushed and verified from a fresh clone 2026-12-03T18:10:02Z

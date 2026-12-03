@@ -1,0 +1,3 @@
+no CARRIER record (the chain's T5 pilot)
+/home/tbound/tbh/f37/pilot.chain37-20261203T204429Z
+aside /home/tbound/tbh/f37/pilot.chain37-20261203T204429Z files=38

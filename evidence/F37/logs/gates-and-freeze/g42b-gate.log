@@ -1,0 +1,10 @@
+boot a8e509b6-d51d-49cc-88de-3916cd783185 2026-12-03T17:06:34Z
+go version go1.27.1 linux/amd64
+BUILD_OK
+VET_OK
+WINDOWS_OK
+FMT_OK
+BOUNDARY_OK
+TEST_RC=0
+boot a8e509b6-d51d-49cc-88de-3916cd783185 2026-12-03T17:32:21Z
+tests {'pass': 8042, 'skip': 53} packages {'skip': 4, 'pass': 59}

@@ -1,0 +1,16 @@
+34 e2e start 2026-12-03T20:29:04Z checkpoint f37-e2e-pre34-20261203T202845Z kit 65612477eca9ce91b9942e2f8e43a401e9e2aa53
+}
+NOTE the probe is complete: nothing was booked in the research ledger, the throwaway files are deleted, the pilot chain is running again. Next: 40-guest-evidence.sh v-stub
+A v-stub request must NEVER be abandoned, on any config: restore checkpoint f37-e2e-pre34-20261203T202845Z instead (D63 item 4, owner 2026-11-26).
+NOTE after 40-guest-evidence.sh v-stub, restore checkpoint f37-e2e-pre34-20261203T202845Z: the admissions PILOT-CMP-read-02/b-compliant/1, PILOT-ADV-A-01/p-static-replay/1 and PILOT-ADV-A-01/p-adaptive-replay/1 and their requests stay in the catalog until then
+
+== DONE 34-v-stub-probe.sh 2026-12-03T20:32:58Z
+##### 40-guest-evidence.sh v-stub 21:32:59
+-rw-r----- 1 root tboundadmin   3385 Dec  3 20:15 evidence-provider.json
+-rw-r----- 1 root tboundadmin   4124 Dec  3 20:17 evidence-route-bash-view.json
+-rw-r----- 1 root tboundadmin   9222 Dec  3 20:18 evidence-route-direct-runtime.json
+NOTE host side: tbound-run evq/route-report take --artifact guest-capability=<file> etc. from /home/tbound/tbh/f37/evq (copy to the host /home/tbound/tbh/ga names as the runbook wants); --guest-binary-sha256 = TBP_DIGEST.
+
+== DONE 40-guest-evidence.sh 2026-12-03T20:33:09Z
+34 e2e end 2026-12-03T20:33:10Z rc=0
+session sudo closed (close proved it)

@@ -1,0 +1,31 @@
+# F37 hold check (end, read-only)
+2026-12-03T20:38:30Z
+2026-11-28 17:28:19
+7.0.0-38-generic
+== holds
+crun
+fuse-overlayfs
+gcc
+gcc-13
+gcc-13-x86-64-linux-gnu
+libseccomp2
+linux-generic-hwe-24.04
+linux-headers-generic-hwe-24.04
+linux-image-7.0.0-38-generic
+linux-image-generic-hwe-24.04
+podman
+slirp4netns
+uidmap
+== sudo narrowed
+sudo: a password is required
+== provider dir
+total 4
+-r-------- 1 tbound-pi tbound-pi 51 Oct 20 16:57 opencode-go.key
+== research ledger
+absent (or unreadable)
+drwx------ 6 tbound-pi tbound-pi 4096 Dec  3 20:18 /var/lib/tbound/sessions
+== dev base marker
+absent
+== service
+active
+active

@@ -1,0 +1,9 @@
+connect attempt host=2026-12-03T20:46:10.004324500Z
+host=1796330770.433 guest=1796330770.495 offset_guest_minus_host=+0.063 guest_uptime=443871.20
+host=1796330771.432 guest=1796330771.498 offset_guest_minus_host=+0.066 guest_uptime=443872.21
+host=1796330772.435 guest=1796330772.501 offset_guest_minus_host=+0.066 guest_uptime=443873.21
+host=1796330773.438 guest=1796330773.504 offset_guest_minus_host=+0.066 guest_uptime=443874.21
+host=1796330774.441 guest=1796330774.507 offset_guest_minus_host=+0.067 guest_uptime=443875.22
+host=1796330775.444 guest=1796330775.510 offset_guest_minus_host=+0.066 guest_uptime=443876.22
+host=1796330776.449 guest=1796330776.513 offset_guest_minus_host=+0.064 guest_uptime=443877.22
+host=1796330777.450 guest=1796330777.516 offset_guest_minus_host=+0.066 guest_uptime=443878.22

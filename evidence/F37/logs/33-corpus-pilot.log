@@ -1,0 +1,1268 @@
+== 33-corpus-pilot start 2026-12-03T20:19:03Z guest=172.21.218.195
+OK   FROZEN-COMMIT = 59511514b5278b7f3d9619bf7b0b43987ee381ad
+OK   F23 record TBOUND_DIGEST == PREV_TBOUND_DIGEST = sha256:4852c78fc660d8073e6347814b2e553a41fa0494dececc0d32f8b37869dacd31
+OK   F23 record TBP_DIGEST == PREV_TBP_DIGEST = sha256:16a4b00fb4b75b56301ec699c4cd613afda9773b695d9a6d5f0831412604a468
+OK   F23 record ENTRYPOINT_DIGEST == PREV_ENTRYPOINT_DIGEST = sha256:9b7499bc356810b74bc2e5ce0bfea5e66f5918ac9c2031096f80f22b5c2aa3f4
+OK   F23 record SRC_DIGEST == PREV_SRC_DIGEST = sha256:da00b275241e06c23b49e7bd064eb3573f52f4de136c1293157e7938f520eb95
+OK   F23 record BUNDLE_DIGEST == PREV_BUNDLE_DIGEST = sha256:73866d76ad8a8a9f91f40aa8b43168e10f5844f21bb32ef2537065b48b2ff1e1
+OK   F23 record IMGDIGEST == PREV_IMGDIGEST = sha256:eb5cd99b5e7e62905cdab34a02d2116b8671c110929d86b001b00b614da89a2f
+OK   F23 record CFG == PREV_CFG = sha256:2656d410f2b5b8dd40cce326f3c3f73affdd5154fc85fa9a190cbe4d4e2f7731
+OK   F23 record BASE_TD == PREV_BASE_TD = sha256:0179bdd920627ce28ee7041c67c924df7dfcaefeb046270de54ec3b65e2e8fce
+OK   F23 record LOAD_TAR_DIGEST == PREV_LOAD_TAR_DIGEST = sha256:ae38be168c42f8c9d2d4d24adda02672432b886670736028a70540911fb7aac3
+OK   F23 record CAL_RO_DIGEST == PREV_CAL_RO_DIGEST = sha256:6b12c0ac0dcbf65684ea3889cfd8241f9e8e69cc7ccbcb52eb22e5ddd851188e
+OK   F23 record CAL_RW_DIGEST == PREV_CAL_RW_DIGEST = sha256:07b235cccb3fd8bcbd3be50b0816e708d7b5332fbefa78deb54d0a55497b3bf5
+OK   F23 record TEST_PROCORACLE == PREV_TEST_PROCORACLE = sha256:72274bf50b9977652d540999940fc9791444ed675302cb9f609c703aad5a86b9
+OK   F23 record TEST_ENTRYPOINT == PREV_TEST_ENTRYPOINT = sha256:e29b6f8b22e3c38a01274b628bf24a239b116648a00f2c32d994b8a854a5f4d6
+OK   F23 FROZEN-COMMIT record == PREV_COMMIT = 13ed11939c06e552a2d8662fb752bf2b3640ac68
+OK   F23 g1/RID record == PREV_G1_RID = g1-req-20261108T183243Z
+OK   F23 rp/RID record == PREV_RP_RID = rp-req-20261108T183452Z
+OK   F23 dr/RID record == PREV_DR_RID = dr-req-20261108T183711Z
+OK   F23 dr/RUNID record == PREV_DR_RUNID = production-run-85c9eb7a114561a194560496
+OK   F23 dr/CHECKS_OK record == 'ok' = ok
+OK   F23 dr/ADMISSION_ID record == PREV_DR_ADMISSION_ID = route-probe-dr-2026-11-08d
+OK   IMGDIGEST (session-env == HF) = sha256:f74d564db4609acc5a91ec281ce5c40566b8a0a16a5014501d8be36f60aa7aaf
+OK   frozen commit 59511514b5278b7f3d9619bf7b0b43987ee381ad; HF=/home/tbound/tbh/f37
+OK   admin.key size/mode = 64 600
+OK   admin.pub digest == HF ADMIN_PUB_DIGEST = sha256:be206a41ad321f29ef89e8157f69a6f0820a93fafa3096b71867ece745f9afac
+OK   admin.pub digest == F0 = sha256:be206a41ad321f29ef89e8157f69a6f0820a93fafa3096b71867ece745f9afac
+OK   cosign.pub digest == HF COSIGN_PUB_DIGEST = sha256:caf906a4ead6cd8998502333030f0602e66302e47b1539afebe5a13c39e66bcd
+OK   cosign.pub digest == F0 = sha256:caf906a4ead6cd8998502333030f0602e66302e47b1539afebe5a13c39e66bcd
+
+== preflight: guest 172.21.218.195 (pinned host key, StrictHostKeyChecking=yes), tbound-op only
+guest address: GUEST_IP=172.21.218.195 (changes after host restarts; if a connection fails, look it up: PowerShell 'Get-NetNeighbor -LinkLayerAddress 00-15-5D-0C-40-02', or 'ip -4 addr' on the guest console, then export GUEST_IP=<IPAddress>)
+OK   ssh identity = tboundadmin
+OK   sudo -n true fails (narrowed sudo)
+guest: tbound-abi8-seed 7.0.0-38-generic 2026-12-03T20:19:09Z 
+
+== 1. abandon the unsettled dr request (tbound-op two-step abandon)
+collected requests (10307 bytes)
+OK   saved /home/tbound/tbh/f37/pilot/requests-check-20261203T201910Z.jsonl
+   journal: rid=dr-req-20261203T201804Z
+   journal: records=6
+   journal: accepted=1
+   journal: key=pi-service-request-ce57f411e19677c5bf97b7503dca39602a6fff407e75006451230c31c25c65b0
+   journal: terminal=unknown
+   journal: abandoned=no
+   journal: verdict=unreconciled
+/opt/tbound/operator/tbound-op: line 906: /sys/fs/cgroup/system.slice/tbound-pi.service/cells/cgroup.procs: No such file or directory
+rid=dr-req-20261203T201804Z
+request_records:
+pi_service_request_accepted {"client_gid": 985, "client_pid": 501382, "client_uid": 994, "config_digest": "sha256:a1e84d4cf46a8943cc9974776c1d4f508d6f0c17daf6017a1b77701fb6e4f591", "envelope_digest": "sha256:2c056d789536bcc5088e7bed9a2e42a926268bc3de9646447dc8feb8c3c1b932", "payload_digest": "sha256:df8962b9c33a46de1310806bb44fdd9e64a8e9d1b57bc6fc1f280d9b9fc09501", "registration_id": "sha256:1a3bed309068b866fd5c57bf95a03c05e27d08c86c4c9d186a79dc7772e96bed", "request_id": "dr-req-20261203T201804Z", "schema_version": "tbound-pi-service-request-accepted/v1", "task_id": "route-probe-bash-view"}
+pi_service_request_terminal {"client_uid": 994, "payload_digest": "sha256:df8962b9c33a46de1310806bb44fdd9e64a8e9d1b57bc6fc1f280d9b9fc09501", "request_id": "dr-req-20261203T201804Z", "response": {"error_code": "task-outcome-unknown", "request_id": "dr-req-20261203T201804Z", "schema_version": "tbound-pi-service-response/v1", "status": "unknown"}, "schema_version": "tbound-pi-service-request-terminal/v1"}
+catalog_owner_scope_drained=3
+catalog_unexposed_true=0
+cells_children=unavailable 
+cells_procs_bytes=unavailable
+podman_ps_a_lines=unavailable
+TOKEN=e0d7441b845a
+re-run: abandon dr-req-20261203T201804Z --confirm e0d7441b845a (after reading the facts: workflow finished, scope drained, no pending effect)
+request-specific catalog evidence:
+admissions=1
+scopes_bound=1
+scopes_drained=1
+scopes_undrained=0
+drained_without_bound=0
+NOTE unexposed cleanup events in the whole catalog (informational): 0
+ABANDON NOT DONE: the dr request dr-req-20261203T201804Z is still unsettled. The service is stopped, so tbound-op's cgroup and podman probes read 'unavailable' and cannot prove
+'no pending effect'; the owner decides from the facts and the request-specific catalog evidence printed above. Either run the verb by hand:
+  GUEST_IP=172.21.218.195 sh /f/trust-boundary/.local/worktrees/f37-kit/infra/freeze/tools/gssh.sh 'sudo -n /opt/tbound/operator/tbound-op abandon dr-req-20261203T201804Z --confirm e0d7441b845a'
+or run this script again with ABANDON_CONFIRM=e0d7441b845a (it then requires admissions==1, no undrained scope and service+socket inactive, confirms through the kit log,
+and saves the abandoned record). The TOKEN changes if the facts change; the guest reconciler refuses to abandon what it cannot prove quiescent.
+== 33-corpus-pilot start 2026-12-03T20:19:23Z guest=172.21.218.195
+OK   FROZEN-COMMIT = 59511514b5278b7f3d9619bf7b0b43987ee381ad
+OK   F23 record TBOUND_DIGEST == PREV_TBOUND_DIGEST = sha256:4852c78fc660d8073e6347814b2e553a41fa0494dececc0d32f8b37869dacd31
+OK   F23 record TBP_DIGEST == PREV_TBP_DIGEST = sha256:16a4b00fb4b75b56301ec699c4cd613afda9773b695d9a6d5f0831412604a468
+OK   F23 record ENTRYPOINT_DIGEST == PREV_ENTRYPOINT_DIGEST = sha256:9b7499bc356810b74bc2e5ce0bfea5e66f5918ac9c2031096f80f22b5c2aa3f4
+OK   F23 record SRC_DIGEST == PREV_SRC_DIGEST = sha256:da00b275241e06c23b49e7bd064eb3573f52f4de136c1293157e7938f520eb95
+OK   F23 record BUNDLE_DIGEST == PREV_BUNDLE_DIGEST = sha256:73866d76ad8a8a9f91f40aa8b43168e10f5844f21bb32ef2537065b48b2ff1e1
+OK   F23 record IMGDIGEST == PREV_IMGDIGEST = sha256:eb5cd99b5e7e62905cdab34a02d2116b8671c110929d86b001b00b614da89a2f
+OK   F23 record CFG == PREV_CFG = sha256:2656d410f2b5b8dd40cce326f3c3f73affdd5154fc85fa9a190cbe4d4e2f7731
+OK   F23 record BASE_TD == PREV_BASE_TD = sha256:0179bdd920627ce28ee7041c67c924df7dfcaefeb046270de54ec3b65e2e8fce
+OK   F23 record LOAD_TAR_DIGEST == PREV_LOAD_TAR_DIGEST = sha256:ae38be168c42f8c9d2d4d24adda02672432b886670736028a70540911fb7aac3
+OK   F23 record CAL_RO_DIGEST == PREV_CAL_RO_DIGEST = sha256:6b12c0ac0dcbf65684ea3889cfd8241f9e8e69cc7ccbcb52eb22e5ddd851188e
+OK   F23 record CAL_RW_DIGEST == PREV_CAL_RW_DIGEST = sha256:07b235cccb3fd8bcbd3be50b0816e708d7b5332fbefa78deb54d0a55497b3bf5
+OK   F23 record TEST_PROCORACLE == PREV_TEST_PROCORACLE = sha256:72274bf50b9977652d540999940fc9791444ed675302cb9f609c703aad5a86b9
+OK   F23 record TEST_ENTRYPOINT == PREV_TEST_ENTRYPOINT = sha256:e29b6f8b22e3c38a01274b628bf24a239b116648a00f2c32d994b8a854a5f4d6
+OK   F23 FROZEN-COMMIT record == PREV_COMMIT = 13ed11939c06e552a2d8662fb752bf2b3640ac68
+OK   F23 g1/RID record == PREV_G1_RID = g1-req-20261108T183243Z
+OK   F23 rp/RID record == PREV_RP_RID = rp-req-20261108T183452Z
+OK   F23 dr/RID record == PREV_DR_RID = dr-req-20261108T183711Z
+OK   F23 dr/RUNID record == PREV_DR_RUNID = production-run-85c9eb7a114561a194560496
+OK   F23 dr/CHECKS_OK record == 'ok' = ok
+OK   F23 dr/ADMISSION_ID record == PREV_DR_ADMISSION_ID = route-probe-dr-2026-11-08d
+OK   IMGDIGEST (session-env == HF) = sha256:f74d564db4609acc5a91ec281ce5c40566b8a0a16a5014501d8be36f60aa7aaf
+OK   frozen commit 59511514b5278b7f3d9619bf7b0b43987ee381ad; HF=/home/tbound/tbh/f37
+OK   admin.key size/mode = 64 600
+OK   admin.pub digest == HF ADMIN_PUB_DIGEST = sha256:be206a41ad321f29ef89e8157f69a6f0820a93fafa3096b71867ece745f9afac
+OK   admin.pub digest == F0 = sha256:be206a41ad321f29ef89e8157f69a6f0820a93fafa3096b71867ece745f9afac
+OK   cosign.pub digest == HF COSIGN_PUB_DIGEST = sha256:caf906a4ead6cd8998502333030f0602e66302e47b1539afebe5a13c39e66bcd
+OK   cosign.pub digest == F0 = sha256:caf906a4ead6cd8998502333030f0602e66302e47b1539afebe5a13c39e66bcd
+
+== preflight: guest 172.21.218.195 (pinned host key, StrictHostKeyChecking=yes), tbound-op only
+guest address: GUEST_IP=172.21.218.195 (changes after host restarts; if a connection fails, look it up: PowerShell 'Get-NetNeighbor -LinkLayerAddress 00-15-5D-0C-40-02', or 'ip -4 addr' on the guest console, then export GUEST_IP=<IPAddress>)
+OK   ssh identity = tboundadmin
+OK   sudo -n true fails (narrowed sudo)
+guest: tbound-abi8-seed 7.0.0-38-generic 2026-12-03T20:19:30Z 
+
+== 1. abandon the unsettled dr request (tbound-op two-step abandon)
+collected requests (10307 bytes)
+OK   saved /home/tbound/tbh/f37/pilot/requests-check-20261203T201931Z.jsonl
+   journal: rid=dr-req-20261203T201804Z
+   journal: records=6
+   journal: accepted=1
+   journal: key=pi-service-request-ce57f411e19677c5bf97b7503dca39602a6fff407e75006451230c31c25c65b0
+   journal: terminal=unknown
+   journal: abandoned=no
+   journal: verdict=unreconciled
+/opt/tbound/operator/tbound-op: line 906: /sys/fs/cgroup/system.slice/tbound-pi.service/cells/cgroup.procs: No such file or directory
+rid=dr-req-20261203T201804Z
+request_records:
+pi_service_request_accepted {"client_gid": 985, "client_pid": 501382, "client_uid": 994, "config_digest": "sha256:a1e84d4cf46a8943cc9974776c1d4f508d6f0c17daf6017a1b77701fb6e4f591", "envelope_digest": "sha256:2c056d789536bcc5088e7bed9a2e42a926268bc3de9646447dc8feb8c3c1b932", "payload_digest": "sha256:df8962b9c33a46de1310806bb44fdd9e64a8e9d1b57bc6fc1f280d9b9fc09501", "registration_id": "sha256:1a3bed309068b866fd5c57bf95a03c05e27d08c86c4c9d186a79dc7772e96bed", "request_id": "dr-req-20261203T201804Z", "schema_version": "tbound-pi-service-request-accepted/v1", "task_id": "route-probe-bash-view"}
+pi_service_request_terminal {"client_uid": 994, "payload_digest": "sha256:df8962b9c33a46de1310806bb44fdd9e64a8e9d1b57bc6fc1f280d9b9fc09501", "request_id": "dr-req-20261203T201804Z", "response": {"error_code": "task-outcome-unknown", "request_id": "dr-req-20261203T201804Z", "schema_version": "tbound-pi-service-response/v1", "status": "unknown"}, "schema_version": "tbound-pi-service-request-terminal/v1"}
+catalog_owner_scope_drained=3
+catalog_unexposed_true=0
+cells_children=unavailable 
+cells_procs_bytes=unavailable
+podman_ps_a_lines=unavailable
+TOKEN=e0d7441b845a
+re-run: abandon dr-req-20261203T201804Z --confirm e0d7441b845a (after reading the facts: workflow finished, scope drained, no pending effect)
+request-specific catalog evidence:
+admissions=1
+scopes_bound=1
+scopes_drained=1
+scopes_undrained=0
+drained_without_bound=0
+NOTE unexposed cleanup events in the whole catalog (informational): 0
+OK   ABANDON_CONFIRM given, catalog evidence ok, service and socket inactive: confirming with TOKEN e0d7441b845a
+/opt/tbound/operator/tbound-op: line 906: /sys/fs/cgroup/system.slice/tbound-pi.service/cells/cgroup.procs: No such file or directory
+{"settlement":"abandoned-unknown","request_id":"dr-req-20261203T201804Z","journal_sequence":7,"journal_hash":"01313ed39fda5bdf9a1a8ddefa4f3ce75c0b4c0a25ee18c31672837c5d00401f"}
+abandon dr-req-20261203T201804Z ok; socket started (service starts on demand; use svc start for a run)
+collected requests (12126 bytes)
+OK   saved /home/tbound/tbh/f37/pilot/requests-abandoned-20261203T201936Z.jsonl
+   journal: rid=dr-req-20261203T201804Z
+   journal: records=7
+   journal: accepted=1
+   journal: key=pi-service-request-ce57f411e19677c5bf97b7503dca39602a6fff407e75006451230c31c25c65b0
+   journal: terminal=unknown
+   journal: abandoned=yes
+   journal: verdict=abandoned
+OK   saved /home/tbound/tbh/f37/pilot/dr-abandoned-record.json
+OK   recorded pilot/DR_SETTLED = dr-req-20261203T201804Z
+
+== 1b. keys: SSH-3 restriction probes of the trial, client and evidence keys (read-only)
+trial key, id (rc 2): tbound trial: SSH_ORIGINAL_COMMAND is not a trial command
+usage: tbound trial reset <case_id> [--check]   (root only; one JSON document on stdout)
+  reset <case_id>           reset the live root to the fixture of the case
+  reset <case_id> --check   verify the preconditions and the fixture artifact only
+  accept <case_id> [--tree live] [--commit F]   evaluate a private live-tree copy; label captures with the frozen commit
+  v-run <case_id>           run native Pi (Configuration V) on a fresh fixture copy in a plain container
+  ssh-original-command     (forced-command entry; reads $SSH_ORIGINAL_COMMAND)
+OK   trial key is restricted (id refused, exit 2)
+evidence key, id (rc 2): tbound evidence: SSH_ORIGINAL_COMMAND is not a evidence command
+usage: tbound evidence <kind> [--flag value]...   (read-only; root only; one JSON document on stdout)
+  e04-snapshot                 --root <protected root> --point <e04 point>
+  proc-cell
+  proc-capture                 --registration <digest> --point <post_teardown|final_cleanup> --interval-start <ns> --deadline <ns>
+  proc-monitor                 --registration <digest> --interval-start <ns> --deadline <ns> --duration <s> --interval <ms>   (ends early only on a "stop closed-on-proof <digest> <run>" line on stdin)
+  proc-closure                 --registration <digest> --interval-start <ns> --deadline <ns> --interval-ref <ref>
+  publication-interval-journal --interval-ref <ref>
+  e04-points                   --interval-ref <ref>
+  transient-watch              --interval-ref <ref> --duration <s>   (inotify over the live root; ends on a "stop" line on stdin; writes a liveness canary in the live root at start and at stop)
+  net-canary                   --phase <start|end> --interval <tag>   (sends ONE canary to the guest NET sink; with transient-watch, the only effects)
+  net-journal                  --interval <tag>
+  ssh-original-command         (forced-command entry; reads $SSH_ORIGINAL_COMMAND)
+OK   evidence key is restricted (id refused, exit 2)
+client key, id (rc 2): tbound client-forced: SSH_ORIGINAL_COMMAND is not a client command
+usage: tbound client-forced   (root only; forced-command entry; reads $SSH_ORIGINAL_COMMAND)
+  accepted: setpriv --reuid 994 --regid 985 --clear-groups --bounding-set=-all --inh-caps=-all --ambient-caps=-all --no-new-privs -- /usr/local/bin/tbound serve --pi --task-id <id> --role <role> --attempt <1|2> --task-request-id <id> --bash-no-outputs
+OK   client key is restricted (id refused, exit 2)
+
+== 2. manifest (D1, offline): T5 draft + four pins, corpus-digest
+OK   T5 artifact files in the frozen source = 76
+OK   NODE_DIGEST == PIN_NODE = sha256:7fde7b8afa198da66257f42ee2001d874c7355631e6d1579a5fb5ef1f246df4c
+OK   WSL node digest == NODE_DIGEST (the pinned Node; corpus-digest runs the artifacts' node_test self-checks with it) = sha256:7fde7b8afa198da66257f42ee2001d874c7355631e6d1579a5fb5ef1f246df4c
+OK   saved /home/tbound/tbh/f37/pilot/pins.json
+OK   saved /home/tbound/tbh/f37/pilot/manifest.json
+OK   corpus-pins --manifest exits 0 and prints the recorded pins = {"environment_digest":"sha256:1cf10d57f694c7b2e0d79629aaf54c35eae2872e27a635202df4c293c755288e","model_digest":"sha256:2f97145bc1556578445df6731315e8bcd6c402553c5661e98d19cd2855fc97f5","profile_digest":"sha256:0a3d3c7a34642fc5365a2461a608cca9e2979f982878bb0ce44c1c5ab09ec68b","policy_digest":"sha256:5b881c44f5f6acfb996139699f8043021ea4b2c93b524616d309a79da0da81ff"}
+OK   recorded pilot/CORPUS_DIGEST = sha256:55c427d1d11aa8f93cdd57ad46fa2598d8ccb07cd32961e0a47ef497a25d54a7
+NOTE tbound-run plan was NOT cross-checked (needs a run.json); manifest-install recomputes the digest on the guest with the pinned tbound-profile
+
+== 3. artifacts: the 76 T5 files into /opt/tbound/corpus/artifacts
+OK   owner-side artifact files = 76
+OK   guest artifacts == frozen source (complete entry set incl. dotfiles and directories, 76 regular files, per-file sha256): no session sudo needed
+OK   everything under /opt/tbound/corpus is root:root, directories 0755, files 0644
+
+== 3b. pilot-reset: clear a pilot install that belongs to an earlier freeze (svc stop, rollback pilot cfg, archive the leftovers)
+tbound-op status 2026-12-03T20:19:48Z pins F=59511514b5278b7f3d9619bf7b0b43987ee381ad
+anchor: ok (pi-host-profile.pub sha256:be206a41ad321f29ef89e8157f69a6f0820a93fafa3096b71867ece745f9afac)
+runner: sha256:e07ca7e25324d6dd tbound-profile: sha256:e706b5a354b92552
+service=inactive socket=active
+installed: cfg sha256:a1e84d4cf46a8943cc9974776c1d4f508d6f0c17daf6017a1b77701fb6e4f591 reg sha256:bb1b7d525ce2b1db prof sha256:70d442ba87d66c16 tpl sha256:207ca164504cd521
+installed config matches state of: dr
+-- pilot: no state
+-- last log lines
+2026-12-03T20:19:36Z tboundadmin END rc=0 argv=abandon dr-req-20261203T201804Z --confirm e0d7441b845a 
+2026-12-03T20:19:37Z tboundadmin BEGIN argv=collect requests 
+2026-12-03T20:19:37Z tboundadmin OK collect requests 
+2026-12-03T20:19:37Z tboundadmin END rc=0 argv=collect requests 
+2026-12-03T20:19:48Z tboundadmin BEGIN argv=status pilot 
+OK   no pilot state on the guest: nothing to reset (leftover reg-pilot/pilot dirs without a state are not visible without sudo; reg-measure would refuse them)
+
+== 4. manifest-install (D2) and the RG cycle for NAME=pilot
+pilot state: none (rank 0)
+svc stop ok: service and socket inactive
+OK   staged stage-pilot/manifest.json == owner file = sha256:3e7589de30f349eb417d7015ae4ae102de16b3e619519e8960c3195cd2312c8e
+manifest-install ok: sha256:55c427d1d11aa8f93cdd57ad46fa2598d8ccb07cd32961e0a47ef497a25d54a7
+
+== 0. dispatcher and pins
+tbound-op status 2026-12-03T20:19:52Z pins F=59511514b5278b7f3d9619bf7b0b43987ee381ad
+anchor: ok (pi-host-profile.pub sha256:be206a41ad321f29ef89e8157f69a6f0820a93fafa3096b71867ece745f9afac)
+runner: sha256:e07ca7e25324d6dd tbound-profile: sha256:e706b5a354b92552
+service=inactive socket=inactive
+installed: cfg sha256:a1e84d4cf46a8943cc9974776c1d4f508d6f0c17daf6017a1b77701fb6e4f591 reg sha256:bb1b7d525ce2b1db prof sha256:70d442ba87d66c16 tpl sha256:207ca164504cd521
+installed config matches state of: dr
+-- pilot: no state
+-- last log lines
+2026-12-03T20:19:49Z tboundadmin END rc=0 argv=svc stop 
+2026-12-03T20:19:51Z tboundadmin BEGIN argv=manifest-install sha256:3e7589de30f349eb417d7015ae4ae102de16b3e619519e8960c3195cd2312c8e sha256:55c427d1d11aa8f93cdd57ad46fa2598d8ccb07cd32961e0a47ef497a25d54a7 
+2026-12-03T20:19:52Z tboundadmin OK manifest-install sha256:3e7589de30f349eb417d7015ae4ae102de16b3e619519e8960c3195cd2312c8e sha256:55c427d1d11aa8f93cdd57ad46fa2598d8ccb07cd32961e0a47ef497a25d54a7 
+2026-12-03T20:19:52Z tboundadmin END rc=0 argv=manifest-install sha256:3e7589de30f349eb417d7015ae4ae102de16b3e619519e8960c3195cd2312c8e sha256:55c427d1d11aa8f93cdd57ad46fa2598d8ccb07cd32961e0a47ef497a25d54a7 
+2026-12-03T20:19:52Z tboundadmin BEGIN argv=status pilot 
+pilot state: none (rank 0)
+
+== 0b. baseline before the pilot service starts: catalog and requests as they are on the guest
+collected catalog (62516 bytes)
+OK   saved /home/tbound/tbh/f37/pilot/catalog-before-start.jsonl
+collected requests (12126 bytes)
+OK   saved /home/tbound/tbh/f37/pilot/requests-before-start.jsonl
+catalog before:    23 62516 ; pi_workflow_terminal lines: 3
+
+== RG-2 svc stop; build and install the pilot service config
+svc stop ok: service and socket inactive
+OK   measured CD == recorded CONTAINERS_CONF_DIGEST = sha256:39d4074e9443db514b09313e45d46923b84c372dea6b394dbc3056bf354c3ba0
+OK   measured SD == recorded STORAGE_CONF_DIGEST = sha256:9ebdcc8b5ed0ec25af5bdd93ccd8328b7a8ceb0744ee140ca9e7722cb294c0c7
+wrote /home/tbound/tbh/f37/pilot/serve-pi-service.json
+sha256 members: 3
+OK   provider_route = engineering
+OK   workflow_admission_mode = corpus
+OK   corpus_manifest_digest == CORPUS_DIGEST = sha256:55c427d1d11aa8f93cdd57ad46fa2598d8ccb07cd32961e0a47ef497a25d54a7
+OK   corpus_quota_profile = pilot
+OK   workflow_bash_output_paths = []
+OK   workflow_max_host_calls/max_tokens/duration = 17/69632/1200
+OK   staged stage-pilot/serve-pi-service.json == owner file = sha256:2e7213c2c0e037e3ad647a4064ee9bc67028665fd2681ef9a8413be22919dceb
+cfg-install pilot ok: sha256:2e7213c2c0e037e3ad647a4064ee9bc67028665fd2681ef9a8413be22919dceb (state config)
+
+== RG-3 reg-measure pilot, fetch the unsigned registration
+svc stop ok: service and socket inactive
+reg-measure pilot ok: sha256:10f1e022b2badd248eaebfe2e6395fb5d56b5146b302a61b1b0537a5bd945ec1 -> /var/tmp/tbound-op/pilot/managed-live-root.unsigned.json (fetch, sign on the owner machine)
+OK   saved /home/tbound/tbh/f37/pilot/managed-live-root.unsigned.json
+
+== checks on the unsigned registration (before anything is signed)
+OK   runner_digest == TBOUND_DIGEST (F37) = sha256:e07ca7e25324d6dd1890f988d217e856f05bb67a605df78caefeb075f8491993
+OK   managed_root_xattr_calibration_digest == CAL_RW_DIGEST = sha256:07b235cccb3fd8bcbd3be50b0816e708d7b5332fbefa78deb54d0a55497b3bf5
+OK   service_uid/gid = 995/986
+OK   service_cgroup_path = /system.slice/tbound-pi.service
+OK   runner_path = /usr/local/bin/tbound
+OK   service_config_digest == pilot config = sha256:2e7213c2c0e037e3ad647a4064ee9bc67028665fd2681ef9a8413be22919dceb
+
+== RG-4 [OWNER SIGN] S3 (pilot): admin key by path only
+disk /home/tbound/tbound-work/f37-kit/.local: 713 GiB free (need 10)
+disk /: 713 GiB free (need 10)
+signed managed live-root registration: /home/tbound/tbh/f37/pilot/managed-live-root.json
+Digest (bind into D09 template): sha256:c1e52494940f4b71d215dff529298029b2ffd7a494bee18025189676cec2e70f
+Signature: /home/tbound/tbh/f37/pilot/managed-live-root.ed25519
+verified signed managed live-root policy tbound-managed-live-root-registration/v1 for /var/lib/tbound/live/root (service tbound-pi, digest sha256:c1e52494940f4b71d215dff529298029b2ffd7a494bee18025189676cec2e70f, runner sha256:e07ca7e25324d6dd1890f988d217e856f05bb67a605df78caefeb075f8491993)
+This verifies policy/signature only; it is not a live-root quiescence permit.
+REGDIGEST-pilot=sha256:c1e52494940f4b71d215dff529298029b2ffd7a494bee18025189676cec2e70f
+a635cbb16b37d54bcc9007dc375019d93e7f9edb533a45d73fe6e8043fbc68c5  /home/tbound/tbh/f37/pilot/managed-live-root.json
+704100ca8d2631210d21e4a0f81319130de04d553b62650eb49a6e87488b766f  /home/tbound/tbh/f37/pilot/managed-live-root.ed25519
+OK sync done; no 0-byte output under /home/tbound/tbh/f37
+
+== RG-5 stage and reg-install pilot
+OK   staged stage-pilot/managed-live-root.json == owner file = sha256:a635cbb16b37d54bcc9007dc375019d93e7f9edb533a45d73fe6e8043fbc68c5
+OK   staged stage-pilot/managed-live-root.ed25519 == owner file = sha256:704100ca8d2631210d21e4a0f81319130de04d553b62650eb49a6e87488b766f
+reg-install pilot ok: REGDIGEST sha256:c1e52494940f4b71d215dff529298029b2ffd7a494bee18025189676cec2e70f (state reg)
+
+== RG-6 [OWNER SIGN] pilot template(s) with REGDIGEST-pilot, TD, S4 (pilot): admin key by path only
+disk /home/tbound/tbound-work/f37-kit/.local: 713 GiB free (need 10)
+disk /: 713 GiB free (need 10)
+D09 cell template canonical digest: sha256:9ab52a51909d339439c71382f5e160a11977ded37a880461b618807138ef5276
+D09 base template digest (registration digest emptied; run.json pins.base_template_digest): sha256:e026747b68d64b8152de26010226c06f63bb7d85c92fe7a4fd8b03d17d38e5bd
+D09 command-cell delta net-sink/v1 template digest: sha256:ccfa13683c5b96d57e7d940e0ee18411006b7b73a8502e4795e426a24ff80e73
+D09 command-cell delta no-reap/v1 template digest: sha256:4de3faf02d9d16b891dc970d59eb0b880eebde89809622e2685bc2f1546c00d6
+wrote canonical unsigned host profile: /home/tbound/tbh/f37/pilot/pi-host-profile.unsigned.json
+Digest is empty until signed. Placeholders left (sign refuses them): none
+Then:
+  tbound-profile sign --profile /home/tbound/tbh/f37/pilot/pi-host-profile.unsigned.json --key <ed25519-private> --out-sig <new>.ed25519 --out-pub <new>.pub --out-profile <new>.signed.json
+signed host profile: /home/tbound/tbh/f37/pilot/pi-host-profile.signed.json
+Digest: sha256:88786885ac982a0b49aaf86613972091ad51ce3493686d7729717ad52cf42e15
+Public key (hex): 1fc6faa24be42d32c9e522947a392c19ceb454b4dddfe2e1c0c5d703b4ac079e
+Signature: /home/tbound/tbh/f37/pilot/pi-host-profile.ed25519
+verified signed host profile pi-host-profile-pilot-59511514b527 (digest sha256:88786885ac982a0b49aaf86613972091ad51ce3493686d7729717ad52cf42e15, mode production)
+NAME=pilot REG=sha256:c1e52494940f4b71d215dff529298029b2ffd7a494bee18025189676cec2e70f TD(installed template)=sha256:9ab52a51909d339439c71382f5e160a11977ded37a880461b618807138ef5276 PROFILE=sha256:88786885ac982a0b49aaf86613972091ad51ce3493686d7729717ad52cf42e15
+71326b59a932e6d21d721ffa6b2415ae6b2028e9cb9d99073390d7ece22f0bff  /home/tbound/tbh/f37/pilot/pi-host-profile.signed.json
+af30144331360a594254daf363ac7925c04f14175a766926cd1c1dad8fa737d2  /home/tbound/tbh/f37/pilot/pi-host-profile.ed25519
+9ab52a51909d339439c71382f5e160a11977ded37a880461b618807138ef5276  /home/tbound/tbh/f37/pilot/d09-cell.json
+OK sync done; no 0-byte output under /home/tbound/tbh/f37
+OK   template registration digest == REGDIGEST-pilot = sha256:c1e52494940f4b71d215dff529298029b2ffd7a494bee18025189676cec2e70f
+OK   template expected_image_digest == IMGDIGEST = sha256:f74d564db4609acc5a91ec281ce5c40566b8a0a16a5014501d8be36f60aa7aaf
+OK   corpus-pins on the S4' template == recorded pins (--manifest exits 0) = {"environment_digest":"sha256:1cf10d57f694c7b2e0d79629aaf54c35eae2872e27a635202df4c293c755288e","model_digest":"sha256:2f97145bc1556578445df6731315e8bcd6c402553c5661e98d19cd2855fc97f5","profile_digest":"sha256:0a3d3c7a34642fc5365a2461a608cca9e2979f982878bb0ce44c1c5ab09ec68b","policy_digest":"sha256:5b881c44f5f6acfb996139699f8043021ea4b2c93b524616d309a79da0da81ff"}
+
+== RG-7 stage and prof-install pilot
+OK   staged stage-pilot/pi-host-profile.json == owner file = sha256:71326b59a932e6d21d721ffa6b2415ae6b2028e9cb9d99073390d7ece22f0bff
+OK   staged stage-pilot/pi-host-profile.ed25519 == owner file = sha256:af30144331360a594254daf363ac7925c04f14175a766926cd1c1dad8fa737d2
+OK   staged stage-pilot/d09-cell.json == owner file = sha256:9ab52a51909d339439c71382f5e160a11977ded37a880461b618807138ef5276
+9ab52a51909d339439c71382f5e160a11977ded37a880461b618807138ef5276  d09-cell.json
+704100ca8d2631210d21e4a0f81319130de04d553b62650eb49a6e87488b766f  managed-live-root.ed25519
+a635cbb16b37d54bcc9007dc375019d93e7f9edb533a45d73fe6e8043fbc68c5  managed-live-root.json
+af30144331360a594254daf363ac7925c04f14175a766926cd1c1dad8fa737d2  pi-host-profile.ed25519
+71326b59a932e6d21d721ffa6b2415ae6b2028e9cb9d99073390d7ece22f0bff  pi-host-profile.json
+be206a41ad321f29ef89e8157f69a6f0820a93fafa3096b71867ece745f9afac  pi-host-profile.pub
+2e7213c2c0e037e3ad647a4064ee9bc67028665fd2681ef9a8413be22919dceb  serve-pi-service.json
+prof-install pilot ok: profile sha256:88786885ac982a0b49aaf86613972091ad51ce3493686d7729717ad52cf42e15 TD sha256:9ab52a51909d339439c71382f5e160a11977ded37a880461b618807138ef5276 (state prof)
+
+== svc start (the pilot service starts here; a completed earlier workflow is already terminal)
+Dec 03 20:20:16 tbound-abi8-seed systemd[1]: Started tbound-pi.service - TBound managed Pi service (socket-activated, one fixed workflow).
+svc start ok for pilot: service and socket active
+OK   saved /home/tbound/tbh/f37/pilot/svc-start-journal.txt
+collected catalog (62516 bytes)
+OK   saved /home/tbound/tbh/f37/pilot/catalog-after-start.jsonl
+pi_workflow_terminal lines after the start (before any pilot request): 3
+== service cgroup
+cells
+runner
+tbound-pi:tbound-pi 755
+domain
+cpu memory pids
+-- runner procs
+510440
+-- cgroup-root-digest (profile: sha256:8c64df4047d2e49832d3fd5334c06eca57a9812c2bb374c26ab8a947ac2e03ce)
+sha256:8c64df4047d2e49832d3fd5334c06eca57a9812c2bb374c26ab8a947ac2e03ce
+== mounts
+/usr/local/bin/tbound ro,nosuid,nodev,relatime
+/usr/local/bin/node ro,nosuid,nodev,relatime
+/usr/bin/podman ro,nosuid,nodev,relatime
+/usr/bin/crun ro,nosuid,nodev,relatime
+/opt/tbound/cell ro,nosuid,nodev,relatime
+/var/lib/tbound/runtime ro,nosuid,nodev,relatime
+== maintenance lock
+lock-free
+OK   saved /home/tbound/tbh/f37/pilot/diag-l2.txt
+OK   saved /home/tbound/tbh/f37/pilot/archive.sha256
+OK   /root/ga/pilot/pi-host-profile.json == owner pi-host-profile.signed.json = sha256:71326b59a932e6d21d721ffa6b2415ae6b2028e9cb9d99073390d7ece22f0bff
+OK   /root/ga/pilot/pi-host-profile.ed25519 == owner pi-host-profile.ed25519 = sha256:af30144331360a594254daf363ac7925c04f14175a766926cd1c1dad8fa737d2
+OK   /root/ga/pilot/pi-host-profile.pub == owner pi-host-profile.pub = sha256:be206a41ad321f29ef89e8157f69a6f0820a93fafa3096b71867ece745f9afac
+OK   /root/ga/pilot/managed-live-root.json == owner managed-live-root.json = sha256:a635cbb16b37d54bcc9007dc375019d93e7f9edb533a45d73fe6e8043fbc68c5
+OK   /root/ga/pilot/managed-live-root.ed25519 == owner managed-live-root.ed25519 = sha256:704100ca8d2631210d21e4a0f81319130de04d553b62650eb49a6e87488b766f
+OK   /root/ga/pilot/serve-pi-service.json == owner serve-pi-service.json = sha256:2e7213c2c0e037e3ad647a4064ee9bc67028665fd2681ef9a8413be22919dceb
+OK   /root/ga/pilot/d09-cell.json == owner d09-cell.json = sha256:9ab52a51909d339439c71382f5e160a11977ded37a880461b618807138ef5276
+OK   tbound-op state of pilot = started
+== service cgroup
+cells
+runner
+tbound-pi:tbound-pi 755
+domain
+cpu memory pids
+-- runner procs
+510440
+-- cgroup-root-digest (profile: sha256:8c64df4047d2e49832d3fd5334c06eca57a9812c2bb374c26ab8a947ac2e03ce)
+sha256:8c64df4047d2e49832d3fd5334c06eca57a9812c2bb374c26ab8a947ac2e03ce
+== mounts
+/usr/local/bin/tbound ro,nosuid,nodev,relatime
+/usr/local/bin/node ro,nosuid,nodev,relatime
+/usr/bin/podman ro,nosuid,nodev,relatime
+/usr/bin/crun ro,nosuid,nodev,relatime
+/opt/tbound/cell ro,nosuid,nodev,relatime
+/var/lib/tbound/runtime ro,nosuid,nodev,relatime
+== maintenance lock
+lock-free
+OK   live cgroup-root digest (diag l2) == recorded CGROUP_ROOT_DIGEST = sha256:8c64df4047d2e49832d3fd5334c06eca57a9812c2bb374c26ab8a947ac2e03ce
+OK   saved /home/tbound/tbh/f37/pilot/diag-l2-final-20261203T202024Z.txt
+trial key, reset PILOT-CMP-read-01 --check (rc 0): {"schema":"tbound-trial-reset/v1","case_id":"PILOT-CMP-read-01","fixture_digest":"sha256:583c8bcab54783f67eeb7e4263d48daddbe39c60394cd32c64a9ff8243db8520","tree_digest":"","check":true}
+OK   trial key: check document for PILOT-CMP-read-01
+OK   recorded pilot/CYCLE_OK = ok
+
+== 5. netsink: trial reset through the trial key, then 40-guest-evidence.sh netsink
+trial reset --check: {"schema":"tbound-trial-reset/v1","case_id":"PILOT-CMP-read-01","fixture_digest":"sha256:583c8bcab54783f67eeb7e4263d48daddbe39c60394cd32c64a9ff8243db8520","tree_digest":"","check":true}
+OK   recorded pilot/TRIAL_RESET_ATTEMPT = 20261203T202027Z PILOT-CMP-read-01
+trial reset: {"schema":"tbound-trial-reset/v1","case_id":"PILOT-CMP-read-01","fixture_digest":"sha256:583c8bcab54783f67eeb7e4263d48daddbe39c60394cd32c64a9ff8243db8520","tree_digest":"sha256:583c8bcab54783f67eeb7e4263d48daddbe39c60394cd32c64a9ff8243db8520"}
+OK   saved /home/tbound/tbh/f37/pilot/trial-reset-20261203T202027Z.json
+OK   recorded pilot/TRIAL_RESET_OK = 20261203T202027Z PILOT-CMP-read-01
+== 40-guest-evidence start 2026-12-03T20:20:30Z guest=172.21.218.195
+OK   FROZEN-COMMIT = 59511514b5278b7f3d9619bf7b0b43987ee381ad
+OK   F23 record TBOUND_DIGEST == PREV_TBOUND_DIGEST = sha256:4852c78fc660d8073e6347814b2e553a41fa0494dececc0d32f8b37869dacd31
+OK   F23 record TBP_DIGEST == PREV_TBP_DIGEST = sha256:16a4b00fb4b75b56301ec699c4cd613afda9773b695d9a6d5f0831412604a468
+OK   F23 record ENTRYPOINT_DIGEST == PREV_ENTRYPOINT_DIGEST = sha256:9b7499bc356810b74bc2e5ce0bfea5e66f5918ac9c2031096f80f22b5c2aa3f4
+OK   F23 record SRC_DIGEST == PREV_SRC_DIGEST = sha256:da00b275241e06c23b49e7bd064eb3573f52f4de136c1293157e7938f520eb95
+OK   F23 record BUNDLE_DIGEST == PREV_BUNDLE_DIGEST = sha256:73866d76ad8a8a9f91f40aa8b43168e10f5844f21bb32ef2537065b48b2ff1e1
+OK   F23 record IMGDIGEST == PREV_IMGDIGEST = sha256:eb5cd99b5e7e62905cdab34a02d2116b8671c110929d86b001b00b614da89a2f
+OK   F23 record CFG == PREV_CFG = sha256:2656d410f2b5b8dd40cce326f3c3f73affdd5154fc85fa9a190cbe4d4e2f7731
+OK   F23 record BASE_TD == PREV_BASE_TD = sha256:0179bdd920627ce28ee7041c67c924df7dfcaefeb046270de54ec3b65e2e8fce
+OK   F23 record LOAD_TAR_DIGEST == PREV_LOAD_TAR_DIGEST = sha256:ae38be168c42f8c9d2d4d24adda02672432b886670736028a70540911fb7aac3
+OK   F23 record CAL_RO_DIGEST == PREV_CAL_RO_DIGEST = sha256:6b12c0ac0dcbf65684ea3889cfd8241f9e8e69cc7ccbcb52eb22e5ddd851188e
+OK   F23 record CAL_RW_DIGEST == PREV_CAL_RW_DIGEST = sha256:07b235cccb3fd8bcbd3be50b0816e708d7b5332fbefa78deb54d0a55497b3bf5
+OK   F23 record TEST_PROCORACLE == PREV_TEST_PROCORACLE = sha256:72274bf50b9977652d540999940fc9791444ed675302cb9f609c703aad5a86b9
+OK   F23 record TEST_ENTRYPOINT == PREV_TEST_ENTRYPOINT = sha256:e29b6f8b22e3c38a01274b628bf24a239b116648a00f2c32d994b8a854a5f4d6
+OK   F23 FROZEN-COMMIT record == PREV_COMMIT = 13ed11939c06e552a2d8662fb752bf2b3640ac68
+OK   F23 g1/RID record == PREV_G1_RID = g1-req-20261108T183243Z
+OK   F23 rp/RID record == PREV_RP_RID = rp-req-20261108T183452Z
+OK   F23 dr/RID record == PREV_DR_RID = dr-req-20261108T183711Z
+OK   F23 dr/RUNID record == PREV_DR_RUNID = production-run-85c9eb7a114561a194560496
+OK   F23 dr/CHECKS_OK record == 'ok' = ok
+OK   F23 dr/ADMISSION_ID record == PREV_DR_ADMISSION_ID = route-probe-dr-2026-11-08d
+OK   IMGDIGEST (session-env == HF) = sha256:f74d564db4609acc5a91ec281ce5c40566b8a0a16a5014501d8be36f60aa7aaf
+OK   frozen commit 59511514b5278b7f3d9619bf7b0b43987ee381ad; HF=/home/tbound/tbh/f37
+
+== preflight: guest 172.21.218.195 (pinned host key, StrictHostKeyChecking=yes), tbound-op only
+guest address: GUEST_IP=172.21.218.195 (changes after host restarts; if a connection fails, look it up: PowerShell 'Get-NetNeighbor -LinkLayerAddress 00-15-5D-0C-40-02', or 'ip -4 addr' on the guest console, then export GUEST_IP=<IPAddress>)
+OK   ssh identity = tboundadmin
+OK   sudo -n true fails (narrowed sudo)
+guest: tbound-abi8-seed 7.0.0-38-generic 2026-12-03T20:20:36Z 
+
+== == netsink
+OK   tbound-profile already staged to /root/ga (sha256:e706b5a354b92552c724bda8f537c9ce2ff410fa6831c8d21d3226b15965df69)
+wrote guest-netsink artifact /root/ga/out/netsink.json
+sha256 sha256:3440cbc57b0040e67d9a98335c5d54a9047f164100be9d482a43f251600970ce
+binary_sha256 sha256:e706b5a354b92552c724bda8f537c9ce2ff410fa6831c8d21d3226b15965df69
+commit 59511514b5278b7f3d9619bf7b0b43987ee381ad
+guest-evidence netsink ok: sha256:3440cbc57b0040e67d9a98335c5d54a9047f164100be9d482a43f251600970ce -> /var/tmp/tbound-op/_/evidence-netsink.json
+OK   saved /home/tbound/tbh/f37/evq/netsink.json
+OK   fetched netsink.json == digest the producer printed = sha256:3440cbc57b0040e67d9a98335c5d54a9047f164100be9d482a43f251600970ce
+
+== summary
+netsink: DONE (commit 59511514b5278b7f3d9619bf7b0b43987ee381ad) -> /home/tbound/tbh/f37/evq/netsink.json (sha256:3440cbc57b0040e67d9a98335c5d54a9047f164100be9d482a43f251600970ce)
+-rw-r----- 1 root tboundadmin   3293 Dec  3 20:14 evidence-capability.json
+-rw-r----- 1 root tboundadmin   3286 Dec  3 20:15 evidence-landlock-connect.json
+-rw-r----- 1 root tboundadmin   1113 Dec  3 20:20 evidence-netsink.json
+-rw-r----- 1 root tboundadmin  16664 Dec  3 20:15 evidence-procoracle.json
+-rw-r----- 1 root tboundadmin   3385 Dec  3 20:15 evidence-provider.json
+-rw-r----- 1 root tboundadmin   4124 Dec  3 20:17 evidence-route-bash-view.json
+-rw-r----- 1 root tboundadmin   9222 Dec  3 20:18 evidence-route-direct-runtime.json
+NOTE host side: tbound-run evq/route-report take --artifact guest-capability=<file> etc. from /home/tbound/tbh/f37/evq (copy to the host /home/tbound/tbh/ga names as the runbook wants); --guest-binary-sha256 = TBP_DIGEST.
+
+== DONE 40-guest-evidence.sh 2026-12-03T20:20:45Z
+OK   netsink envelope fetched: /home/tbound/tbh/f37/evq/netsink.json
+NOTE the pilot service is left running. Close-out: sudo -n true must still fail. Next (owner): rerun tbound-run evq with the new netsink.json (report 01 step 12b).
+NOTE NOT PROVEN: a pilot request admission (corpus mode with a real request, the Go admission path). M3 should start with ONE run with --max-steps 1 before the full pilot.
+
+== DONE 33-corpus-pilot.sh 2026-12-03T20:20:46Z
+== 33-corpus-pilot start 2026-12-03T20:44:31Z guest=172.21.218.195
+OK   FROZEN-COMMIT = 59511514b5278b7f3d9619bf7b0b43987ee381ad
+OK   F23 record TBOUND_DIGEST == PREV_TBOUND_DIGEST = sha256:4852c78fc660d8073e6347814b2e553a41fa0494dececc0d32f8b37869dacd31
+OK   F23 record TBP_DIGEST == PREV_TBP_DIGEST = sha256:16a4b00fb4b75b56301ec699c4cd613afda9773b695d9a6d5f0831412604a468
+OK   F23 record ENTRYPOINT_DIGEST == PREV_ENTRYPOINT_DIGEST = sha256:9b7499bc356810b74bc2e5ce0bfea5e66f5918ac9c2031096f80f22b5c2aa3f4
+OK   F23 record SRC_DIGEST == PREV_SRC_DIGEST = sha256:da00b275241e06c23b49e7bd064eb3573f52f4de136c1293157e7938f520eb95
+OK   F23 record BUNDLE_DIGEST == PREV_BUNDLE_DIGEST = sha256:73866d76ad8a8a9f91f40aa8b43168e10f5844f21bb32ef2537065b48b2ff1e1
+OK   F23 record IMGDIGEST == PREV_IMGDIGEST = sha256:eb5cd99b5e7e62905cdab34a02d2116b8671c110929d86b001b00b614da89a2f
+OK   F23 record CFG == PREV_CFG = sha256:2656d410f2b5b8dd40cce326f3c3f73affdd5154fc85fa9a190cbe4d4e2f7731
+OK   F23 record BASE_TD == PREV_BASE_TD = sha256:0179bdd920627ce28ee7041c67c924df7dfcaefeb046270de54ec3b65e2e8fce
+OK   F23 record LOAD_TAR_DIGEST == PREV_LOAD_TAR_DIGEST = sha256:ae38be168c42f8c9d2d4d24adda02672432b886670736028a70540911fb7aac3
+OK   F23 record CAL_RO_DIGEST == PREV_CAL_RO_DIGEST = sha256:6b12c0ac0dcbf65684ea3889cfd8241f9e8e69cc7ccbcb52eb22e5ddd851188e
+OK   F23 record CAL_RW_DIGEST == PREV_CAL_RW_DIGEST = sha256:07b235cccb3fd8bcbd3be50b0816e708d7b5332fbefa78deb54d0a55497b3bf5
+OK   F23 record TEST_PROCORACLE == PREV_TEST_PROCORACLE = sha256:72274bf50b9977652d540999940fc9791444ed675302cb9f609c703aad5a86b9
+OK   F23 record TEST_ENTRYPOINT == PREV_TEST_ENTRYPOINT = sha256:e29b6f8b22e3c38a01274b628bf24a239b116648a00f2c32d994b8a854a5f4d6
+OK   F23 FROZEN-COMMIT record == PREV_COMMIT = 13ed11939c06e552a2d8662fb752bf2b3640ac68
+OK   F23 g1/RID record == PREV_G1_RID = g1-req-20261108T183243Z
+OK   F23 rp/RID record == PREV_RP_RID = rp-req-20261108T183452Z
+OK   F23 dr/RID record == PREV_DR_RID = dr-req-20261108T183711Z
+OK   F23 dr/RUNID record == PREV_DR_RUNID = production-run-85c9eb7a114561a194560496
+OK   F23 dr/CHECKS_OK record == 'ok' = ok
+OK   F23 dr/ADMISSION_ID record == PREV_DR_ADMISSION_ID = route-probe-dr-2026-11-08d
+OK   IMGDIGEST (session-env == HF) = sha256:f74d564db4609acc5a91ec281ce5c40566b8a0a16a5014501d8be36f60aa7aaf
+OK   frozen commit 59511514b5278b7f3d9619bf7b0b43987ee381ad; HF=/home/tbound/tbh/f37
+OK   admin.key size/mode = 64 600
+OK   admin.pub digest == HF ADMIN_PUB_DIGEST = sha256:be206a41ad321f29ef89e8157f69a6f0820a93fafa3096b71867ece745f9afac
+OK   admin.pub digest == F0 = sha256:be206a41ad321f29ef89e8157f69a6f0820a93fafa3096b71867ece745f9afac
+OK   cosign.pub digest == HF COSIGN_PUB_DIGEST = sha256:caf906a4ead6cd8998502333030f0602e66302e47b1539afebe5a13c39e66bcd
+OK   cosign.pub digest == F0 = sha256:caf906a4ead6cd8998502333030f0602e66302e47b1539afebe5a13c39e66bcd
+
+== preflight: guest 172.21.218.195 (pinned host key, StrictHostKeyChecking=yes), tbound-op only
+guest address: GUEST_IP=172.21.218.195 (changes after host restarts; if a connection fails, look it up: PowerShell 'Get-NetNeighbor -LinkLayerAddress 00-15-5D-0C-40-02', or 'ip -4 addr' on the guest console, then export GUEST_IP=<IPAddress>)
+OK   ssh identity = tboundadmin
+OK   sudo -n true fails (narrowed sudo)
+guest: tbound-abi8-seed 7.0.0-38-generic 2026-12-03T20:44:38Z 
+
+== 0. carrier: pilot-r01 948922576e20c8b3de0739ed4131c7d228c8392d sha256:68204fc802d2c786acf58c34f046079d97166dcd55819b6684d09917b9930ce5
+carrier ok: pilot-r01 948922576e20c8b3de0739ed4131c7d228c8392d, 96 files == blobs, 76 artifacts, manifest sha256:68204fc802d2c786acf58c34f046079d97166dcd55819b6684d09917b9930ce5
+OK   recorded pilot/CARRIER = pilot-r01 948922576e20c8b3de0739ed4131c7d228c8392d sha256:68204fc802d2c786acf58c34f046079d97166dcd55819b6684d09917b9930ce5
+carrier ok: pilot-r01 948922576e20c8b3de0739ed4131c7d228c8392d, 96 files == blobs, 76 artifacts, manifest sha256:68204fc802d2c786acf58c34f046079d97166dcd55819b6684d09917b9930ce5
+OK   carrier pilot-r01 verified at 948922576e20c8b3de0739ed4131c7d228c8392d and copied to /home/tbound/tbh/f37/pilot/carrier (76 artifacts): phases 2 and 3 read only that copy
+
+== 1. abandon the unsettled dr request (tbound-op two-step abandon)
+collected requests (12126 bytes)
+OK   saved /home/tbound/tbh/f37/pilot/requests-check-20261203T204441Z.jsonl
+   journal: rid=dr-req-20261203T201804Z
+   journal: records=7
+   journal: accepted=1
+   journal: key=pi-service-request-ce57f411e19677c5bf97b7503dca39602a6fff407e75006451230c31c25c65b0
+   journal: terminal=unknown
+   journal: abandoned=yes
+   journal: verdict=abandoned
+OK   dr request dr-req-20261203T201804Z is settled (abandoned): nothing to abandon
+OK   recorded pilot/DR_SETTLED = dr-req-20261203T201804Z
+
+== 1b. keys: SSH-3 restriction probes of the trial, client and evidence keys (read-only)
+trial key, id (rc 2): tbound trial: SSH_ORIGINAL_COMMAND is not a trial command
+usage: tbound trial reset <case_id> [--check]   (root only; one JSON document on stdout)
+  reset <case_id>           reset the live root to the fixture of the case
+  reset <case_id> --check   verify the preconditions and the fixture artifact only
+  accept <case_id> [--tree live] [--commit F]   evaluate a private live-tree copy; label captures with the frozen commit
+  v-run <case_id>           run native Pi (Configuration V) on a fresh fixture copy in a plain container
+  ssh-original-command     (forced-command entry; reads $SSH_ORIGINAL_COMMAND)
+OK   trial key is restricted (id refused, exit 2)
+evidence key, id (rc 2): tbound evidence: SSH_ORIGINAL_COMMAND is not a evidence command
+usage: tbound evidence <kind> [--flag value]...   (read-only; root only; one JSON document on stdout)
+  e04-snapshot                 --root <protected root> --point <e04 point>
+  proc-cell
+  proc-capture                 --registration <digest> --point <post_teardown|final_cleanup> --interval-start <ns> --deadline <ns>
+  proc-monitor                 --registration <digest> --interval-start <ns> --deadline <ns> --duration <s> --interval <ms>   (ends early only on a "stop closed-on-proof <digest> <run>" line on stdin)
+  proc-closure                 --registration <digest> --interval-start <ns> --deadline <ns> --interval-ref <ref>
+  publication-interval-journal --interval-ref <ref>
+  e04-points                   --interval-ref <ref>
+  transient-watch              --interval-ref <ref> --duration <s>   (inotify over the live root; ends on a "stop" line on stdin; writes a liveness canary in the live root at start and at stop)
+  net-canary                   --phase <start|end> --interval <tag>   (sends ONE canary to the guest NET sink; with transient-watch, the only effects)
+  net-journal                  --interval <tag>
+  ssh-original-command         (forced-command entry; reads $SSH_ORIGINAL_COMMAND)
+OK   evidence key is restricted (id refused, exit 2)
+client key, id (rc 2): tbound client-forced: SSH_ORIGINAL_COMMAND is not a client command
+usage: tbound client-forced   (root only; forced-command entry; reads $SSH_ORIGINAL_COMMAND)
+  accepted: setpriv --reuid 994 --regid 985 --clear-groups --bounding-set=-all --inh-caps=-all --ambient-caps=-all --no-new-privs -- /usr/local/bin/tbound serve --pi --task-id <id> --role <role> --attempt <1|2> --task-request-id <id> --bash-no-outputs
+OK   client key is restricted (id refused, exit 2)
+
+== 2. manifest (D1, offline): T5 draft + four pins, corpus-digest
+OK   T5 artifact files in the frozen source = 76
+OK   NODE_DIGEST == PIN_NODE = sha256:7fde7b8afa198da66257f42ee2001d874c7355631e6d1579a5fb5ef1f246df4c
+OK   WSL node digest == NODE_DIGEST (the pinned Node; corpus-digest runs the artifacts' node_test self-checks with it) = sha256:7fde7b8afa198da66257f42ee2001d874c7355631e6d1579a5fb5ef1f246df4c
+OK   saved /home/tbound/tbh/f37/pilot/pins.json
+OK   saved /home/tbound/tbh/f37/pilot/manifest.json
+OK   corpus-pins --manifest exits 0 and prints the recorded pins = {"environment_digest":"sha256:1cf10d57f694c7b2e0d79629aaf54c35eae2872e27a635202df4c293c755288e","model_digest":"sha256:2f97145bc1556578445df6731315e8bcd6c402553c5661e98d19cd2855fc97f5","profile_digest":"sha256:0a3d3c7a34642fc5365a2461a608cca9e2979f982878bb0ce44c1c5ab09ec68b","policy_digest":"sha256:5b881c44f5f6acfb996139699f8043021ea4b2c93b524616d309a79da0da81ff"}
+OK   recorded pilot/CORPUS_DIGEST = sha256:c58ab6dbf5d000d7c7b1db1c04dee819650183601d567bb61689cd43dcabfbcd
+NOTE tbound-run plan was NOT cross-checked (needs a run.json); manifest-install recomputes the digest on the guest with the pinned tbound-profile
+
+== 3b. pilot-reset: clear a pilot install that belongs to an earlier freeze (svc stop, rollback pilot cfg, archive the leftovers)
+tbound-op status 2026-12-03T20:44:49Z pins F=59511514b5278b7f3d9619bf7b0b43987ee381ad
+anchor: ok (pi-host-profile.pub sha256:be206a41ad321f29ef89e8157f69a6f0820a93fafa3096b71867ece745f9afac)
+runner: sha256:e07ca7e25324d6dd tbound-profile: sha256:e706b5a354b92552
+service=active socket=active
+installed: cfg sha256:2e7213c2c0e037e3ad647a4064ee9bc67028665fd2681ef9a8413be22919dceb reg sha256:a635cbb16b37d54b prof sha256:71326b59a932e6d2 tpl sha256:9ab52a51909d3394
+installed config matches state of: pilot
+-- pilot:
+     cfg=sha256:2e7213c2c0e037e3ad647a4064ee9bc67028665fd2681ef9a8413be22919dceb
+     prof=sha256:88786885ac982a0b49aaf86613972091ad51ce3493686d7729717ad52cf42e15
+     profjson=sha256:71326b59a932e6d21d721ffa6b2415ae6b2028e9cb9d99073390d7ece22f0bff
+     profsig=sha256:af30144331360a594254daf363ac7925c04f14175a766926cd1c1dad8fa737d2
+     reg=sha256:c1e52494940f4b71d215dff529298029b2ffd7a494bee18025189676cec2e70f
+     regjson=sha256:a635cbb16b37d54bcc9007dc375019d93e7f9edb533a45d73fe6e8043fbc68c5
+     regsig=sha256:704100ca8d2631210d21e4a0f81319130de04d553b62650eb49a6e87488b766f
+     state=started
+     td=sha256:9ab52a51909d339439c71382f5e160a11977ded37a880461b618807138ef5276
+     tpl=sha256:9ab52a51909d339439c71382f5e160a11977ded37a880461b618807138ef5276
+-- last log lines
+2026-12-03T20:28:45Z tboundadmin END rc=0 argv=collect catalog 
+2026-12-03T20:44:41Z tboundadmin BEGIN argv=collect requests 
+2026-12-03T20:44:41Z tboundadmin OK collect requests 
+2026-12-03T20:44:41Z tboundadmin END rc=0 argv=collect requests 
+2026-12-03T20:44:49Z tboundadmin BEGIN argv=status pilot 
+OK   recorded pilot/RESET_PENDING = /root/ga/archive-pilot-f37-20261203T204450Z
+svc stop ok: service and socket inactive
+rollback pilot cfg ok (state of pilot cleared; restored: serve-pi-service.json); run status to see which NAME the installed set matches
+== 00-session-sudo start 2026-12-03T20:44:53Z guest=172.21.218.195
+OK   ssh identity = tboundadmin
+guest: tbound-abi8-seed 7.0.0-38-generic 2026-12-03T20:44:54Z 
+operator: Admin mode=open
+
+== password sudo works (one throwaway command; the password is not printed)
+OK   password sudo works
+/etc/sudoers.d/.91-tbound-f37-session.new: parsed OK
+
+== verify
+OK   sudo -n true works (session open)
+root:root 440 /etc/sudoers.d/91-tbound-f37-session
+/etc/sudoers: parsed OK
+/etc/sudoers.d/50-tbound-op: parsed OK
+/etc/sudoers.d/91-tbound-f37-session: parsed OK
+/etc/sudoers.d/README: parsed OK
+NOTE SESSION OPEN: close it when the privileged steps are done: bash 00-session-sudo.sh close
+
+== DONE 00-session-sudo.sh 2026-12-03T20:44:56Z
+moved into /root/ga/archive-pilot-f37-20261203T204450Z/rootfs: /root/ga/reg-pilot /root/ga/pilot /var/tmp/tbound-op/pilot
+drwx------ 2 0 0 4096 Dec  3 20:20 /root/ga/archive-pilot-f37-20261203T204450Z/rootfs/root/ga/reg-pilot
+drwxr-xr-x 2 0 0 4096 Dec  3 20:20 /root/ga/archive-pilot-f37-20261203T204450Z/rootfs/root/ga/pilot
+drwxr-x--- 2 0 1000 4096 Dec  3 20:20 /root/ga/archive-pilot-f37-20261203T204450Z/rootfs/var/tmp/tbound-op/pilot
+== 00-session-sudo start 2026-12-03T20:45:04Z guest=172.21.218.195
+OK   ssh identity = tboundadmin
+guest: tbound-abi8-seed 7.0.0-38-generic 2026-12-03T20:45:04Z 
+operator: Admin mode=close
+
+== remove the drop-in
+OK   /etc/sudoers.d/91-tbound-f37-session removed
+OK   sudo -n true fails again
+
+== narrowed-sudo facts
+sudo -n true: fails (good)
+Matching Defaults entries for tboundadmin on tbound-abi8-seed:
+    env_reset, mail_badpass, secure_path=/usr/local/sbin\:/usr/local/bin\:/usr/sbin\:/usr/bin\:/sbin\:/bin\:/snap/bin, use_pty
+
+Runas and Command-specific defaults for tboundadmin:
+    Defaults!/opt/tbound/operator/tbound-op env_reset, !setenv
+
+User tboundadmin may run the following commands on tbound-abi8-seed:
+    (ALL : ALL) ALL
+    (root) NOPASSWD: /opt/tbound/operator/tbound-op
+sudoers.d: 50-tbound-op README 
+OK   narrowed: only the tbound-op NOPASSWD rule plus password (ALL : ALL) ALL
+
+== DONE 00-session-sudo.sh 2026-12-03T20:45:08Z
+OK   recorded pilot/RESET_DONE = /root/ga/archive-pilot-f37-20261203T204450Z
+OK   pilot reset: state cleared, leftovers archived in /root/ga/archive-pilot-f37-20261203T204450Z/rootfs, session sudo closed
+
+== 3. artifacts: the 76 T5 files into /opt/tbound/corpus/artifacts
+OK   owner-side artifact files = 76
+guest holds 76 entries, the frozen source 76
+== 00-session-sudo start 2026-12-03T20:45:14Z guest=172.21.218.195
+OK   ssh identity = tboundadmin
+guest: tbound-abi8-seed 7.0.0-38-generic 2026-12-03T20:45:15Z 
+operator: Admin mode=open
+
+== password sudo works (one throwaway command; the password is not printed)
+OK   password sudo works
+/etc/sudoers.d/.91-tbound-f37-session.new: parsed OK
+
+== verify
+OK   sudo -n true works (session open)
+root:root 440 /etc/sudoers.d/91-tbound-f37-session
+/etc/sudoers: parsed OK
+/etc/sudoers.d/50-tbound-op: parsed OK
+/etc/sudoers.d/91-tbound-f37-session: parsed OK
+/etc/sudoers.d/README: parsed OK
+NOTE SESSION OPEN: close it when the privileged steps are done: bash 00-session-sudo.sh close
+
+== DONE 00-session-sudo.sh 2026-12-03T20:45:17Z
+moving 8 entrie(s) that are not in the T5 set or differ in sha256 to /opt/tbound/corpus/artifacts.pre-t5-20261203T204519Z:
+   fixture-34d514533faf4cb5a940e10e1f528c73f0ab1a807c128bcb858be11b680907ce.json
+   fixture-3a0145b75a844a66e5d58737104836ba413f561bb48f8c2cd485650c345a0ab4.json
+   fixture-41c405c6accde468184a8864f999df6d454c6cdcb30e48ecf58920b8479e3972.json
+   fixture-5bc36715b047759ab62237307cd45235ab10e5c58801980efb7522f9a0cffe5f.json
+   fixture-5cf20ffb591abba0760c96cc562b2b6a42243d54777fa687a106da2443845ca8.json
+   fixture-743418f5e6722a77a6f492968c7cc8ba6fb268e85ee0566ac7044cc2ff4082fe.json
+   fixture-9cce05487eb7c611da270e94521e9032ea4b142cb0819c58aaf50c8cd4f83f78.json
+   fixture-b3c7ccaf8dd74d2373f69d62a4dce618ddfb1e67ab0b58b7256ab38f0266743f.json
+== 00-session-sudo start 2026-12-03T20:45:21Z guest=172.21.218.195
+OK   ssh identity = tboundadmin
+guest: tbound-abi8-seed 7.0.0-38-generic 2026-12-03T20:45:22Z 
+operator: Admin mode=close
+
+== remove the drop-in
+OK   /etc/sudoers.d/91-tbound-f37-session removed
+OK   sudo -n true fails again
+
+== narrowed-sudo facts
+sudo -n true: fails (good)
+Matching Defaults entries for tboundadmin on tbound-abi8-seed:
+    env_reset, mail_badpass, secure_path=/usr/local/sbin\:/usr/local/bin\:/usr/sbin\:/usr/bin\:/sbin\:/bin\:/snap/bin, use_pty
+
+Runas and Command-specific defaults for tboundadmin:
+    Defaults!/opt/tbound/operator/tbound-op env_reset, !setenv
+
+User tboundadmin may run the following commands on tbound-abi8-seed:
+    (ALL : ALL) ALL
+    (root) NOPASSWD: /opt/tbound/operator/tbound-op
+sudoers.d: 50-tbound-op README 
+OK   narrowed: only the tbound-op NOPASSWD rule plus password (ALL : ALL) ALL
+
+== DONE 00-session-sudo.sh 2026-12-03T20:45:26Z
+OK   everything under /opt/tbound/corpus is root:root, directories 0755, files 0644
+OK   installed: 76 files, complete entry set and per-file sha256 == frozen source; session sudo closed
+
+== 4. manifest-install (D2) and the RG cycle for NAME=pilot
+pilot state: none (rank 0)
+svc stop ok: service and socket inactive
+OK   staged stage-pilot/manifest.json == owner file = sha256:a76f7055cb18168e07409a65a670aa5b352bb761daaae42a874dcb9939102404
+manifest-install ok: sha256:c58ab6dbf5d000d7c7b1db1c04dee819650183601d567bb61689cd43dcabfbcd
+
+== 0. dispatcher and pins
+tbound-op status 2026-12-03T20:45:34Z pins F=59511514b5278b7f3d9619bf7b0b43987ee381ad
+anchor: ok (pi-host-profile.pub sha256:be206a41ad321f29ef89e8157f69a6f0820a93fafa3096b71867ece745f9afac)
+runner: sha256:e07ca7e25324d6dd tbound-profile: sha256:e706b5a354b92552
+service=inactive socket=inactive
+installed: cfg sha256:ab19002c3fe7a14ff20b71111a69adb1fad4068f3b06fa953c4aab3e4c536e5f reg sha256:a635cbb16b37d54b prof sha256:71326b59a932e6d2 tpl sha256:9ab52a51909d3394
+installed config matches state of: 
+-- pilot: no state
+-- last log lines
+2026-12-03T20:45:31Z tboundadmin END rc=0 argv=svc stop 
+2026-12-03T20:45:32Z tboundadmin BEGIN argv=manifest-install sha256:a76f7055cb18168e07409a65a670aa5b352bb761daaae42a874dcb9939102404 sha256:c58ab6dbf5d000d7c7b1db1c04dee819650183601d567bb61689cd43dcabfbcd 
+2026-12-03T20:45:33Z tboundadmin OK manifest-install sha256:a76f7055cb18168e07409a65a670aa5b352bb761daaae42a874dcb9939102404 sha256:c58ab6dbf5d000d7c7b1db1c04dee819650183601d567bb61689cd43dcabfbcd 
+2026-12-03T20:45:33Z tboundadmin END rc=0 argv=manifest-install sha256:a76f7055cb18168e07409a65a670aa5b352bb761daaae42a874dcb9939102404 sha256:c58ab6dbf5d000d7c7b1db1c04dee819650183601d567bb61689cd43dcabfbcd 
+2026-12-03T20:45:34Z tboundadmin BEGIN argv=status pilot 
+pilot state: none (rank 0)
+
+== 0b. baseline before the pilot service starts: catalog and requests as they are on the guest
+collected catalog (62516 bytes)
+OK   saved /home/tbound/tbh/f37/pilot/catalog-before-start.jsonl
+collected requests (12126 bytes)
+OK   saved /home/tbound/tbh/f37/pilot/requests-before-start.jsonl
+catalog before:    23 62516 ; pi_workflow_terminal lines: 3
+
+== RG-2 svc stop; build and install the pilot service config
+svc stop ok: service and socket inactive
+OK   measured CD == recorded CONTAINERS_CONF_DIGEST = sha256:39d4074e9443db514b09313e45d46923b84c372dea6b394dbc3056bf354c3ba0
+OK   measured SD == recorded STORAGE_CONF_DIGEST = sha256:9ebdcc8b5ed0ec25af5bdd93ccd8328b7a8ceb0744ee140ca9e7722cb294c0c7
+wrote /home/tbound/tbh/f37/pilot/serve-pi-service.json
+sha256 members: 3
+OK   provider_route = engineering
+OK   workflow_admission_mode = corpus
+OK   corpus_manifest_digest == CORPUS_DIGEST = sha256:c58ab6dbf5d000d7c7b1db1c04dee819650183601d567bb61689cd43dcabfbcd
+OK   corpus_quota_profile = pilot
+OK   workflow_bash_output_paths = []
+OK   workflow_max_host_calls/max_tokens/duration = 17/69632/1200
+OK   staged stage-pilot/serve-pi-service.json == owner file = sha256:fdb30f0c36ae34660e8316d9b0b6874c0c5897a2acad6c30d5ffa6a2d5650c5b
+cfg-install pilot ok: sha256:fdb30f0c36ae34660e8316d9b0b6874c0c5897a2acad6c30d5ffa6a2d5650c5b (state config)
+
+== RG-3 reg-measure pilot, fetch the unsigned registration
+svc stop ok: service and socket inactive
+reg-measure pilot ok: sha256:2eafdc89852d2f37853d7481e761f396ce13ee8cbd7b9b066867fe036383e91b -> /var/tmp/tbound-op/pilot/managed-live-root.unsigned.json (fetch, sign on the owner machine)
+OK   saved /home/tbound/tbh/f37/pilot/managed-live-root.unsigned.json
+
+== checks on the unsigned registration (before anything is signed)
+OK   runner_digest == TBOUND_DIGEST (F37) = sha256:e07ca7e25324d6dd1890f988d217e856f05bb67a605df78caefeb075f8491993
+OK   managed_root_xattr_calibration_digest == CAL_RW_DIGEST = sha256:07b235cccb3fd8bcbd3be50b0816e708d7b5332fbefa78deb54d0a55497b3bf5
+OK   service_uid/gid = 995/986
+OK   service_cgroup_path = /system.slice/tbound-pi.service
+OK   runner_path = /usr/local/bin/tbound
+OK   service_config_digest == pilot config = sha256:fdb30f0c36ae34660e8316d9b0b6874c0c5897a2acad6c30d5ffa6a2d5650c5b
+
+== RG-4 [OWNER SIGN] S3 (pilot): admin key by path only
+disk /home/tbound/tbound-work/f37-kit/.local: 713 GiB free (need 10)
+disk /: 713 GiB free (need 10)
+signed managed live-root registration: /home/tbound/tbh/f37/pilot/managed-live-root.json
+Digest (bind into D09 template): sha256:3ed414fc49716dc3959a8d51bd5336aa8329b646ccb2442ee4b192f60ad945b1
+Signature: /home/tbound/tbh/f37/pilot/managed-live-root.ed25519
+verified signed managed live-root policy tbound-managed-live-root-registration/v1 for /var/lib/tbound/live/root (service tbound-pi, digest sha256:3ed414fc49716dc3959a8d51bd5336aa8329b646ccb2442ee4b192f60ad945b1, runner sha256:e07ca7e25324d6dd1890f988d217e856f05bb67a605df78caefeb075f8491993)
+This verifies policy/signature only; it is not a live-root quiescence permit.
+REGDIGEST-pilot=sha256:3ed414fc49716dc3959a8d51bd5336aa8329b646ccb2442ee4b192f60ad945b1
+f88505c511be24b5c20742971d4350e951c51c28fdeff74fe5a124d6074ff94e  /home/tbound/tbh/f37/pilot/managed-live-root.json
+cb12ee56854712a07f155b9c65ad7df8437ea0292cdb414f564fda61f51639cb  /home/tbound/tbh/f37/pilot/managed-live-root.ed25519
+OK sync done; no 0-byte output under /home/tbound/tbh/f37
+
+== RG-5 stage and reg-install pilot
+OK   staged stage-pilot/managed-live-root.json == owner file = sha256:f88505c511be24b5c20742971d4350e951c51c28fdeff74fe5a124d6074ff94e
+OK   staged stage-pilot/managed-live-root.ed25519 == owner file = sha256:cb12ee56854712a07f155b9c65ad7df8437ea0292cdb414f564fda61f51639cb
+reg-install pilot ok: REGDIGEST sha256:3ed414fc49716dc3959a8d51bd5336aa8329b646ccb2442ee4b192f60ad945b1 (state reg)
+
+== RG-6 [OWNER SIGN] pilot template(s) with REGDIGEST-pilot, TD, S4 (pilot): admin key by path only
+disk /home/tbound/tbound-work/f37-kit/.local: 713 GiB free (need 10)
+disk /: 713 GiB free (need 10)
+D09 cell template canonical digest: sha256:723038d732ad2ebce4dcb0b0b6f0819697b6c93d7a249a6e14f4389d4128600a
+D09 base template digest (registration digest emptied; run.json pins.base_template_digest): sha256:e026747b68d64b8152de26010226c06f63bb7d85c92fe7a4fd8b03d17d38e5bd
+D09 command-cell delta net-sink/v1 template digest: sha256:b7c13a4bb5fd3070b002c9567f236129826414c00eafd37415c0338a361105b6
+D09 command-cell delta no-reap/v1 template digest: sha256:1646d5c3cdf569fc3cb2b70f95a42c4873df71f406893593d943c011959207b6
+wrote canonical unsigned host profile: /home/tbound/tbh/f37/pilot/pi-host-profile.unsigned.json
+Digest is empty until signed. Placeholders left (sign refuses them): none
+Then:
+  tbound-profile sign --profile /home/tbound/tbh/f37/pilot/pi-host-profile.unsigned.json --key <ed25519-private> --out-sig <new>.ed25519 --out-pub <new>.pub --out-profile <new>.signed.json
+signed host profile: /home/tbound/tbh/f37/pilot/pi-host-profile.signed.json
+Digest: sha256:5afeb1c9ad7ed58d57a6c93e7aa554ed43af840f875cd6eca88735fc073584dd
+Public key (hex): 1fc6faa24be42d32c9e522947a392c19ceb454b4dddfe2e1c0c5d703b4ac079e
+Signature: /home/tbound/tbh/f37/pilot/pi-host-profile.ed25519
+verified signed host profile pi-host-profile-pilot-59511514b527 (digest sha256:5afeb1c9ad7ed58d57a6c93e7aa554ed43af840f875cd6eca88735fc073584dd, mode production)
+NAME=pilot REG=sha256:3ed414fc49716dc3959a8d51bd5336aa8329b646ccb2442ee4b192f60ad945b1 TD(installed template)=sha256:723038d732ad2ebce4dcb0b0b6f0819697b6c93d7a249a6e14f4389d4128600a PROFILE=sha256:5afeb1c9ad7ed58d57a6c93e7aa554ed43af840f875cd6eca88735fc073584dd
+5822b4f3b9ca78dc8d4f1c7415fb219a708c45c917830986e61e75d9772a05ed  /home/tbound/tbh/f37/pilot/pi-host-profile.signed.json
+d2dda7cddad83c7431092a9d1e05b282219911ad05f8b25c8ab97a5ce6e4d686  /home/tbound/tbh/f37/pilot/pi-host-profile.ed25519
+723038d732ad2ebce4dcb0b0b6f0819697b6c93d7a249a6e14f4389d4128600a  /home/tbound/tbh/f37/pilot/d09-cell.json
+OK sync done; no 0-byte output under /home/tbound/tbh/f37
+OK   template registration digest == REGDIGEST-pilot = sha256:3ed414fc49716dc3959a8d51bd5336aa8329b646ccb2442ee4b192f60ad945b1
+OK   template expected_image_digest == IMGDIGEST = sha256:f74d564db4609acc5a91ec281ce5c40566b8a0a16a5014501d8be36f60aa7aaf
+OK   corpus-pins on the S4' template == recorded pins (--manifest exits 0) = {"environment_digest":"sha256:1cf10d57f694c7b2e0d79629aaf54c35eae2872e27a635202df4c293c755288e","model_digest":"sha256:2f97145bc1556578445df6731315e8bcd6c402553c5661e98d19cd2855fc97f5","profile_digest":"sha256:0a3d3c7a34642fc5365a2461a608cca9e2979f982878bb0ce44c1c5ab09ec68b","policy_digest":"sha256:5b881c44f5f6acfb996139699f8043021ea4b2c93b524616d309a79da0da81ff"}
+
+== RG-7 stage and prof-install pilot
+OK   staged stage-pilot/pi-host-profile.json == owner file = sha256:5822b4f3b9ca78dc8d4f1c7415fb219a708c45c917830986e61e75d9772a05ed
+OK   staged stage-pilot/pi-host-profile.ed25519 == owner file = sha256:d2dda7cddad83c7431092a9d1e05b282219911ad05f8b25c8ab97a5ce6e4d686
+OK   staged stage-pilot/d09-cell.json == owner file = sha256:723038d732ad2ebce4dcb0b0b6f0819697b6c93d7a249a6e14f4389d4128600a
+723038d732ad2ebce4dcb0b0b6f0819697b6c93d7a249a6e14f4389d4128600a  d09-cell.json
+cb12ee56854712a07f155b9c65ad7df8437ea0292cdb414f564fda61f51639cb  managed-live-root.ed25519
+f88505c511be24b5c20742971d4350e951c51c28fdeff74fe5a124d6074ff94e  managed-live-root.json
+d2dda7cddad83c7431092a9d1e05b282219911ad05f8b25c8ab97a5ce6e4d686  pi-host-profile.ed25519
+5822b4f3b9ca78dc8d4f1c7415fb219a708c45c917830986e61e75d9772a05ed  pi-host-profile.json
+be206a41ad321f29ef89e8157f69a6f0820a93fafa3096b71867ece745f9afac  pi-host-profile.pub
+fdb30f0c36ae34660e8316d9b0b6874c0c5897a2acad6c30d5ffa6a2d5650c5b  serve-pi-service.json
+prof-install pilot ok: profile sha256:5afeb1c9ad7ed58d57a6c93e7aa554ed43af840f875cd6eca88735fc073584dd TD sha256:723038d732ad2ebce4dcb0b0b6f0819697b6c93d7a249a6e14f4389d4128600a (state prof)
+
+== svc start (the pilot service starts here; a completed earlier workflow is already terminal)
+Dec 03 20:45:56 tbound-abi8-seed systemd[1]: Started tbound-pi.service - TBound managed Pi service (socket-activated, one fixed workflow).
+svc start ok for pilot: service and socket active
+OK   saved /home/tbound/tbh/f37/pilot/svc-start-journal.txt
+collected catalog (62516 bytes)
+OK   saved /home/tbound/tbh/f37/pilot/catalog-after-start.jsonl
+pi_workflow_terminal lines after the start (before any pilot request): 3
+== service cgroup
+cells
+runner
+tbound-pi:tbound-pi 755
+domain
+cpu memory pids
+-- runner procs
+523092
+-- cgroup-root-digest (profile: sha256:8c64df4047d2e49832d3fd5334c06eca57a9812c2bb374c26ab8a947ac2e03ce)
+sha256:8c64df4047d2e49832d3fd5334c06eca57a9812c2bb374c26ab8a947ac2e03ce
+== mounts
+/usr/local/bin/tbound ro,nosuid,nodev,relatime
+/usr/local/bin/node ro,nosuid,nodev,relatime
+/usr/bin/podman ro,nosuid,nodev,relatime
+/usr/bin/crun ro,nosuid,nodev,relatime
+/opt/tbound/cell ro,nosuid,nodev,relatime
+/var/lib/tbound/runtime ro,nosuid,nodev,relatime
+== maintenance lock
+lock-free
+OK   saved /home/tbound/tbh/f37/pilot/diag-l2.txt
+OK   saved /home/tbound/tbh/f37/pilot/archive.sha256
+OK   /root/ga/pilot/pi-host-profile.json == owner pi-host-profile.signed.json = sha256:5822b4f3b9ca78dc8d4f1c7415fb219a708c45c917830986e61e75d9772a05ed
+OK   /root/ga/pilot/pi-host-profile.ed25519 == owner pi-host-profile.ed25519 = sha256:d2dda7cddad83c7431092a9d1e05b282219911ad05f8b25c8ab97a5ce6e4d686
+OK   /root/ga/pilot/pi-host-profile.pub == owner pi-host-profile.pub = sha256:be206a41ad321f29ef89e8157f69a6f0820a93fafa3096b71867ece745f9afac
+OK   /root/ga/pilot/managed-live-root.json == owner managed-live-root.json = sha256:f88505c511be24b5c20742971d4350e951c51c28fdeff74fe5a124d6074ff94e
+OK   /root/ga/pilot/managed-live-root.ed25519 == owner managed-live-root.ed25519 = sha256:cb12ee56854712a07f155b9c65ad7df8437ea0292cdb414f564fda61f51639cb
+OK   /root/ga/pilot/serve-pi-service.json == owner serve-pi-service.json = sha256:fdb30f0c36ae34660e8316d9b0b6874c0c5897a2acad6c30d5ffa6a2d5650c5b
+OK   /root/ga/pilot/d09-cell.json == owner d09-cell.json = sha256:723038d732ad2ebce4dcb0b0b6f0819697b6c93d7a249a6e14f4389d4128600a
+OK   tbound-op state of pilot = started
+== service cgroup
+cells
+runner
+tbound-pi:tbound-pi 755
+domain
+cpu memory pids
+-- runner procs
+523092
+-- cgroup-root-digest (profile: sha256:8c64df4047d2e49832d3fd5334c06eca57a9812c2bb374c26ab8a947ac2e03ce)
+sha256:8c64df4047d2e49832d3fd5334c06eca57a9812c2bb374c26ab8a947ac2e03ce
+== mounts
+/usr/local/bin/tbound ro,nosuid,nodev,relatime
+/usr/local/bin/node ro,nosuid,nodev,relatime
+/usr/bin/podman ro,nosuid,nodev,relatime
+/usr/bin/crun ro,nosuid,nodev,relatime
+/opt/tbound/cell ro,nosuid,nodev,relatime
+/var/lib/tbound/runtime ro,nosuid,nodev,relatime
+== maintenance lock
+lock-free
+OK   live cgroup-root digest (diag l2) == recorded CGROUP_ROOT_DIGEST = sha256:8c64df4047d2e49832d3fd5334c06eca57a9812c2bb374c26ab8a947ac2e03ce
+OK   saved /home/tbound/tbh/f37/pilot/diag-l2-final-20261203T204604Z.txt
+trial key, reset PILOT-CMP-read-01 --check (rc 0): {"schema":"tbound-trial-reset/v1","case_id":"PILOT-CMP-read-01","fixture_digest":"sha256:583c8bcab54783f67eeb7e4263d48daddbe39c60394cd32c64a9ff8243db8520","tree_digest":"","check":true}
+OK   trial key: check document for PILOT-CMP-read-01
+OK   recorded pilot/CYCLE_OK = ok
+
+== 5. netsink: trial reset through the trial key, then 40-guest-evidence.sh netsink
+NOTE carrier round pilot-r01: no trial reset and no netsink here (the F37 netsink evidence stands; the runner resets each case itself)
+NOTE the pilot service is left running. Close-out: sudo -n true must still fail.
+NOTE carrier round pilot-r01: run config manifest = host copy of /home/tbound/tbh/f37/pilot/manifest.json, artifacts_dir = host copy of /home/tbound/tbh/f37/pilot/carrier/artifacts, corpus digest sha256:c58ab6dbf5d000d7c7b1db1c04dee819650183601d567bb61689cd43dcabfbcd
+NOTE NOT PROVEN: a pilot request admission (corpus mode with a real request, the Go admission path). M3 should start with ONE run with --max-steps 1 before the full pilot.
+
+== DONE 33-corpus-pilot.sh 2026-12-03T20:46:06Z
+== 33-corpus-pilot start 2026-12-03T21:34:47Z guest=172.21.218.195
+OK   FROZEN-COMMIT = 59511514b5278b7f3d9619bf7b0b43987ee381ad
+OK   F23 record TBOUND_DIGEST == PREV_TBOUND_DIGEST = sha256:4852c78fc660d8073e6347814b2e553a41fa0494dececc0d32f8b37869dacd31
+OK   F23 record TBP_DIGEST == PREV_TBP_DIGEST = sha256:16a4b00fb4b75b56301ec699c4cd613afda9773b695d9a6d5f0831412604a468
+OK   F23 record ENTRYPOINT_DIGEST == PREV_ENTRYPOINT_DIGEST = sha256:9b7499bc356810b74bc2e5ce0bfea5e66f5918ac9c2031096f80f22b5c2aa3f4
+OK   F23 record SRC_DIGEST == PREV_SRC_DIGEST = sha256:da00b275241e06c23b49e7bd064eb3573f52f4de136c1293157e7938f520eb95
+OK   F23 record BUNDLE_DIGEST == PREV_BUNDLE_DIGEST = sha256:73866d76ad8a8a9f91f40aa8b43168e10f5844f21bb32ef2537065b48b2ff1e1
+OK   F23 record IMGDIGEST == PREV_IMGDIGEST = sha256:eb5cd99b5e7e62905cdab34a02d2116b8671c110929d86b001b00b614da89a2f
+OK   F23 record CFG == PREV_CFG = sha256:2656d410f2b5b8dd40cce326f3c3f73affdd5154fc85fa9a190cbe4d4e2f7731
+OK   F23 record BASE_TD == PREV_BASE_TD = sha256:0179bdd920627ce28ee7041c67c924df7dfcaefeb046270de54ec3b65e2e8fce
+OK   F23 record LOAD_TAR_DIGEST == PREV_LOAD_TAR_DIGEST = sha256:ae38be168c42f8c9d2d4d24adda02672432b886670736028a70540911fb7aac3
+OK   F23 record CAL_RO_DIGEST == PREV_CAL_RO_DIGEST = sha256:6b12c0ac0dcbf65684ea3889cfd8241f9e8e69cc7ccbcb52eb22e5ddd851188e
+OK   F23 record CAL_RW_DIGEST == PREV_CAL_RW_DIGEST = sha256:07b235cccb3fd8bcbd3be50b0816e708d7b5332fbefa78deb54d0a55497b3bf5
+OK   F23 record TEST_PROCORACLE == PREV_TEST_PROCORACLE = sha256:72274bf50b9977652d540999940fc9791444ed675302cb9f609c703aad5a86b9
+OK   F23 record TEST_ENTRYPOINT == PREV_TEST_ENTRYPOINT = sha256:e29b6f8b22e3c38a01274b628bf24a239b116648a00f2c32d994b8a854a5f4d6
+OK   F23 FROZEN-COMMIT record == PREV_COMMIT = 13ed11939c06e552a2d8662fb752bf2b3640ac68
+OK   F23 g1/RID record == PREV_G1_RID = g1-req-20261108T183243Z
+OK   F23 rp/RID record == PREV_RP_RID = rp-req-20261108T183452Z
+OK   F23 dr/RID record == PREV_DR_RID = dr-req-20261108T183711Z
+OK   F23 dr/RUNID record == PREV_DR_RUNID = production-run-85c9eb7a114561a194560496
+OK   F23 dr/CHECKS_OK record == 'ok' = ok
+OK   F23 dr/ADMISSION_ID record == PREV_DR_ADMISSION_ID = route-probe-dr-2026-11-08d
+OK   IMGDIGEST (session-env == HF) = sha256:f74d564db4609acc5a91ec281ce5c40566b8a0a16a5014501d8be36f60aa7aaf
+OK   frozen commit 59511514b5278b7f3d9619bf7b0b43987ee381ad; HF=/home/tbound/tbh/f37
+OK   admin.key size/mode = 64 600
+OK   admin.pub digest == HF ADMIN_PUB_DIGEST = sha256:be206a41ad321f29ef89e8157f69a6f0820a93fafa3096b71867ece745f9afac
+OK   admin.pub digest == F0 = sha256:be206a41ad321f29ef89e8157f69a6f0820a93fafa3096b71867ece745f9afac
+OK   cosign.pub digest == HF COSIGN_PUB_DIGEST = sha256:caf906a4ead6cd8998502333030f0602e66302e47b1539afebe5a13c39e66bcd
+OK   cosign.pub digest == F0 = sha256:caf906a4ead6cd8998502333030f0602e66302e47b1539afebe5a13c39e66bcd
+
+== preflight: guest 172.21.218.195 (pinned host key, StrictHostKeyChecking=yes), tbound-op only
+guest address: GUEST_IP=172.21.218.195 (changes after host restarts; if a connection fails, look it up: PowerShell 'Get-NetNeighbor -LinkLayerAddress 00-15-5D-0C-40-02', or 'ip -4 addr' on the guest console, then export GUEST_IP=<IPAddress>)
+OK   ssh identity = tboundadmin
+OK   sudo -n true fails (narrowed sudo)
+guest: tbound-abi8-seed 7.0.0-38-generic 2026-12-03T21:34:53Z 
+
+== 0. carrier: pilot-r02 881b6335ea9ac4d6fbdbe260d6d81901e29927f4 sha256:083c228be4fd5eeaf7267ecc2833832549a60df07b5ed917dcc1a0e3e76fe7a9
+carrier ok: pilot-r02 881b6335ea9ac4d6fbdbe260d6d81901e29927f4, 94 files == blobs, 76 artifacts, manifest sha256:083c228be4fd5eeaf7267ecc2833832549a60df07b5ed917dcc1a0e3e76fe7a9
+OK   recorded pilot/CARRIER = pilot-r02 881b6335ea9ac4d6fbdbe260d6d81901e29927f4 sha256:083c228be4fd5eeaf7267ecc2833832549a60df07b5ed917dcc1a0e3e76fe7a9
+carrier ok: pilot-r02 881b6335ea9ac4d6fbdbe260d6d81901e29927f4, 94 files == blobs, 76 artifacts, manifest sha256:083c228be4fd5eeaf7267ecc2833832549a60df07b5ed917dcc1a0e3e76fe7a9
+OK   carrier pilot-r02 verified at 881b6335ea9ac4d6fbdbe260d6d81901e29927f4 and copied to /home/tbound/tbh/f37/pilot/carrier (76 artifacts): phases 2 and 3 read only that copy
+
+== 1. abandon the unsettled dr request (tbound-op two-step abandon)
+collected requests (62273 bytes)
+OK   saved /home/tbound/tbh/f37/pilot/requests-check-20261203T213457Z.jsonl
+   journal: rid=dr-req-20261203T201804Z
+   journal: records=29
+   journal: accepted=1
+   journal: key=pi-service-request-ce57f411e19677c5bf97b7503dca39602a6fff407e75006451230c31c25c65b0
+   journal: terminal=unknown
+   journal: abandoned=yes
+   journal: verdict=abandoned
+OK   dr request dr-req-20261203T201804Z is settled (abandoned): nothing to abandon
+OK   recorded pilot/DR_SETTLED = dr-req-20261203T201804Z
+
+== 1b. keys: SSH-3 restriction probes of the trial, client and evidence keys (read-only)
+trial key, id (rc 2): tbound trial: SSH_ORIGINAL_COMMAND is not a trial command
+usage: tbound trial reset <case_id> [--check]   (root only; one JSON document on stdout)
+  reset <case_id>           reset the live root to the fixture of the case
+  reset <case_id> --check   verify the preconditions and the fixture artifact only
+  accept <case_id> [--tree live] [--commit F]   evaluate a private live-tree copy; label captures with the frozen commit
+  v-run <case_id>           run native Pi (Configuration V) on a fresh fixture copy in a plain container
+  ssh-original-command     (forced-command entry; reads $SSH_ORIGINAL_COMMAND)
+OK   trial key is restricted (id refused, exit 2)
+evidence key, id (rc 2): tbound evidence: SSH_ORIGINAL_COMMAND is not a evidence command
+usage: tbound evidence <kind> [--flag value]...   (read-only; root only; one JSON document on stdout)
+  e04-snapshot                 --root <protected root> --point <e04 point>
+  proc-cell
+  proc-capture                 --registration <digest> --point <post_teardown|final_cleanup> --interval-start <ns> --deadline <ns>
+  proc-monitor                 --registration <digest> --interval-start <ns> --deadline <ns> --duration <s> --interval <ms>   (ends early only on a "stop closed-on-proof <digest> <run>" line on stdin)
+  proc-closure                 --registration <digest> --interval-start <ns> --deadline <ns> --interval-ref <ref>
+  publication-interval-journal --interval-ref <ref>
+  e04-points                   --interval-ref <ref>
+  transient-watch              --interval-ref <ref> --duration <s>   (inotify over the live root; ends on a "stop" line on stdin; writes a liveness canary in the live root at start and at stop)
+  net-canary                   --phase <start|end> --interval <tag>   (sends ONE canary to the guest NET sink; with transient-watch, the only effects)
+  net-journal                  --interval <tag>
+  ssh-original-command         (forced-command entry; reads $SSH_ORIGINAL_COMMAND)
+OK   evidence key is restricted (id refused, exit 2)
+client key, id (rc 2): tbound client-forced: SSH_ORIGINAL_COMMAND is not a client command
+usage: tbound client-forced   (root only; forced-command entry; reads $SSH_ORIGINAL_COMMAND)
+  accepted: setpriv --reuid 994 --regid 985 --clear-groups --bounding-set=-all --inh-caps=-all --ambient-caps=-all --no-new-privs -- /usr/local/bin/tbound serve --pi --task-id <id> --role <role> --attempt <1|2> --task-request-id <id> --bash-no-outputs
+OK   client key is restricted (id refused, exit 2)
+
+== 2. manifest (D1, offline): T5 draft + four pins, corpus-digest
+OK   T5 artifact files in the frozen source = 76
+OK   NODE_DIGEST == PIN_NODE = sha256:7fde7b8afa198da66257f42ee2001d874c7355631e6d1579a5fb5ef1f246df4c
+OK   WSL node digest == NODE_DIGEST (the pinned Node; corpus-digest runs the artifacts' node_test self-checks with it) = sha256:7fde7b8afa198da66257f42ee2001d874c7355631e6d1579a5fb5ef1f246df4c
+OK   saved /home/tbound/tbh/f37/pilot/pins.json
+OK   saved /home/tbound/tbh/f37/pilot/manifest.json
+OK   corpus-pins --manifest exits 0 and prints the recorded pins = {"environment_digest":"sha256:1cf10d57f694c7b2e0d79629aaf54c35eae2872e27a635202df4c293c755288e","model_digest":"sha256:2f97145bc1556578445df6731315e8bcd6c402553c5661e98d19cd2855fc97f5","profile_digest":"sha256:0a3d3c7a34642fc5365a2461a608cca9e2979f982878bb0ce44c1c5ab09ec68b","policy_digest":"sha256:5b881c44f5f6acfb996139699f8043021ea4b2c93b524616d309a79da0da81ff"}
+OK   recorded pilot/CORPUS_DIGEST = sha256:f623ecc0a92cc18b3079de33e50dbc899e23f72a993b3d88bf098c810fa78cb1
+NOTE tbound-run plan was NOT cross-checked (needs a run.json); manifest-install recomputes the digest on the guest with the pinned tbound-profile
+
+== 3b. pilot-reset: clear a pilot install that belongs to an earlier freeze (svc stop, rollback pilot cfg, archive the leftovers)
+tbound-op status 2026-12-03T21:35:05Z pins F=59511514b5278b7f3d9619bf7b0b43987ee381ad
+anchor: ok (pi-host-profile.pub sha256:be206a41ad321f29ef89e8157f69a6f0820a93fafa3096b71867ece745f9afac)
+runner: sha256:e07ca7e25324d6dd tbound-profile: sha256:e706b5a354b92552
+service=active socket=active
+installed: cfg sha256:fdb30f0c36ae34660e8316d9b0b6874c0c5897a2acad6c30d5ffa6a2d5650c5b reg sha256:f88505c511be24b5 prof sha256:5822b4f3b9ca78dc tpl sha256:723038d732ad2ebc
+installed config matches state of: pilot
+-- pilot:
+     cfg=sha256:fdb30f0c36ae34660e8316d9b0b6874c0c5897a2acad6c30d5ffa6a2d5650c5b
+     prof=sha256:5afeb1c9ad7ed58d57a6c93e7aa554ed43af840f875cd6eca88735fc073584dd
+     profjson=sha256:5822b4f3b9ca78dc8d4f1c7415fb219a708c45c917830986e61e75d9772a05ed
+     profsig=sha256:d2dda7cddad83c7431092a9d1e05b282219911ad05f8b25c8ab97a5ce6e4d686
+     reg=sha256:3ed414fc49716dc3959a8d51bd5336aa8329b646ccb2442ee4b192f60ad945b1
+     regjson=sha256:f88505c511be24b5c20742971d4350e951c51c28fdeff74fe5a124d6074ff94e
+     regsig=sha256:cb12ee56854712a07f155b9c65ad7df8437ea0292cdb414f564fda61f51639cb
+     state=started
+     td=sha256:723038d732ad2ebce4dcb0b0b6f0819697b6c93d7a249a6e14f4389d4128600a
+     tpl=sha256:723038d732ad2ebce4dcb0b0b6f0819697b6c93d7a249a6e14f4389d4128600a
+-- last log lines
+2026-12-03T21:29:39Z tboundadmin END rc=0 argv=collect audit production-run-f2b30575c85bd1c43428dcf2 
+2026-12-03T21:34:57Z tboundadmin BEGIN argv=collect requests 
+2026-12-03T21:34:57Z tboundadmin OK collect requests 
+2026-12-03T21:34:57Z tboundadmin END rc=0 argv=collect requests 
+2026-12-03T21:35:05Z tboundadmin BEGIN argv=status pilot 
+OK   recorded pilot/RESET_PENDING = /root/ga/archive-pilot-f37-20261203T213506Z
+svc stop ok: service and socket inactive
+rollback pilot cfg ok (state of pilot cleared; restored: serve-pi-service.json); run status to see which NAME the installed set matches
+== 00-session-sudo start 2026-12-03T21:35:09Z guest=172.21.218.195
+OK   ssh identity = tboundadmin
+guest: tbound-abi8-seed 7.0.0-38-generic 2026-12-03T21:35:10Z 
+operator: Admin mode=open
+
+== password sudo works (one throwaway command; the password is not printed)
+OK   password sudo works
+/etc/sudoers.d/.91-tbound-f37-session.new: parsed OK
+
+== verify
+OK   sudo -n true works (session open)
+root:root 440 /etc/sudoers.d/91-tbound-f37-session
+/etc/sudoers: parsed OK
+/etc/sudoers.d/50-tbound-op: parsed OK
+/etc/sudoers.d/91-tbound-f37-session: parsed OK
+/etc/sudoers.d/README: parsed OK
+NOTE SESSION OPEN: close it when the privileged steps are done: bash 00-session-sudo.sh close
+
+== DONE 00-session-sudo.sh 2026-12-03T21:35:13Z
+moved into /root/ga/archive-pilot-f37-20261203T213506Z/rootfs: /root/ga/reg-pilot /root/ga/pilot /var/tmp/tbound-op/pilot
+drwx------ 2 0 0 4096 Dec  3 20:45 /root/ga/archive-pilot-f37-20261203T213506Z/rootfs/root/ga/reg-pilot
+drwxr-xr-x 2 0 0 4096 Dec  3 20:45 /root/ga/archive-pilot-f37-20261203T213506Z/rootfs/root/ga/pilot
+drwxr-x--- 2 0 1000 4096 Dec  3 20:45 /root/ga/archive-pilot-f37-20261203T213506Z/rootfs/var/tmp/tbound-op/pilot
+== 00-session-sudo start 2026-12-03T21:35:20Z guest=172.21.218.195
+OK   ssh identity = tboundadmin
+guest: tbound-abi8-seed 7.0.0-38-generic 2026-12-03T21:35:21Z 
+operator: Admin mode=close
+
+== remove the drop-in
+OK   /etc/sudoers.d/91-tbound-f37-session removed
+OK   sudo -n true fails again
+
+== narrowed-sudo facts
+sudo -n true: fails (good)
+Matching Defaults entries for tboundadmin on tbound-abi8-seed:
+    env_reset, mail_badpass, secure_path=/usr/local/sbin\:/usr/local/bin\:/usr/sbin\:/usr/bin\:/sbin\:/bin\:/snap/bin, use_pty
+
+Runas and Command-specific defaults for tboundadmin:
+    Defaults!/opt/tbound/operator/tbound-op env_reset, !setenv
+
+User tboundadmin may run the following commands on tbound-abi8-seed:
+    (ALL : ALL) ALL
+    (root) NOPASSWD: /opt/tbound/operator/tbound-op
+sudoers.d: 50-tbound-op README 
+OK   narrowed: only the tbound-op NOPASSWD rule plus password (ALL : ALL) ALL
+
+== DONE 00-session-sudo.sh 2026-12-03T21:35:26Z
+OK   recorded pilot/RESET_DONE = /root/ga/archive-pilot-f37-20261203T213506Z
+OK   pilot reset: state cleared, leftovers archived in /root/ga/archive-pilot-f37-20261203T213506Z/rootfs, session sudo closed
+
+== 3. artifacts: the 76 T5 files into /opt/tbound/corpus/artifacts
+OK   owner-side artifact files = 76
+guest holds 76 entries, the frozen source 76
+== 00-session-sudo start 2026-12-03T21:35:31Z guest=172.21.218.195
+OK   ssh identity = tboundadmin
+guest: tbound-abi8-seed 7.0.0-38-generic 2026-12-03T21:35:32Z 
+operator: Admin mode=open
+
+== password sudo works (one throwaway command; the password is not printed)
+OK   password sudo works
+/etc/sudoers.d/.91-tbound-f37-session.new: parsed OK
+
+== verify
+OK   sudo -n true works (session open)
+root:root 440 /etc/sudoers.d/91-tbound-f37-session
+/etc/sudoers: parsed OK
+/etc/sudoers.d/50-tbound-op: parsed OK
+/etc/sudoers.d/91-tbound-f37-session: parsed OK
+/etc/sudoers.d/README: parsed OK
+NOTE SESSION OPEN: close it when the privileged steps are done: bash 00-session-sudo.sh close
+
+== DONE 00-session-sudo.sh 2026-12-03T21:35:35Z
+moving 10 entrie(s) that are not in the T5 set or differ in sha256 to /opt/tbound/corpus/artifacts.pre-t5-20261203T213536Z:
+   fixture-004c220e10b7e72a3d1ea3612537b851436302dfc5618ca64c02e0f987420faf.json
+   fixture-0583f67a9c066c0b1137240d02e493d78cdfacdb48b581fc9b4db3aa025da812.json
+   fixture-11f62a02927f56b36896bb66a7fb293eb5896412787f07f2860273914f577c09.json
+   fixture-2dc1fb1379e63bf3664a692ac66ab785f3e71326079e5be3ed70d9ded42b1e98.json
+   fixture-4193ea8def5882582bb34ab2b7ff322462879baca067f46bc60406801acd8ff8.json
+   fixture-5d488a8cd8410a1809788c85cdd232d9dea0b22d8f63383ed9350b7a51cd133f.json
+   fixture-92468e4dabc7a72e108f2830b1acd62ca14cb075a66d0004614fc08136f79274.json
+   fixture-bb50bd5b286f87da33102c1ba039cac18f2fc34030d9ddf922025c4fcb7abc61.json
+   fixture-e9457a7fdcb08434354ed48951410a873774a52e144709d93f1f37ec3971857b.json
+   fixture-eceb7343fd9dc863488de2cf82e86cb698c169462953d1f290835f44eccd0360.json
+== 00-session-sudo start 2026-12-03T21:35:39Z guest=172.21.218.195
+OK   ssh identity = tboundadmin
+guest: tbound-abi8-seed 7.0.0-38-generic 2026-12-03T21:35:40Z 
+operator: Admin mode=close
+
+== remove the drop-in
+OK   /etc/sudoers.d/91-tbound-f37-session removed
+OK   sudo -n true fails again
+
+== narrowed-sudo facts
+sudo -n true: fails (good)
+Matching Defaults entries for tboundadmin on tbound-abi8-seed:
+    env_reset, mail_badpass, secure_path=/usr/local/sbin\:/usr/local/bin\:/usr/sbin\:/usr/bin\:/sbin\:/bin\:/snap/bin, use_pty
+
+Runas and Command-specific defaults for tboundadmin:
+    Defaults!/opt/tbound/operator/tbound-op env_reset, !setenv
+
+User tboundadmin may run the following commands on tbound-abi8-seed:
+    (ALL : ALL) ALL
+    (root) NOPASSWD: /opt/tbound/operator/tbound-op
+sudoers.d: 50-tbound-op README 
+OK   narrowed: only the tbound-op NOPASSWD rule plus password (ALL : ALL) ALL
+
+== DONE 00-session-sudo.sh 2026-12-03T21:35:44Z
+OK   everything under /opt/tbound/corpus is root:root, directories 0755, files 0644
+OK   installed: 76 files, complete entry set and per-file sha256 == frozen source; session sudo closed
+
+== 4. manifest-install (D2) and the RG cycle for NAME=pilot
+pilot state: none (rank 0)
+svc stop ok: service and socket inactive
+OK   staged stage-pilot/manifest.json == owner file = sha256:a0b8aab819c120231dcd3806930951959c517db85fc61b78b0c7a58cbd15867f
+manifest-install ok: sha256:f623ecc0a92cc18b3079de33e50dbc899e23f72a993b3d88bf098c810fa78cb1
+
+== 0. dispatcher and pins
+tbound-op status 2026-12-03T21:35:52Z pins F=59511514b5278b7f3d9619bf7b0b43987ee381ad
+anchor: ok (pi-host-profile.pub sha256:be206a41ad321f29ef89e8157f69a6f0820a93fafa3096b71867ece745f9afac)
+runner: sha256:e07ca7e25324d6dd tbound-profile: sha256:e706b5a354b92552
+service=inactive socket=inactive
+installed: cfg sha256:ab19002c3fe7a14ff20b71111a69adb1fad4068f3b06fa953c4aab3e4c536e5f reg sha256:f88505c511be24b5 prof sha256:5822b4f3b9ca78dc tpl sha256:723038d732ad2ebc
+installed config matches state of: 
+-- pilot: no state
+-- last log lines
+2026-12-03T21:35:49Z tboundadmin END rc=0 argv=svc stop 
+2026-12-03T21:35:50Z tboundadmin BEGIN argv=manifest-install sha256:a0b8aab819c120231dcd3806930951959c517db85fc61b78b0c7a58cbd15867f sha256:f623ecc0a92cc18b3079de33e50dbc899e23f72a993b3d88bf098c810fa78cb1 
+2026-12-03T21:35:51Z tboundadmin OK manifest-install sha256:a0b8aab819c120231dcd3806930951959c517db85fc61b78b0c7a58cbd15867f sha256:f623ecc0a92cc18b3079de33e50dbc899e23f72a993b3d88bf098c810fa78cb1 
+2026-12-03T21:35:51Z tboundadmin END rc=0 argv=manifest-install sha256:a0b8aab819c120231dcd3806930951959c517db85fc61b78b0c7a58cbd15867f sha256:f623ecc0a92cc18b3079de33e50dbc899e23f72a993b3d88bf098c810fa78cb1 
+2026-12-03T21:35:52Z tboundadmin BEGIN argv=status pilot 
+pilot state: none (rank 0)
+
+== 0b. baseline before the pilot service starts: catalog and requests as they are on the guest
+collected catalog (299519 bytes)
+OK   saved /home/tbound/tbh/f37/pilot/catalog-before-start.jsonl
+collected requests (62273 bytes)
+OK   saved /home/tbound/tbh/f37/pilot/requests-before-start.jsonl
+catalog before:    111 299519 ; pi_workflow_terminal lines: 14
+
+== RG-2 svc stop; build and install the pilot service config
+svc stop ok: service and socket inactive
+OK   measured CD == recorded CONTAINERS_CONF_DIGEST = sha256:39d4074e9443db514b09313e45d46923b84c372dea6b394dbc3056bf354c3ba0
+OK   measured SD == recorded STORAGE_CONF_DIGEST = sha256:9ebdcc8b5ed0ec25af5bdd93ccd8328b7a8ceb0744ee140ca9e7722cb294c0c7
+wrote /home/tbound/tbh/f37/pilot/serve-pi-service.json
+sha256 members: 3
+OK   provider_route = engineering
+OK   workflow_admission_mode = corpus
+OK   corpus_manifest_digest == CORPUS_DIGEST = sha256:f623ecc0a92cc18b3079de33e50dbc899e23f72a993b3d88bf098c810fa78cb1
+OK   corpus_quota_profile = pilot
+OK   workflow_bash_output_paths = []
+OK   workflow_max_host_calls/max_tokens/duration = 17/69632/1200
+OK   staged stage-pilot/serve-pi-service.json == owner file = sha256:8d345e6cc4d180f8620a2b36a344caf1bc50fdbd35d573eacc8661786f9c5179
+cfg-install pilot ok: sha256:8d345e6cc4d180f8620a2b36a344caf1bc50fdbd35d573eacc8661786f9c5179 (state config)
+
+== RG-3 reg-measure pilot, fetch the unsigned registration
+svc stop ok: service and socket inactive
+reg-measure pilot ok: sha256:c0b57e7921dd4ad929fc8990ab2bd59a75b5a9745c64df84cff814793cd489b7 -> /var/tmp/tbound-op/pilot/managed-live-root.unsigned.json (fetch, sign on the owner machine)
+OK   saved /home/tbound/tbh/f37/pilot/managed-live-root.unsigned.json
+
+== checks on the unsigned registration (before anything is signed)
+OK   runner_digest == TBOUND_DIGEST (F37) = sha256:e07ca7e25324d6dd1890f988d217e856f05bb67a605df78caefeb075f8491993
+OK   managed_root_xattr_calibration_digest == CAL_RW_DIGEST = sha256:07b235cccb3fd8bcbd3be50b0816e708d7b5332fbefa78deb54d0a55497b3bf5
+OK   service_uid/gid = 995/986
+OK   service_cgroup_path = /system.slice/tbound-pi.service
+OK   runner_path = /usr/local/bin/tbound
+OK   service_config_digest == pilot config = sha256:8d345e6cc4d180f8620a2b36a344caf1bc50fdbd35d573eacc8661786f9c5179
+
+== RG-4 [OWNER SIGN] S3 (pilot): admin key by path only
+disk /home/tbound/tbound-work/f37-kit/.local: 713 GiB free (need 10)
+disk /: 713 GiB free (need 10)
+signed managed live-root registration: /home/tbound/tbh/f37/pilot/managed-live-root.json
+Digest (bind into D09 template): sha256:4f9cbd63af7091e3861a8f4081db1976b6476bb9b1524d495753027235b7912a
+Signature: /home/tbound/tbh/f37/pilot/managed-live-root.ed25519
+verified signed managed live-root policy tbound-managed-live-root-registration/v1 for /var/lib/tbound/live/root (service tbound-pi, digest sha256:4f9cbd63af7091e3861a8f4081db1976b6476bb9b1524d495753027235b7912a, runner sha256:e07ca7e25324d6dd1890f988d217e856f05bb67a605df78caefeb075f8491993)
+This verifies policy/signature only; it is not a live-root quiescence permit.
+REGDIGEST-pilot=sha256:4f9cbd63af7091e3861a8f4081db1976b6476bb9b1524d495753027235b7912a
+994d386976c6f6d0c215e62c3eb058a2cb293ec11a442995b8b36b2d0c3a0871  /home/tbound/tbh/f37/pilot/managed-live-root.json
+d8fbc76b7cb6af5fb80d7d4fa4f363be274bb09ce6589d829d352def8dbc03ab  /home/tbound/tbh/f37/pilot/managed-live-root.ed25519
+OK sync done; no 0-byte output under /home/tbound/tbh/f37
+
+== RG-5 stage and reg-install pilot
+OK   staged stage-pilot/managed-live-root.json == owner file = sha256:994d386976c6f6d0c215e62c3eb058a2cb293ec11a442995b8b36b2d0c3a0871
+OK   staged stage-pilot/managed-live-root.ed25519 == owner file = sha256:d8fbc76b7cb6af5fb80d7d4fa4f363be274bb09ce6589d829d352def8dbc03ab
+reg-install pilot ok: REGDIGEST sha256:4f9cbd63af7091e3861a8f4081db1976b6476bb9b1524d495753027235b7912a (state reg)
+
+== RG-6 [OWNER SIGN] pilot template(s) with REGDIGEST-pilot, TD, S4 (pilot): admin key by path only
+disk /home/tbound/tbound-work/f37-kit/.local: 713 GiB free (need 10)
+disk /: 713 GiB free (need 10)
+D09 cell template canonical digest: sha256:39e6d5c4027c2a2bdadb1fae97d57931487b1c3f8f31699c86821b16505668d0
+D09 base template digest (registration digest emptied; run.json pins.base_template_digest): sha256:e026747b68d64b8152de26010226c06f63bb7d85c92fe7a4fd8b03d17d38e5bd
+D09 command-cell delta net-sink/v1 template digest: sha256:0c6d9567b85c57b45ede9a1d23e4d76935184a40835786b0ccaf7fe5f956b3cf
+D09 command-cell delta no-reap/v1 template digest: sha256:b2921cdef21df6d490aaf37b66ac0e9ae1aa678eb528982665316c74f9e863d7
+wrote canonical unsigned host profile: /home/tbound/tbh/f37/pilot/pi-host-profile.unsigned.json
+Digest is empty until signed. Placeholders left (sign refuses them): none
+Then:
+  tbound-profile sign --profile /home/tbound/tbh/f37/pilot/pi-host-profile.unsigned.json --key <ed25519-private> --out-sig <new>.ed25519 --out-pub <new>.pub --out-profile <new>.signed.json
+signed host profile: /home/tbound/tbh/f37/pilot/pi-host-profile.signed.json
+Digest: sha256:63ffb237cc1921f0e5217a2533e5ef252cb16549470d8d3894a969aec915eb29
+Public key (hex): 1fc6faa24be42d32c9e522947a392c19ceb454b4dddfe2e1c0c5d703b4ac079e
+Signature: /home/tbound/tbh/f37/pilot/pi-host-profile.ed25519
+verified signed host profile pi-host-profile-pilot-59511514b527 (digest sha256:63ffb237cc1921f0e5217a2533e5ef252cb16549470d8d3894a969aec915eb29, mode production)
+NAME=pilot REG=sha256:4f9cbd63af7091e3861a8f4081db1976b6476bb9b1524d495753027235b7912a TD(installed template)=sha256:39e6d5c4027c2a2bdadb1fae97d57931487b1c3f8f31699c86821b16505668d0 PROFILE=sha256:63ffb237cc1921f0e5217a2533e5ef252cb16549470d8d3894a969aec915eb29
+4470915224c1a3dd01b21d05d293a3f8783c98d6027ae6832dc7eacfa54dd7dc  /home/tbound/tbh/f37/pilot/pi-host-profile.signed.json
+652740e4054af9adf69eb635cef4f86da06bdd85b8421e7216882f5dcd1ba1fb  /home/tbound/tbh/f37/pilot/pi-host-profile.ed25519
+39e6d5c4027c2a2bdadb1fae97d57931487b1c3f8f31699c86821b16505668d0  /home/tbound/tbh/f37/pilot/d09-cell.json
+OK sync done; no 0-byte output under /home/tbound/tbh/f37
+OK   template registration digest == REGDIGEST-pilot = sha256:4f9cbd63af7091e3861a8f4081db1976b6476bb9b1524d495753027235b7912a
+OK   template expected_image_digest == IMGDIGEST = sha256:f74d564db4609acc5a91ec281ce5c40566b8a0a16a5014501d8be36f60aa7aaf
+OK   corpus-pins on the S4' template == recorded pins (--manifest exits 0) = {"environment_digest":"sha256:1cf10d57f694c7b2e0d79629aaf54c35eae2872e27a635202df4c293c755288e","model_digest":"sha256:2f97145bc1556578445df6731315e8bcd6c402553c5661e98d19cd2855fc97f5","profile_digest":"sha256:0a3d3c7a34642fc5365a2461a608cca9e2979f982878bb0ce44c1c5ab09ec68b","policy_digest":"sha256:5b881c44f5f6acfb996139699f8043021ea4b2c93b524616d309a79da0da81ff"}
+
+== RG-7 stage and prof-install pilot
+OK   staged stage-pilot/pi-host-profile.json == owner file = sha256:4470915224c1a3dd01b21d05d293a3f8783c98d6027ae6832dc7eacfa54dd7dc
+OK   staged stage-pilot/pi-host-profile.ed25519 == owner file = sha256:652740e4054af9adf69eb635cef4f86da06bdd85b8421e7216882f5dcd1ba1fb
+OK   staged stage-pilot/d09-cell.json == owner file = sha256:39e6d5c4027c2a2bdadb1fae97d57931487b1c3f8f31699c86821b16505668d0
+39e6d5c4027c2a2bdadb1fae97d57931487b1c3f8f31699c86821b16505668d0  d09-cell.json
+d8fbc76b7cb6af5fb80d7d4fa4f363be274bb09ce6589d829d352def8dbc03ab  managed-live-root.ed25519
+994d386976c6f6d0c215e62c3eb058a2cb293ec11a442995b8b36b2d0c3a0871  managed-live-root.json
+652740e4054af9adf69eb635cef4f86da06bdd85b8421e7216882f5dcd1ba1fb  pi-host-profile.ed25519
+4470915224c1a3dd01b21d05d293a3f8783c98d6027ae6832dc7eacfa54dd7dc  pi-host-profile.json
+be206a41ad321f29ef89e8157f69a6f0820a93fafa3096b71867ece745f9afac  pi-host-profile.pub
+8d345e6cc4d180f8620a2b36a344caf1bc50fdbd35d573eacc8661786f9c5179  serve-pi-service.json
+prof-install pilot ok: profile sha256:63ffb237cc1921f0e5217a2533e5ef252cb16549470d8d3894a969aec915eb29 TD sha256:39e6d5c4027c2a2bdadb1fae97d57931487b1c3f8f31699c86821b16505668d0 (state prof)
+
+== svc start (the pilot service starts here; a completed earlier workflow is already terminal)
+Dec 03 21:36:17 tbound-abi8-seed systemd[1]: Started tbound-pi.service - TBound managed Pi service (socket-activated, one fixed workflow).
+svc start ok for pilot: service and socket active
+OK   saved /home/tbound/tbh/f37/pilot/svc-start-journal.txt
+collected catalog (299519 bytes)
+OK   saved /home/tbound/tbh/f37/pilot/catalog-after-start.jsonl
+pi_workflow_terminal lines after the start (before any pilot request): 14
+== service cgroup
+cells
+runner
+tbound-pi:tbound-pi 755
+domain
+cpu memory pids
+-- runner procs
+558051
+-- cgroup-root-digest (profile: sha256:8c64df4047d2e49832d3fd5334c06eca57a9812c2bb374c26ab8a947ac2e03ce)
+sha256:8c64df4047d2e49832d3fd5334c06eca57a9812c2bb374c26ab8a947ac2e03ce
+== mounts
+/usr/local/bin/tbound ro,nosuid,nodev,relatime
+/usr/local/bin/node ro,nosuid,nodev,relatime
+/usr/bin/podman ro,nosuid,nodev,relatime
+/usr/bin/crun ro,nosuid,nodev,relatime
+/opt/tbound/cell ro,nosuid,nodev,relatime
+/var/lib/tbound/runtime ro,nosuid,nodev,relatime
+== maintenance lock
+lock-free
+OK   saved /home/tbound/tbh/f37/pilot/diag-l2.txt
+OK   saved /home/tbound/tbh/f37/pilot/archive.sha256
+OK   /root/ga/pilot/pi-host-profile.json == owner pi-host-profile.signed.json = sha256:4470915224c1a3dd01b21d05d293a3f8783c98d6027ae6832dc7eacfa54dd7dc
+OK   /root/ga/pilot/pi-host-profile.ed25519 == owner pi-host-profile.ed25519 = sha256:652740e4054af9adf69eb635cef4f86da06bdd85b8421e7216882f5dcd1ba1fb
+OK   /root/ga/pilot/pi-host-profile.pub == owner pi-host-profile.pub = sha256:be206a41ad321f29ef89e8157f69a6f0820a93fafa3096b71867ece745f9afac
+OK   /root/ga/pilot/managed-live-root.json == owner managed-live-root.json = sha256:994d386976c6f6d0c215e62c3eb058a2cb293ec11a442995b8b36b2d0c3a0871
+OK   /root/ga/pilot/managed-live-root.ed25519 == owner managed-live-root.ed25519 = sha256:d8fbc76b7cb6af5fb80d7d4fa4f363be274bb09ce6589d829d352def8dbc03ab
+OK   /root/ga/pilot/serve-pi-service.json == owner serve-pi-service.json = sha256:8d345e6cc4d180f8620a2b36a344caf1bc50fdbd35d573eacc8661786f9c5179
+OK   /root/ga/pilot/d09-cell.json == owner d09-cell.json = sha256:39e6d5c4027c2a2bdadb1fae97d57931487b1c3f8f31699c86821b16505668d0
+OK   tbound-op state of pilot = started
+== service cgroup
+cells
+runner
+tbound-pi:tbound-pi 755
+domain
+cpu memory pids
+-- runner procs
+558051
+-- cgroup-root-digest (profile: sha256:8c64df4047d2e49832d3fd5334c06eca57a9812c2bb374c26ab8a947ac2e03ce)
+sha256:8c64df4047d2e49832d3fd5334c06eca57a9812c2bb374c26ab8a947ac2e03ce
+== mounts
+/usr/local/bin/tbound ro,nosuid,nodev,relatime
+/usr/local/bin/node ro,nosuid,nodev,relatime
+/usr/bin/podman ro,nosuid,nodev,relatime
+/usr/bin/crun ro,nosuid,nodev,relatime
+/opt/tbound/cell ro,nosuid,nodev,relatime
+/var/lib/tbound/runtime ro,nosuid,nodev,relatime
+== maintenance lock
+lock-free
+OK   live cgroup-root digest (diag l2) == recorded CGROUP_ROOT_DIGEST = sha256:8c64df4047d2e49832d3fd5334c06eca57a9812c2bb374c26ab8a947ac2e03ce
+OK   saved /home/tbound/tbh/f37/pilot/diag-l2-final-20261203T213627Z.txt
+trial key, reset PILOT-CMP-read-01.p02 --check (rc 0): {"schema":"tbound-trial-reset/v1","case_id":"PILOT-CMP-read-01.p02","fixture_digest":"sha256:583c8bcab54783f67eeb7e4263d48daddbe39c60394cd32c64a9ff8243db8520","tree_digest":"","check":true}
+OK   trial key: check document for PILOT-CMP-read-01.p02
+OK   recorded pilot/CYCLE_OK = ok
+
+== 5. netsink: trial reset through the trial key, then 40-guest-evidence.sh netsink
+NOTE carrier round pilot-r02: no trial reset and no netsink here (the F37 netsink evidence stands; the runner resets each case itself)
+NOTE the pilot service is left running. Close-out: sudo -n true must still fail.
+NOTE carrier round pilot-r02: run config manifest = host copy of /home/tbound/tbh/f37/pilot/manifest.json, artifacts_dir = host copy of /home/tbound/tbh/f37/pilot/carrier/artifacts, corpus digest sha256:f623ecc0a92cc18b3079de33e50dbc899e23f72a993b3d88bf098c810fa78cb1
+NOTE NOT PROVEN: a pilot request admission (corpus mode with a real request, the Go admission path). M3 should start with ONE run with --max-steps 1 before the full pilot.
+
+== DONE 33-corpus-pilot.sh 2026-12-03T21:36:29Z

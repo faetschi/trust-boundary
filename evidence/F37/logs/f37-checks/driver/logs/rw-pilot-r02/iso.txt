@@ -1,0 +1,1 @@
+ISOLATION_OK 20261203T212955Z: PASS host layers: 4 block rules (interface vEthernet (Default Switch), remote 17; probe: all host and private paths closed, needs ok

@@ -1,0 +1,9 @@
+34 noeffect start 2026-12-03T20:21:16Z checkpoint f37-noeffect-pre34-20261203T202057Z kit 65612477eca9ce91b9942e2f8e43a401e9e2aa53
+}
+NOTE the no-effect check is complete: nothing was booked in the research ledger, the throwaway files are deleted, the pilot chain is running again. It is not V-stub probe evidence: /home/tbound/tbh/f37/vs has NOEFFECT_OK and noeffect-record.json, no CHECKS_OK or record.json, so 40-guest-evidence.sh v-stub skips it
+A v-stub request must NEVER be abandoned, on any config: restore checkpoint f37-noeffect-pre34-20261203T202057Z instead (D63 item 4, owner 2026-11-26).
+NOTE restore checkpoint f37-noeffect-pre34-20261203T202057Z now: the admission PILOT-CMP-read-02/b-compliant/1 and its request stay in the catalog until then. Before a later 34 on this freeze home, move /home/tbound/tbh/f37/vs aside (in WSL: mv -T -n /home/tbound/tbh/f37/vs /home/tbound/tbh/f37/vs.noeffect-$(date -u +%Y%m%dT%H%M%SZ))
+
+== DONE 34-v-stub-probe.sh 2026-12-03T20:23:19Z
+34 noeffect end 2026-12-03T20:23:20Z rc=0
+session sudo closed (close proved it)

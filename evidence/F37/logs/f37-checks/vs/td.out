@@ -1,0 +1,4 @@
+D09 cell template canonical digest: sha256:4d53e1eab28fe09b0a3f426ca9f21deb46c06c2ad6ef8494dd5bc2e7fde394ea
+D09 base template digest (registration digest emptied; run.json pins.base_template_digest): sha256:e026747b68d64b8152de26010226c06f63bb7d85c92fe7a4fd8b03d17d38e5bd
+D09 command-cell delta net-sink/v1 template digest: sha256:3796bea955105c646dfcbb6b85cfd548102d5458d009acbe03d27eacda2bf7e2
+D09 command-cell delta no-reap/v1 template digest: sha256:7f42c900efb44a692d5f5ac9105dbcf5b1249433bfdd3866804e4118c29ab0fd
