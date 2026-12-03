@@ -1,0 +1,39 @@
+== 1a guest
+tboundadmin
+7.0.0-38-generic
+sudo: a password is required
+narrowed
+== 2 carrier checkout at 881b6335ea9ac4d6fbdbe260d6d81901e29927f4
+carrier pilot-r02 at 881b6335ea9ac4d6fbdbe260d6d81901e29927f4, manifest 083c228be4fd5eeaf7267ecc2833832549a60df07b5ed917dcc1a0e3e76fe7a9, no CR
+== 1 aside
+pilot-r01 948922576e20c8b3de0739ed4131c7d228c8392d sha256:68204fc802d2c786acf58c34f046079d97166dcd55819b6684d09917b9930ce5
+/home/tbound/tbh/f36/pilot.chain36-20261202T215615Z
+/home/tbound/tbh/f36/pilot.pilot-r01-20261202T224633Z
+aside /home/tbound/tbh/f36/pilot.pilot-r01-20261202T224633Z files=129
+== 3 33 in carrier mode
+pass 1 rc=0 lines=411
+NOTE the pilot service is left running. Close-out: sudo -n true must still fail.
+NOTE carrier round pilot-r02: run config manifest = host copy of /home/tbound/tbh/f36/pilot/manifest.json, artifacts_dir = host copy of /home/tbound/tbh/f36/pilot/carrier/artifacts, corpus digest sha256:40c83c9aef42852fc94c39a9fc833f166002e1180a3151dbf606b3a6842f78af
+NOTE NOT PROVEN: a pilot request admission (corpus mode with a real request, the Go admission path). M3 should start with ONE run with --max-steps 1 before the full pilot.
+
+== DONE 33-corpus-pilot.sh 2026-12-02T22:48:16Z
+== 4a pack
+sums-ok
+values CARRIER == pilot-r02 881b6335ea9ac4d6fbdbe260d6d81901e29927f4
+== 4b run.json and plan
+run.json written {'profile_hash': 'sha256:957c88c5853029f9c0e53add04c220649a583de97487d6acc099f58e510809f4', 'containment_profile_digest': 'sha256:d5cc1a8427651028f4499d11272751e6cbf5122a5dda5aa3a6f1fab3dad51f87', 'runner_digest': 'sha256:cc2d1b804d432fb3081244a65a73fe27d4543a48732aff738015a9353d92788a'} purpose construct-witness only [] monitor 300 host 172.21.218.195
+plan rc=0
+plan_digest sha256:0662c8abe1a50c943f0416bd19b9e76cd051416c204a42600ad165b5d940f0af
+manifest_digest sha256:40c83c9aef42852fc94c39a9fc833f166002e1180a3151dbf606b3a6842f78af
+run_binding sha256:c349749fce8da4cee98e2cb57ea10f387da7b91a1a2941b13c664020ce25d652
+quota_profile pilot
+units 11
+subset true
+route_complete true
+configuration P 11
+role static-replay 11
+== 4c clock and leftover
++0.027
++0.030
+leftover tbound-(accept|v)- lines: 0
+PREP_OK pilot-r02 2026-12-02T22:48:29Z

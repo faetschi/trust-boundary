@@ -1,0 +1,10 @@
+80b0a342822a935521a25b3be4036a53964a82c42185ed54d8e6fcfbc4d8becc  /home/tbound/tbound-work/g39.tar
+BLOBS checked=5347 mismatched=0 extra_files=0
+GATE_TOOL kf19 == candidate tree
+meta load=0.07 0.02 0.00 start=2026-12-01T17:08:15Z
+GATE_RC=1 end=2026-12-01T17:42:34Z
+TEST_RC=1
+boot f1c72d5c-3eba-48aa-9c07-3094236a787d 2026-12-01T17:42:34Z
+FAIL tbound/supervisor/cmd/tbound-run TestCommandAndItsImportsAreNotLinuxOnly
+tests {'pass': 8037, 'skip': 52, 'fail': 1} packages {'skip': 4, 'pass': 58, 'fail': 1}
+EXIT=0 

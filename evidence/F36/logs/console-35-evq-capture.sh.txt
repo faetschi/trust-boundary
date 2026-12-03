@@ -1,0 +1,27 @@
+disk /home/tbound/tbound-work/f36-src/.local: 721 GiB free (need 10)
+disk /: 721 GiB free (need 10)
+== 35-evq-capture start 2026-12-02T18:38:05Z as tbound freeze=F36
+commit 3a2da8a46bd1ac1df5f38298de479d91f3a70695
+git_tree f3533fb8d6d7b715ffa95a16c4ad14f00002cf26
+archive_tree_digest sha256:b24dd55a8140ab64950f422affe97dae9a9f350ad1e9d74d2c1d1c2af0ab7ab6
+archive_files 5352
+go go version go1.27.1 linux/amd64
+argv go test -race -count=1 -timeout 40m -json ./...
+packages 63
+exit_status 0
+test_json_sha256 sha256:80f042b86ae760d7afdf5461e56df5d021e4be38edb2d146e678114bc1a8b0f2
+capture_sha256 sha256:7e4348fcc1bc589df95238ab3f2cae8ecdfc31b3239324e8eac6aa6d1cf48df9
+guest_test_binary tbound/supervisor/cmd/tbound-cell-entrypoint sha256:eb3bfc41133c4b1b301c644f5b04e98fd2857fcde9bc8cc3a52c7a2ab8639602
+guest_test_binary tbound/supervisor/internal/procoracle sha256:78f7db4232de053b34febba31274f3c4ce9e4a4c9eb784878db457d4d222f870
+exit=0
+OK sync done; no 0-byte output under /home/tbound/tbh/f36 nor in: /home/tbound/tbh/cf36/capture.json /home/tbound/tbh/cf36/go-test.json /home/tbound/tbh/cf36/guest-tests/procoracle.test /home/tbound/tbh/cf36/guest-tests/tbound-cell-entrypoint.test
+OK capture commit = 3a2da8a46bd1ac1df5f38298de479d91f3a70695
+OK capture archive_tree_digest == SRC_DIGEST = sha256:b24dd55a8140ab64950f422affe97dae9a9f350ad1e9d74d2c1d1c2af0ab7ab6
+OK capture exit_status = 0
+OK guest-tests/procoracle.test sha256 == test_binaries = sha256:78f7db4232de053b34febba31274f3c4ce9e4a4c9eb784878db457d4d222f870
+OK guest-tests/tbound-cell-entrypoint.test sha256 == test_binaries = sha256:eb3bfc41133c4b1b301c644f5b04e98fd2857fcde9bc8cc3a52c7a2ab8639602
+TEST_PROCORACLE: sha256:78f7db4232de053b34febba31274f3c4ce9e4a4c9eb784878db457d4d222f870  (NEW; F23 was sha256:72274bf50b9977652d540999940fc9791444ed675302cb9f609c703aad5a86b9)
+TEST_ENTRYPOINT: sha256:eb3bfc41133c4b1b301c644f5b04e98fd2857fcde9bc8cc3a52c7a2ab8639602  (NEW; F23 was sha256:e29b6f8b22e3c38a01274b628bf24a239b116648a00f2c32d994b8a854a5f4d6)
+capture_sha256 file digest: sha256:7e4348fcc1bc589df95238ab3f2cae8ecdfc31b3239324e8eac6aa6d1cf48df9
+OK sync done; no 0-byte output under /home/tbound/tbh/f36 nor in: /home/tbound/tbh/cf36/capture.json /home/tbound/tbh/cf36/go-test.json /home/tbound/tbh/cf36/guest-tests/procoracle.test /home/tbound/tbh/cf36/guest-tests/tbound-cell-entrypoint.test
+== DONE 35-evq-capture: /home/tbound/tbh/cf36

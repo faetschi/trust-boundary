@@ -1,0 +1,3 @@
+index 0 step trajectory|C: task None, e01 True, route True, evidence_loss none, tokens 2229/161, tool calls 1, retries 0
+ledger: 4 new records {'reserve': 2, 'settle': 2}; units 2 (research-call 2); states ['settled']
+UNIT_OK

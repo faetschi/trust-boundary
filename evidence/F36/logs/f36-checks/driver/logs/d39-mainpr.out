@@ -1,0 +1,10 @@
+== d39 mainpr 2026-12-02T17:27:48Z
+plain merge tree 89aa86673e1bfa4aa05697aae1a164550813b039 = GT + corpus/third (334 paths); the build commit drops them
+remote: 
+remote: Create a pull request for 'f36/dev-into-main' on GitHub by visiting:        
+remote:      https://github.com/faetschi/trust-boundary/pull/new/f36/dev-into-main        
+remote: 
+To https://github.com/faetschi/trust-boundary.git
+ * [new branch]        df9dec8c2f241ab07a6e3828010cd78d8afdc102 -> f36/dev-into-main
+https://github.com/faetschi/trust-boundary/pull/333
+OK mainpr: head df9dec8c2f241ab07a6e3828010cd78d8afdc102 tree f3533fb8d6d7b715ffa95a16c4ad14f00002cf26, parents 9de59a98eb149c50d915b9c4b61550ba5595cc75 1d573df766129b84e21fdb9305e7e2c54e629586

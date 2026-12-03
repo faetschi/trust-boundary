@@ -1,0 +1,1 @@
+ISOLATION_OK 20261129T231943Z: PASS host layers: 4 block rules, 6 ACL entries (Allow 172.29.48.1); probe: all host and private paths closed, needs ok

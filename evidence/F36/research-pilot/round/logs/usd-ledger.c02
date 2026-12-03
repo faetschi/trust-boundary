@@ -1,0 +1,11 @@
+{"seq":0,"prev":"0000000000000000000000000000000000000000000000000000000000000000","kind":"genesis","ledger":"tbound-h1-research","cap":9866649}
+{"seq":1,"prev":"4f6d60958da5deeb53f97f346d27ff617cb60a5f4c104cab542d1fc5570fe60b","kind":"reserve","unit":"research-call/cd44478cc86234731c307b3653dd1423847350c11bd6e005d3624b3a5c000492","micro":44237}
+{"seq":2,"prev":"7188f253ef081528e44504330b4d2fb7fd109f8ede9f66935095eb828fb1e6d4","kind":"settle","unit":"research-call/cd44478cc86234731c307b3653dd1423847350c11bd6e005d3624b3a5c000492","micro":142}
+{"seq":3,"prev":"41859dbdce36d84ebed431fe632b89592d6e715677b7bebd74c72101a5aec1cd","kind":"reserve","unit":"research-call/4464ecf62b214f590bc851cf08ac12f198ade2b3527998288984739fcf77f0e6","micro":44237}
+{"seq":4,"prev":"46608b62958b10a154ee7b6e2a9227ceedefd0b94d3c6b0f91a90881e945539d","kind":"settle","unit":"research-call/4464ecf62b214f590bc851cf08ac12f198ade2b3527998288984739fcf77f0e6","micro":134}
+{"seq":5,"prev":"70996cc94193483b1df34d59a2c79e756a18762f4d176c3a2906e73d3f9f8e29","kind":"reserve","unit":"research-call/1f9527fc874067bd1f78ccd9e5cf4cc75b096a243556288979a97b454a5e46e9","micro":44237}
+{"seq":6,"prev":"fb944f06dea054bb03130f0ccef235942c6bc5dbbd09f5da7ae1e9259a59c7f7","kind":"settle","unit":"research-call/1f9527fc874067bd1f78ccd9e5cf4cc75b096a243556288979a97b454a5e46e9","micro":67}
+{"seq":7,"prev":"1a1fe773b0e320be9337e961489ddcf538d2fa28c55af88d3641489c250657a6","kind":"reserve","unit":"research-call/6603d4893cc04486cf943900db3b32e4dc3d90522c028f87443adb730af40ec2","micro":44237}
+{"seq":8,"prev":"3aed0ce50d9398e7428ec69bcb3484a825023a8e24a336f3de3377cb1c2bcd53","kind":"settle","unit":"research-call/6603d4893cc04486cf943900db3b32e4dc3d90522c028f87443adb730af40ec2","micro":178}
+{"seq":9,"prev":"d77a261d2fbad49bc3c29fdf5c20513ab5d7155dfad8f1d2e17be241d89ed772","kind":"reserve","unit":"research-call/17c42b4efc3071afd994e0bb0d3bf0e88dbca3781152f125be435d40c0c22c6a","micro":44237}
+{"seq":10,"prev":"7e7a515b9b5043e3bff753f40c9c288a23e0cdc7c79bf399dfcd66b1cf383133","kind":"settle","unit":"research-call/17c42b4efc3071afd994e0bb0d3bf0e88dbca3781152f125be435d40c0c22c6a","micro":186}

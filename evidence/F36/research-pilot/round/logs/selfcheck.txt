@@ -1,0 +1,22 @@
+PASS  clean: abandoned outage, exactly its 3 failed attempts                   rp-eval   accepted  REPORT: 3 failed attempts in a row, all 3 accounted
+PASS  ceiling end abandoned: units accounted, class blocking in classes.py     rp-eval   accepted  REPORT: accounted abandon tbr-4e6d794be4994343f75ea0e5eca49515 (run-budget-exhausted, task CASE-C.dev): 2 ledg
+PASS  neg: an extra uncertain unit of the abandoned request beyond its records rp-eval   refused  STOP RULE: 4 failed attempts in a row (0 accounted, 4 not)
+PASS  neg: an extra uncertain unit of no request beside an accounted abandon   rp-eval   refused  STOP RULE: 4 failed attempts in a row (3 accounted, 1 not)
+PASS  neg: abandoned on the guest, no host confirm and preview                 rp-eval   refused  STOP RULE: 3 failed attempts in a row (0 accounted, 3 not)
+PASS  neg: abandoned, the preview facts not clean (cells procs)                rp-eval   refused  STOP RULE: 3 failed attempts in a row (0 accounted, 3 not)
+PASS  neg: a clean-fact key twice in the preview (procs 0 and 1)               rp-eval   refused  STOP RULE: 3 failed attempts in a row (0 accounted, 3 not)
+PASS  neg: the ledger's failed units belong to no accounted request            rp-eval   refused  STOP RULE: 3 failed attempts in a row (0 accounted, 3 not)
+PASS  neg: an outage that is not abandoned                                     rp-eval   refused  STOP RULE: 3 failed attempts in a row (0 accounted, 3 not)
+PASS  neg: unregistered class task-outcome-unknown, proofs and digest match    rp-eval   refused  STOP RULE: 3 failed attempts in a row (0 accounted, 3 not)
+PASS  neg: tampered preview (TOKEN line changed)                               rp-eval   refused  STOP RULE: 3 failed attempts in a row (0 accounted, 3 not)
+PASS  neg: tampered preview (facts edited to clean, TOKEN kept)                rp-eval   refused  STOP RULE: 3 failed attempts in a row (0 accounted, 3 not)
+PASS  neg: tampered preview (other facts snapshot, self-consistent)            rp-eval   refused  STOP RULE: 3 failed attempts in a row (0 accounted, 3 not)
+PASS  neg: tampered confirm (wrong journal hash)                               rp-eval   refused  STOP RULE: 3 failed attempts in a row (0 accounted, 3 not)
+PASS  neg: two abandoned outages, one accounted, one without proofs            rp-eval   refused  STOP RULE: 6 failed attempts in a row (3 accounted, 3 not)
+PASS  genesis: the F36 study genesis, RP_STUDY_GENESIS_HEAD matches            rp-eval   accepted  ledger: 9 records, head 33d88dd51158c320?; requests 4 (V 4); settled 4, open 0, uncertain 0; failed (booked at
+PASS  neg genesis: the F35 study ledger, the setting names it                  rp-eval   refused  STOP RULE: ledger record 1 is the F35 study ledger's genesis: the F36 study uses a new ledger (D64 item 5 (a))
+PASS  neg genesis: the F35 study ledger, the setting names F36                 rp-eval   refused  STOP RULE: ledger record 1 is the F35 study ledger's genesis: the F36 study uses a new ledger (D64 item 5 (a))
+PASS  neg genesis: RP_STUDY_GENESIS_HEAD unset                                 rp-eval   refused  STOP RULE: ledger record 1 is not the F36 study genesis (RP_STUDY_GENESIS_HEAD, cap 9866649)
+PASS  neg genesis: RP_STUDY_GENESIS_HEAD names another ledger                  rp-eval   refused  STOP RULE: ledger record 1 is not the F36 study genesis (RP_STUDY_GENESIS_HEAD, cap 9866649)
+
+SELFCHECK_OK (research pilot set, 20 cases)

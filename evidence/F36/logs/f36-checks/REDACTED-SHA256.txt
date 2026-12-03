@@ -1,0 +1,7 @@
+# files whose host LAN and Tailscale addresses are replaced by LAN-ADDR(6) and TAILSCALE-ADDR(6) here: path, original bytes, original sha256
+f36-checks/driver/logs/iso-after-restore-1/isolation-check-20261202T190314Z.txt 674 b36b60a7a403bdcee9fd4f5a56dea16e59a0f1b7ca939f2d0cfa18f3d250474d
+f36-checks/driver/logs/iso-f36-e2e-pre34-20261202T192625Z/isolation-check-20261202T193105Z.txt 674 c50e870db564d8c97444f26f16711cf6d2955ea4a59872286f2cf63e26df52be
+f36-checks/driver/logs/iso-f36-noeffect-pre34-20261202T191832Z/isolation-check-20261202T192135Z.txt 674 db17e72c7dc93f28edd9a8c995a9084175cb4ffb23d8e29e430654c09fc97d15
+f36-checks/driver/logs/iso-pre-d39-20261202T172218Z/isolation-check-20261202T172219Z.txt 674 fdabd9de7cd4f0393bba9711bed3bdbb4e66fe21e9f708b25ff9c0197ae7161e
+f36-checks/driver/logs/rw-pilot-r01/iso/isolation-check-20261202T215124Z.txt 674 c4a7a2d52aae93dc801362489b6483c938caaedc198f5da6fc82f2c1cff9126c
+f36-checks/driver/logs/rw-pilot-r02/iso/isolation-check-20261202T224143Z.txt 674 1cfa9b9feb02661ace2675a4dd362f1591be72c56f861e59b63c4ff3d71e5f0e

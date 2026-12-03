@@ -1,0 +1,16 @@
+2026-11-29T22:12:26Z 0 idle check (up to 60 min)
+2026-11-29T22:12:27Z 0 sample 1: wsl load 0.59, go tests 0, tbound-run 0, host cpu 0%
+2026-11-29T22:14:40Z 0 sample 2: wsl load 0.27, go tests 0, tbound-run 0, host cpu 0%
+2026-11-29T22:14:40Z 0 OK: idle
+2026-11-29T22:14:40Z A setup
+2026-11-29T22:15:00Z A OK
+2026-11-29T22:15:00Z B freeze
+2026-11-29T22:42:34Z B OK: freeze start 2026-11-29T22:15:00Z load=0.40 0.41 0.47 / freeze end 2026-11-29T22:42:33Z
+2026-11-29T22:42:34Z C stub kit LF copy
+2026-11-29T22:42:37Z C OK: tree 3e700536cd8b66382cac3c29476496addf627ad1
+2026-11-29T22:42:37Z 1 iter-restore 15
+2026-11-29T22:48:08Z 1 OK: 2026-11-29T22:48:08.3788630Z isolation check after the restore: ISOLATION_OK 20261129T224319Z: PASS host layers: 4 block rules, 6 ACL entries (Allow 172.29.48.1
+2026-11-29T22:48:09Z 2 chain A
+2026-11-29T22:55:34Z STOP: chain A rc 1: expected the 33 abandon stop with a token (see chainA.out)
+2026-11-29T22:55:34Z STUBCHECK_FAIL
+EXIT=1

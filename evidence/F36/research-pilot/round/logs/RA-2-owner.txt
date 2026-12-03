@@ -1,0 +1,5 @@
+disk /home/tbound/tbound-work/f36-kit/.local: 720 GiB free (need 10)
+disk /: 720 GiB free (need 10)
+/home/tbound/tbh/f32/rr/research-profile.json: OK
+3d0eaf6411975434daffb265c7911dfc8c11745f512b63959db64d8059a2c357  /home/tbound/tbh/f36/rr/research-profile.json
+cd2e92e0c0cb8cda3e8bceb7d25dcb3499ac4587f8794ec3d895824701237ea9  /home/tbound/tbh/f36/rr/research-ledger.json

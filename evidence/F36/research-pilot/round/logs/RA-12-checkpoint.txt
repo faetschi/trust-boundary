@@ -1,0 +1,2 @@
+{"records": 471, "head_sha256": "31a174ac903fc4b0bd5c4e467583baa5ab6adfbfa08b49138e92502133e3f0c0"}
+checkpoint-1 records 1 head 4f6d60958da5deeb verified in the final ledger

@@ -1,0 +1,10 @@
+ec4d9ac14f6136986e78d8c8890837469c4a31da2f1ccb422f36ad19f5df4e8b  /home/tbound/tbound-work/g41.tar
+BLOBS checked=5352 mismatched=0 extra_files=0
+GATE_TOOL kf19 == candidate tree
+meta load=0.00 0.00 0.00 start=2026-12-02T16:46:07Z
+GATE_RC=0 end=2026-12-02T17:21:17Z
+BOUNDARY_OK
+TEST_RC=0
+boot 9486d26b-a4a6-4ddf-9df9-5b729a7d0fa8 2026-12-02T17:21:17Z
+tests {'pass': 8038, 'skip': 53} packages {'skip': 4, 'pass': 59}
+EXIT=0 

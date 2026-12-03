@@ -1,0 +1,1 @@
+iteration 16: settled 0, held 0; loop total 800212 uUSD of 3000000
