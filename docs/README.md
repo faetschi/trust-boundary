@@ -11,7 +11,8 @@ not Pi. The web chat is frozen and outside the thesis.
 
 The [product contracts](product-contracts.md) fix the first milestone's
 contracts. The [product audit of 2026-10-29](product-audit-2026-10-29.md) is the
-product debt ledger. Both are records, not current state.
+product debt ledger. The [audit of 2026-12-03](product-audit-2026-12-03.md) is the
+product backlog for after the thesis. These are records, not current state.
 
 ## Current state
 
