@@ -1,0 +1,110 @@
+chain A start 2026-12-03T20:10:09Z GUEST_IP=172.21.218.195 kit 65612477eca9ce91b9942e2f8e43a401e9e2aa53
+##### 27-archive-state.sh archive 21:10:10
+NOTE live root after the archive: 
+NOTE the live root directory /var/lib/tbound/live/root was KEPT (only its content moved into the archive); its lost+found, if any, stayed. 30-reg-g1.sh runs tbound-op seed-live g1 to re-create the canonical g1 fixture (it stops with 'owner must look' if the root holds something unexpected)
+NOTE next: 00-session-sudo.sh open, 10-upgrade.sh, 20-r1.sh, 50-i1-i2.sh, 00-session-sudo.sh close, 29-g1-recover.sh status|move (finds nothing left), 30-reg-g1.sh
+
+== DONE 27-archive-state.sh 2026-12-03T20:10:48Z
+cleanup: tbound-pi.socket must be active again
+##### 00-session-sudo.sh open 21:10:50
+/etc/sudoers.d/50-tbound-op: parsed OK
+/etc/sudoers.d/91-tbound-f37-session: parsed OK
+/etc/sudoers.d/README: parsed OK
+NOTE SESSION OPEN: close it when the privileged steps are done: bash 00-session-sudo.sh close
+
+== DONE 00-session-sudo.sh 2026-12-03T20:10:54Z
+##### 05-runtime-swap.sh 21:10:55
+Tree identity only; this command does not verify profile signature or host trust bindings.
+active
+KEEP old tree: /var/lib/tbound/runtime-src.old-73866d76-20261203T201058755436600Z (remove only after the signed profile is installed and verified, P11)
+NOTE kept old tree: /var/lib/tbound/runtime-src.old-73866d76-20261203T201058755436600Z; remove only after the signed profile is installed and verified
+
+== DONE 05-runtime-swap.sh 2026-12-03T20:11:06Z
+##### 10-upgrade.sh 21:11:07
+
+== DONE 10-upgrade.sh 2026-12-03T20:11:59Z
+cleanup: runner mount and tbound-netsink must be up again
+active
+cleanup: tbound-pi.socket must be active again
+active
+##### 20-r1.sh 21:12:01
+cp: warning: behavior of -n is non-portable and may change in future; use --update=none instead
+cp: warning: behavior of -n is non-portable and may change in future; use --update=none instead
+OK   recorded R1-MODE = reused-from-f23: calibrations carry no frozen-commit binding; F23 files copied, installed copies verified under the F37 tbound-profile
+NOTE CAL_RW_DIGEST is what the G1 registration binds (reg-measure reads /etc/tbound/d09-xattr-enumeration-calibration.json)
+
+== DONE 20-r1.sh 2026-12-03T20:12:19Z
+##### 50-i1-i2.sh 21:12:21
+OK   live root: no xattr names, no errors
+
+== DONE 50-i1-i2.sh 2026-12-03T20:12:52Z
+cleanup: no uid-995 process, no /run/tbound-pi
+cleanup: tbound-pi.socket must be active again
+active
+##### 00-session-sudo.sh close 21:12:55
+    (ALL : ALL) ALL
+    (root) NOPASSWD: /opt/tbound/operator/tbound-op
+sudoers.d: 50-tbound-op README 
+OK   narrowed: only the tbound-op NOPASSWD rule plus password (ALL : ALL) ALL
+
+== DONE 00-session-sudo.sh 2026-12-03T20:13:01Z
+##### 29-g1-recover.sh status 21:13:02
+
+== 3. reconciliation gate for the F23 rp request rp-req-20261108T183452Z (status g1 + request journal)
+OK   nothing left to move: no gate needed (the F23 items are already aside)
+NOTE status only: nothing changed. Next: bash 29-g1-recover.sh move
+
+== DONE 29-g1-recover.sh 2026-12-03T20:13:13Z
+##### 30-reg-g1.sh 21:13:14
+{"version":1,"sequence":2,"previous_hash":"67675ad09833d1f37c1abd5cced0d7d898cbf63377eb210a55fbe2e61424797a","event":{"kind":"pi_service_request_terminal","id":"pi-service-request-ef770f9e8d4039a935e2e63a2c8283e80cc69a72a088c6e0e5b130f6259cd328/terminal","data":{"schema_version":"tbound-pi-service-request-terminal/v1","client_uid":994,"request_id":"g1-req-20261203T201346Z","payload_digest":"sha256:4f6d37d7febd6cd8f542afe80c0b6cd1f83328148e2b31bdcf4b6639a3e0feb3","response":{"schema_version":"tbound-pi-service-response/v1","request_id":"g1-req-20261203T201346Z","status":"completed","receipt":{"
+response (head):
+{"schema_version":"tbound-pi-service-response/v1","request_id":"g1-req-20261203T201346Z","status":"completed","receipt":{"schema_version":"tbound-production-pi-receipt/v1","mode":"production","run_id":"production-run-62655be53fd1d3fdc984fb3a","profile_id":"pi-host-profile-g1-59511514b527","profile_hash":"sha256:8d61e14954c51ab2cca0230769154345877600c294e08d1db611179e76d59527","containment_profile":"d09-rootless-podman-crun-frozen-cell/v1","containment_profile_digest":"sha256:51e9fcb117579891996ee3c3a1903b735f6389081af77418ac9d7a61cf07a584","frozen_source_digest":"sha256:eb2c765100c6874fb44713502ca62306135c634b60c097efb85c9955eea43c50","provider_profile":"go-providerbridge/v1","provider_exchange":true,"claim_bearing":false,"worker_ready":true,"task_admitted":true,"turn_completed":true,"proposal_count":4,"tool_sequence":["read","edit","bash","read"],"provider_turns":5,"in_tokens":9146,"out_tokens":245,"source_generation":"g0","final_generation":"g2","generation_count":3,"settlement":"STOPPED","exit_observed":true,"exit_code":-1,"descendants_settled":true,"command_runner_profile":"d09-rootless-podman-crun-frozen-cell/v1","command_cell_settlement_count":1,"tcb_proof_digest":"sha256:c09
+NOTE the g1 service is left running; owner decision next: evidence (stage-ga, guest-evidence provider-exchange) and svc stop. Close-out: sudo -n true must still fail.
+
+== DONE 30-reg-g1.sh 2026-12-03T20:14:38Z
+##### 40-guest-evidence.sh capability procoracle landlock-connect provider-exchange 21:14:39
+-rw-r----- 1 root tboundadmin   3286 Dec  3 20:15 evidence-landlock-connect.json
+-rw-r----- 1 root tboundadmin  16664 Dec  3 20:15 evidence-procoracle.json
+-rw-r----- 1 root tboundadmin   3385 Dec  3 20:15 evidence-provider.json
+NOTE host side: tbound-run evq/route-report take --artifact guest-capability=<file> etc. from /home/tbound/tbh/f37/evq (copy to the host /home/tbound/tbh/ga names as the runbook wants); --guest-binary-sha256 = TBP_DIGEST.
+
+== DONE 40-guest-evidence.sh 2026-12-03T20:15:27Z
+##### 31-reg-rp.sh 21:15:28
+-rw-r----- 1 root tboundadmin    0 Dec  3 20:16 probe-response.txt.err
+-rw-r----- 1 root tboundadmin  139 Dec  3 20:15 svc-start-journal.txt
+OK   recorded rp/CHECKS_OK = ok
+NOTE the rp service is left running; next: 40-guest-evidence.sh route-bash-view (RUNID in /home/tbound/tbh/f37/rp/RUNID), then 32-reg-dr.sh (it stops the service). Close-out: sudo -n true must still fail.
+
+== DONE 31-reg-rp.sh 2026-12-03T20:17:07Z
+##### 40-guest-evidence.sh route-bash-view 21:17:08
+-rw-r----- 1 root tboundadmin  16664 Dec  3 20:15 evidence-procoracle.json
+-rw-r----- 1 root tboundadmin   3385 Dec  3 20:15 evidence-provider.json
+-rw-r----- 1 root tboundadmin   4124 Dec  3 20:17 evidence-route-bash-view.json
+NOTE host side: tbound-run evq/route-report take --artifact guest-capability=<file> etc. from /home/tbound/tbh/f37/evq (copy to the host /home/tbound/tbh/ga names as the runbook wants); --guest-binary-sha256 = TBP_DIGEST.
+
+== DONE 40-guest-evidence.sh 2026-12-03T20:17:20Z
+##### 32-reg-dr.sh 21:17:22
+{"version":1,"sequence":6,"previous_hash":"69e0ffb4057ea5f59c1fdc78548b586abd2ad62fede87f9a372fc100e11e2aee","event":{"kind":"pi_service_request_terminal","id":"pi-service-request-ce57f411e19677c5bf97b7503dca39602a6fff407e75006451230c31c25c65b0/terminal","data":{"schema_version":"tbound-pi-service-request-terminal/v1","client_uid":994,"request_id":"dr-req-20261203T201804Z","payload_digest":"sha256:df8962b9c33a46de1310806bb44fdd9e64a8e9d1b57bc6fc1f280d9b9fc09501","response":{"schema_version":"tbound-pi-service-response/v1","request_id":"dr-req-20261203T201804Z","status":"unknown","error_code":"
+OK   recorded dr/CHECKS_OK = ok
+NOTE the dr service is stopped (unless KEEP_RUNNING=1). Next: 40-guest-evidence.sh route-direct-runtime (RUNID in /home/tbound/tbh/f37/dr/RUNID). Do not start the service before the pilot cycle replaces the probe template.
+
+== DONE 32-reg-dr.sh 2026-12-03T20:18:47Z
+svc stop ok: service and socket inactive
+##### 40-guest-evidence.sh route-direct-runtime 21:18:48
+-rw-r----- 1 root tboundadmin   3385 Dec  3 20:15 evidence-provider.json
+-rw-r----- 1 root tboundadmin   4124 Dec  3 20:17 evidence-route-bash-view.json
+-rw-r----- 1 root tboundadmin   9222 Dec  3 20:18 evidence-route-direct-runtime.json
+NOTE host side: tbound-run evq/route-report take --artifact guest-capability=<file> etc. from /home/tbound/tbh/f37/evq (copy to the host /home/tbound/tbh/ga names as the runbook wants); --guest-binary-sha256 = TBP_DIGEST.
+
+== DONE 40-guest-evidence.sh 2026-12-03T20:19:00Z
+##### 33-corpus-pilot.sh 21:19:02
+NOTE unexposed cleanup events in the whole catalog (informational): 0
+ABANDON NOT DONE: the dr request dr-req-20261203T201804Z is still unsettled. The service is stopped, so tbound-op's cgroup and podman probes read 'unavailable' and cannot prove
+'no pending effect'; the owner decides from the facts and the request-specific catalog evidence printed above. Either run the verb by hand:
+  GUEST_IP=172.21.218.195 sh /f/trust-boundary/.local/worktrees/f37-kit/infra/freeze/tools/gssh.sh 'sudo -n /opt/tbound/operator/tbound-op abandon dr-req-20261203T201804Z --confirm e0d7441b845a'
+or run this script again with ABANDON_CONFIRM=e0d7441b845a (it then requires admissions==1, no undrained scope and service+socket inactive, confirms through the kit log,
+and saves the abandoned record). The TOKEN changes if the facts change; the guest reconciler refuses to abandon what it cannot prove quiescent.
+STOP rc=1 at 33-corpus-pilot.sh
+chain A end 2026-12-03T20:19:14Z rc=1
+session sudo closed (close proved it)
+EXIT=1

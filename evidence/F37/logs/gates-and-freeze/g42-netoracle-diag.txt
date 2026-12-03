@@ -1,0 +1,7 @@
+== g42 test.json (/home/tbound/gates/g42/test.json), TestConcurrentArrivalsAreAllJournaled:
+timed-out GETs: 16 of 24 goroutines; result: ('fail', 21.74)
+== diag 2026-12-03T18:50:02Z on the g42b archive (same blobs as g42): go test -race -count=30 -v -run ^TestConcurrentArrivalsAreAllJournaled$
+PASS lines: 30, FAIL lines: 0
+ok  	tbound/supervisor/internal/netoracle	13.172s
+== go test -race -count=3 ./internal/netoracle/
+package result: ok  	tbound/supervisor/internal/netoracle	10.092s; FAIL lines: 0

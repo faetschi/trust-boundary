@@ -1,0 +1,3 @@
+== d39 main 2026-12-03T17:53:43Z
+CI: 7 of 7 checks SUCCESS on 46b81da4b2e0d7990d79525574d84bac2cb58a69
+OK main: FREEZE_COMMIT 59511514b5278b7f3d9619bf7b0b43987ee381ad tree 0bda5df11db32e4511e2f3bcce7aa6995f4096c8 (PR #341); run corpus now

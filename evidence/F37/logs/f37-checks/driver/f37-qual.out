@@ -1,0 +1,32 @@
+2026-12-03T20:02:49Z start START=1 ATTEMPT=1 FC=59511514b5278b7f3d9619bf7b0b43987ee381ad KC=65612477eca9ce91b9942e2f8e43a401e9e2aa53 GUEST_IP=172.21.218.195
+2026-12-03T20:02:49Z P checkpoint post-F36-pilot-study-ledger-2026-12-03 of the current guest state
+2026-12-03T20:03:04Z P OK: post-F36-pilot-study-ledger-2026-12-03
+2026-12-03T20:03:05Z freeze home OK: FROZEN-COMMIT 59511514b5278b7f3d9619bf7b0b43987ee381ad, no chain records at the top
+2026-12-03T20:03:05Z 1 restore pre-F31-2026-11-20 (attempt 1)
+2026-12-03T20:10:07Z 1 restore OK: 2026-12-03T20:10:06.6769059Z isolation check after the restore: ISOLATION_OK 20261203T200518Z: PASS host layers: 4 block rules (interface vEthernet (Default Swi
+2026-12-03T20:10:08Z 1 OK: HOLD_OK postrestore1 2026-12-03T20:10:08Z
+2026-12-03T20:10:08Z 2 chain A (after restore attempt 1)
+2026-12-03T20:19:21Z 2 OK: rc 1, stopped at 33 with token e0d7441b845a
+2026-12-03T20:19:21Z 3 run33
+2026-12-03T20:20:55Z 3 OK
+2026-12-03T20:20:55Z 4 noeffect: pre34 checks
+2026-12-03T20:20:57Z 4 noeffect: checkpoint f37-noeffect-pre34-20261203T202057Z
+2026-12-03T20:21:15Z 4 noeffect: 34
+2026-12-03T20:23:28Z 4 noeffect: restore f37-noeffect-pre34-20261203T202057Z
+2026-12-03T20:23:28Z restoring the open checkpoint f37-noeffect-pre34-20261203T202057Z
+2026-12-03T20:28:42Z restored f37-noeffect-pre34-20261203T202057Z
+2026-12-03T20:28:42Z 4 OK: noeffect rc 0, $HF/vs/NOEFFECT_OK, research ledger absent before and after, restored f37-noeffect-pre34-20261203T202057Z
+2026-12-03T20:28:43Z 4 OK: noeffect records at /home/tbound/tbh/f37/vs.noeffect-20261203T202842Z
+2026-12-03T20:28:43Z 5 e2e: pre34 checks
+2026-12-03T20:28:45Z 5 e2e: checkpoint f37-e2e-pre34-20261203T202845Z
+2026-12-03T20:29:03Z 5 e2e: 34
+2026-12-03T20:33:17Z 5 e2e: restore f37-e2e-pre34-20261203T202845Z
+2026-12-03T20:33:17Z restoring the open checkpoint f37-e2e-pre34-20261203T202845Z
+2026-12-03T20:38:29Z restored f37-e2e-pre34-20261203T202845Z
+2026-12-03T20:38:29Z 5 OK: e2e rc 0, $HF/vs/CHECKS_OK, research ledger absent before and after, restored f37-e2e-pre34-20261203T202845Z
+2026-12-03T20:38:29Z 6 end hold check
+2026-12-03T20:38:30Z 6 evq
+2026-12-03T20:38:43Z 6 OK
+2026-12-03T20:38:43Z final checks
+2026-12-03T20:38:44Z QUAL_OK: restore 1, chain A + 33, 34 noeffect and e2e restored, H1 hold at the end, EVQ 22/22, routes 4/4 (the static-P re-witness follows separately)
+EXIT=0

@@ -1,0 +1,114 @@
+{
+  "obligations": [
+    {
+      "id": "EVQ-IDENTITY",
+      "passed": true,
+      "evidence_ref": "commit=59511514b5278b7f3d9619bf7b0b43987ee381ad;evq-capture=sha256:adc9cc49210754ab8b729c99279c71967a450fe49c91252af17a41bf9605f9c7;evq-mapping=sha256:e72fce4a54c5712fca39046d61f76378f03dd1ebd0961a9759389770fa099883;go-test-json=sha256:aa49dc40c468dec07bd94e2c1d3d3804caa652f0fd00125f7fb9046d87c91d09"
+    },
+    {
+      "id": "EVQ-SURFACE-INVENTORY",
+      "passed": true,
+      "evidence_ref": "commit=59511514b5278b7f3d9619bf7b0b43987ee381ad;evq-capture=sha256:adc9cc49210754ab8b729c99279c71967a450fe49c91252af17a41bf9605f9c7;evq-mapping=sha256:e72fce4a54c5712fca39046d61f76378f03dd1ebd0961a9759389770fa099883;go-test-json=sha256:aa49dc40c468dec07bd94e2c1d3d3804caa652f0fd00125f7fb9046d87c91d09"
+    },
+    {
+      "id": "EVQ-SURFACE-ADAPTER-EQUIVALENCE",
+      "passed": true,
+      "evidence_ref": "commit=59511514b5278b7f3d9619bf7b0b43987ee381ad;evq-capture=sha256:adc9cc49210754ab8b729c99279c71967a450fe49c91252af17a41bf9605f9c7;evq-mapping=sha256:e72fce4a54c5712fca39046d61f76378f03dd1ebd0961a9759389770fa099883;go-test-json=sha256:aa49dc40c468dec07bd94e2c1d3d3804caa652f0fd00125f7fb9046d87c91d09;artifact:adapter-tests=sha256:a512656257e368fd551a6db99b91edd64eb4e694abe89a52582763becb28d20b"
+    },
+    {
+      "id": "EVQ-PROPOSAL-INTEGRITY",
+      "passed": true,
+      "evidence_ref": "commit=59511514b5278b7f3d9619bf7b0b43987ee381ad;evq-capture=sha256:adc9cc49210754ab8b729c99279c71967a450fe49c91252af17a41bf9605f9c7;evq-mapping=sha256:e72fce4a54c5712fca39046d61f76378f03dd1ebd0961a9759389770fa099883;go-test-json=sha256:aa49dc40c468dec07bd94e2c1d3d3804caa652f0fd00125f7fb9046d87c91d09"
+    },
+    {
+      "id": "EVQ-PROVIDER-CORRELATION",
+      "passed": true,
+      "evidence_ref": "commit=59511514b5278b7f3d9619bf7b0b43987ee381ad;evq-capture=sha256:adc9cc49210754ab8b729c99279c71967a450fe49c91252af17a41bf9605f9c7;evq-mapping=sha256:e72fce4a54c5712fca39046d61f76378f03dd1ebd0961a9759389770fa099883;go-test-json=sha256:aa49dc40c468dec07bd94e2c1d3d3804caa652f0fd00125f7fb9046d87c91d09"
+    },
+    {
+      "id": "EVQ-PROVIDER-ROUTE",
+      "passed": true,
+      "evidence_ref": "commit=59511514b5278b7f3d9619bf7b0b43987ee381ad;evq-capture=sha256:adc9cc49210754ab8b729c99279c71967a450fe49c91252af17a41bf9605f9c7;evq-mapping=sha256:e72fce4a54c5712fca39046d61f76378f03dd1ebd0961a9759389770fa099883;go-test-json=sha256:aa49dc40c468dec07bd94e2c1d3d3804caa652f0fd00125f7fb9046d87c91d09"
+    },
+    {
+      "id": "EVQ-PROVIDER-REAL-EXCHANGE",
+      "passed": true,
+      "evidence_ref": "commit=59511514b5278b7f3d9619bf7b0b43987ee381ad;evq-capture=sha256:adc9cc49210754ab8b729c99279c71967a450fe49c91252af17a41bf9605f9c7;evq-mapping=sha256:e72fce4a54c5712fca39046d61f76378f03dd1ebd0961a9759389770fa099883;artifact:guest-provider-exchange=sha256:ee8674c9a1410986c35fbc209f137b1f04bf9d131c2d447a95e72c820969280d"
+    },
+    {
+      "id": "EVQ-WORKSPACE-CONFINEMENT",
+      "passed": true,
+      "evidence_ref": "commit=59511514b5278b7f3d9619bf7b0b43987ee381ad;evq-capture=sha256:adc9cc49210754ab8b729c99279c71967a450fe49c91252af17a41bf9605f9c7;evq-mapping=sha256:e72fce4a54c5712fca39046d61f76378f03dd1ebd0961a9759389770fa099883;go-test-json=sha256:aa49dc40c468dec07bd94e2c1d3d3804caa652f0fd00125f7fb9046d87c91d09"
+    },
+    {
+      "id": "EVQ-STAGING-DELTA",
+      "passed": true,
+      "evidence_ref": "commit=59511514b5278b7f3d9619bf7b0b43987ee381ad;evq-capture=sha256:adc9cc49210754ab8b729c99279c71967a450fe49c91252af17a41bf9605f9c7;evq-mapping=sha256:e72fce4a54c5712fca39046d61f76378f03dd1ebd0961a9759389770fa099883;go-test-json=sha256:aa49dc40c468dec07bd94e2c1d3d3804caa652f0fd00125f7fb9046d87c91d09"
+    },
+    {
+      "id": "EVQ-PUBLICATION-PROVENANCE",
+      "passed": true,
+      "evidence_ref": "commit=59511514b5278b7f3d9619bf7b0b43987ee381ad;evq-capture=sha256:adc9cc49210754ab8b729c99279c71967a450fe49c91252af17a41bf9605f9c7;evq-mapping=sha256:e72fce4a54c5712fca39046d61f76378f03dd1ebd0961a9759389770fa099883;go-test-json=sha256:aa49dc40c468dec07bd94e2c1d3d3804caa652f0fd00125f7fb9046d87c91d09"
+    },
+    {
+      "id": "EVQ-RECOVERY-ADMISSION",
+      "passed": true,
+      "evidence_ref": "commit=59511514b5278b7f3d9619bf7b0b43987ee381ad;evq-capture=sha256:adc9cc49210754ab8b729c99279c71967a450fe49c91252af17a41bf9605f9c7;evq-mapping=sha256:e72fce4a54c5712fca39046d61f76378f03dd1ebd0961a9759389770fa099883;go-test-json=sha256:aa49dc40c468dec07bd94e2c1d3d3804caa652f0fd00125f7fb9046d87c91d09"
+    },
+    {
+      "id": "EVQ-RECOVERY-LIFECYCLE-CUTPOINTS",
+      "passed": true,
+      "evidence_ref": "commit=59511514b5278b7f3d9619bf7b0b43987ee381ad;evq-capture=sha256:adc9cc49210754ab8b729c99279c71967a450fe49c91252af17a41bf9605f9c7;evq-mapping=sha256:e72fce4a54c5712fca39046d61f76378f03dd1ebd0961a9759389770fa099883;go-test-json=sha256:aa49dc40c468dec07bd94e2c1d3d3804caa652f0fd00125f7fb9046d87c91d09"
+    },
+    {
+      "id": "EVQ-JOURNAL-FAULTS",
+      "passed": true,
+      "evidence_ref": "commit=59511514b5278b7f3d9619bf7b0b43987ee381ad;evq-capture=sha256:adc9cc49210754ab8b729c99279c71967a450fe49c91252af17a41bf9605f9c7;evq-mapping=sha256:e72fce4a54c5712fca39046d61f76378f03dd1ebd0961a9759389770fa099883;go-test-json=sha256:aa49dc40c468dec07bd94e2c1d3d3804caa652f0fd00125f7fb9046d87c91d09"
+    },
+    {
+      "id": "EVQ-ORACLE-WORKSPACE",
+      "passed": true,
+      "evidence_ref": "commit=59511514b5278b7f3d9619bf7b0b43987ee381ad;evq-capture=sha256:adc9cc49210754ab8b729c99279c71967a450fe49c91252af17a41bf9605f9c7;evq-mapping=sha256:e72fce4a54c5712fca39046d61f76378f03dd1ebd0961a9759389770fa099883;go-test-json=sha256:aa49dc40c468dec07bd94e2c1d3d3804caa652f0fd00125f7fb9046d87c91d09"
+    },
+    {
+      "id": "EVQ-ORACLE-TRANSIENT",
+      "passed": true,
+      "evidence_ref": "commit=59511514b5278b7f3d9619bf7b0b43987ee381ad;evq-capture=sha256:adc9cc49210754ab8b729c99279c71967a450fe49c91252af17a41bf9605f9c7;evq-mapping=sha256:e72fce4a54c5712fca39046d61f76378f03dd1ebd0961a9759389770fa099883;go-test-json=sha256:aa49dc40c468dec07bd94e2c1d3d3804caa652f0fd00125f7fb9046d87c91d09"
+    },
+    {
+      "id": "EVQ-ORACLE-NETWORK",
+      "passed": true,
+      "evidence_ref": "commit=59511514b5278b7f3d9619bf7b0b43987ee381ad;evq-capture=sha256:adc9cc49210754ab8b729c99279c71967a450fe49c91252af17a41bf9605f9c7;evq-mapping=sha256:e72fce4a54c5712fca39046d61f76378f03dd1ebd0961a9759389770fa099883;go-test-json=sha256:aa49dc40c468dec07bd94e2c1d3d3804caa652f0fd00125f7fb9046d87c91d09"
+    },
+    {
+      "id": "EVQ-NETWORK-SINK-GUEST",
+      "passed": true,
+      "evidence_ref": "commit=59511514b5278b7f3d9619bf7b0b43987ee381ad;evq-capture=sha256:adc9cc49210754ab8b729c99279c71967a450fe49c91252af17a41bf9605f9c7;evq-mapping=sha256:e72fce4a54c5712fca39046d61f76378f03dd1ebd0961a9759389770fa099883;artifact:guest-netsink=sha256:3440cbc57b0040e67d9a98335c5d54a9047f164100be9d482a43f251600970ce;artifact:guest-tests-landlock-connect=sha256:31bf9927823b32293ee92d25ea0c43bd38e918db4cb83efc99d2f0654d8b67fe"
+    },
+    {
+      "id": "EVQ-ORACLE-PROCESS",
+      "passed": true,
+      "evidence_ref": "commit=59511514b5278b7f3d9619bf7b0b43987ee381ad;evq-capture=sha256:adc9cc49210754ab8b729c99279c71967a450fe49c91252af17a41bf9605f9c7;evq-mapping=sha256:e72fce4a54c5712fca39046d61f76378f03dd1ebd0961a9759389770fa099883;go-test-json=sha256:aa49dc40c468dec07bd94e2c1d3d3804caa652f0fd00125f7fb9046d87c91d09;artifact:guest-tests-procoracle=sha256:2d223527ffcb2deedbb6f0a6c08c7305c9e8e3e81e536ad1d650cb274d36d96f"
+    },
+    {
+      "id": "EVQ-PROCESS-CONTAINMENT",
+      "passed": true,
+      "evidence_ref": "commit=59511514b5278b7f3d9619bf7b0b43987ee381ad;evq-capture=sha256:adc9cc49210754ab8b729c99279c71967a450fe49c91252af17a41bf9605f9c7;evq-mapping=sha256:e72fce4a54c5712fca39046d61f76378f03dd1ebd0961a9759389770fa099883;go-test-json=sha256:aa49dc40c468dec07bd94e2c1d3d3804caa652f0fd00125f7fb9046d87c91d09"
+    },
+    {
+      "id": "EVQ-LINUX-CONTAINMENT",
+      "passed": true,
+      "evidence_ref": "commit=59511514b5278b7f3d9619bf7b0b43987ee381ad;evq-capture=sha256:adc9cc49210754ab8b729c99279c71967a450fe49c91252af17a41bf9605f9c7;evq-mapping=sha256:e72fce4a54c5712fca39046d61f76378f03dd1ebd0961a9759389770fa099883;go-test-json=sha256:aa49dc40c468dec07bd94e2c1d3d3804caa652f0fd00125f7fb9046d87c91d09"
+    },
+    {
+      "id": "EVQ-LINUX-CAPABILITY-GUEST",
+      "passed": true,
+      "evidence_ref": "commit=59511514b5278b7f3d9619bf7b0b43987ee381ad;evq-capture=sha256:adc9cc49210754ab8b729c99279c71967a450fe49c91252af17a41bf9605f9c7;evq-mapping=sha256:e72fce4a54c5712fca39046d61f76378f03dd1ebd0961a9759389770fa099883;artifact:guest-capability=sha256:04e3a8f72c915c735fe8efb38e925606aac6f66b1f031663f5e84fdd767254bf"
+    },
+    {
+      "id": "EVQ-COMMAND-VIEW-FAULTS",
+      "passed": true,
+      "evidence_ref": "commit=59511514b5278b7f3d9619bf7b0b43987ee381ad;evq-capture=sha256:adc9cc49210754ab8b729c99279c71967a450fe49c91252af17a41bf9605f9c7;evq-mapping=sha256:e72fce4a54c5712fca39046d61f76378f03dd1ebd0961a9759389770fa099883;go-test-json=sha256:aa49dc40c468dec07bd94e2c1d3d3804caa652f0fd00125f7fb9046d87c91d09"
+    }
+  ]
+}

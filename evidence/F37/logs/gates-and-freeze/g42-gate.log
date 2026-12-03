@@ -1,0 +1,11 @@
+boot a8e509b6-d51d-49cc-88de-3916cd783185 2026-12-03T16:26:50Z
+go version go1.27.1 linux/amd64
+BUILD_OK
+VET_OK
+WINDOWS_OK
+FMT_OK
+BOUNDARY_OK
+TEST_RC=1
+boot a8e509b6-d51d-49cc-88de-3916cd783185 2026-12-03T17:03:13Z
+FAIL tbound/supervisor/internal/netoracle TestConcurrentArrivalsAreAllJournaled
+tests {'pass': 8041, 'skip': 53, 'fail': 1} packages {'skip': 4, 'pass': 58, 'fail': 1}

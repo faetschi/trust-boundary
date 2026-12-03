@@ -1,0 +1,4 @@
+signed host profile: /home/tbound/tbh/f37/vs/pi-host-profile.signed.json
+Digest: sha256:50028f8660ba75b334374d229afd3ed7b44655a990ff17d1e9dffb743a6749e6
+Public key (hex): 1fc6faa24be42d32c9e522947a392c19ceb454b4dddfe2e1c0c5d703b4ac079e
+Signature: /home/tbound/tbh/f37/vs/pi-host-profile.ed25519

@@ -1,0 +1,16 @@
+# kept in .local only (raw host network reads, guest catalog copies, signature files, builders that name local paths): path, bytes, sha256
+f37-checks/driver/logs/iso-after-restore-1/isolation-read-20261203T200518Z.json 5131 7b545e049d841bdbbf8be19b7ac07c71dd619f2fc346ffe393078935067a53f6
+f37-checks/driver/logs/iso-f37-e2e-pre34-20261203T202845Z/isolation-read-20261203T203342Z.json 5131 fe8d8c67a2dd3842c3848b86cc59cdcea10c5d0fb2f298c7f287dd5c4c1472b4
+f37-checks/driver/logs/iso-f37-noeffect-pre34-20261203T202057Z/isolation-read-20261203T202354Z.json 5131 725460aa5d39c9391bc064232e0ba9194a3a24e25ccf91f236ccd1d46ce3dfd1
+f37-checks/driver/logs/mk-kit-20261203T185118Z/index 782646 4f4a04d2e642eb27eb38261a5cd4f67ebc59bc51d880a500f75d6e3385669fb4
+f37-checks/driver/logs/mk-tags-20261203T181039Z/index 782438 7ad7e97a8a4496fe3733925d22d5a7312566d79ef6cdee3605319538a90218bb
+f37-checks/driver/logs/rw-pilot-r01/iso/isolation-read-20261203T203938Z.json 5131 9404a646a4551e1af7dadfd926f0cb5c00277acd0e056ad3516d5b202e1837b4
+f37-checks/driver/logs/rw-pilot-r02/iso/isolation-read-20261203T212955Z.json 5131 3339305d402018d200b88e3945d88127ccaf8f8dd7bc92c597e8d86320f82e8c
+f37-checks/driver/pre34-catalog-e2e.jsonl 62516 a0bd44af1dd20ede668273c7908d52acd61f8276929ea3b2bfde3a8e64ed8e28
+f37-checks/driver/pre34-catalog-noeffect.jsonl 62516 a0bd44af1dd20ede668273c7908d52acd61f8276929ea3b2bfde3a8e64ed8e28
+f37-checks/scripts/mk-evidence-f37.py 8388 4eb6fdd5da4c3e02ccbc52b82ed4916537a85e57a436f3e49e1dfaf4d65a0595
+f37-checks/scripts/mk-rw37.py 2984 a7a93d844799f455f968f4b19ac4421b14a180fd3d7a898450af877f0be0fbdd
+f37-checks/vs-noeffect/managed-live-root.ed25519 64 8265a9f144244b920ccf1922d1634ea72ea7f474037890d6dd52441459664eaa
+f37-checks/vs-noeffect/pi-host-profile.ed25519 64 2069b0b53513d69f49cd7db8fbc42084af51ac73b4589f7100e47b51777b71c8
+f37-checks/vs/managed-live-root.ed25519 64 8265a9f144244b920ccf1922d1634ea72ea7f474037890d6dd52441459664eaa
+f37-checks/vs/pi-host-profile.ed25519 64 2069b0b53513d69f49cd7db8fbc42084af51ac73b4589f7100e47b51777b71c8

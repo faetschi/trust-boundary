@@ -1,0 +1,14 @@
+PASS host layers: 4 block rules (interface vEthernet (Default Switch), remote 172.21.208.0/255.255.240.0, fe80::215:5dff:fe0c:4002), 6 ACL entries (Allow 172.21.208.1)
+TARGETS 172.31.96.1 LAN-ADDR 172.21.208.1 TAILSCALE-ADDR -- HOST-LINKLOCAL6
+172.31.106.30 OPEN: none
+172.31.96.1 OPEN: none
+LAN-ADDR OPEN: none
+172.21.208.1 OPEN: none
+TAILSCALE-ADDR OPEN: none
+HOST-LINKLOCAL6%eth0 OPEN: none
+CHECK dns ok
+CHECK provider-tcp ok
+CHECK opencode-go-tcp ok
+CHECK ntp ok
+PROBE_RC=0
+ISOLATION_OK 20261203T203938Z: PASS host layers: 4 block rules (interface vEthernet (Default Switch), remote 17; probe: all host and private paths closed, needs ok
