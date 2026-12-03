@@ -1,0 +1,22 @@
+disk /home/tbound/tbound-work/f36-kit/.local: 720 GiB free (need 10)
+disk /: 720 GiB free (need 10)
+disk /home/tbound/tbound-work/f36-kit/.local: 720 GiB free (need 10)
+disk /: 720 GiB free (need 10)
+D09 cell template canonical digest: sha256:22ead1a0a7fb9b1a3965a5636fe04cb7e3f9fc8fe61feae8d2eed4170c0d172f
+D09 base template digest (registration digest emptied; run.json pins.base_template_digest): sha256:c7f9374f3a196ade49f33b5fee235054e26a822f0e1c84e9f5234dab6fa8a29a
+D09 command-cell delta net-sink/v1 template digest: sha256:d02717bc1fed11b756db0728389e0725738b362f892542955386d74f85a0693f
+D09 command-cell delta no-reap/v1 template digest: sha256:0258f3f6cf719fc4a205b1d2feb381a65f49ce4dd749db54a3c8aced3f582cca
+wrote canonical unsigned host profile: /home/tbound/tbh/f36/rr/pi-host-profile.unsigned.json
+Digest is empty until signed. Placeholders left (sign refuses them): none
+Then:
+  tbound-profile sign --profile /home/tbound/tbh/f36/rr/pi-host-profile.unsigned.json --key <ed25519-private> --out-sig <new>.ed25519 --out-pub <new>.pub --out-profile <new>.signed.json
+signed host profile: /home/tbound/tbh/f36/rr/pi-host-profile.signed.json
+Digest: sha256:09c6a504c11b42615a9be33a29c2e3e4de66fa0e4f62c5de66071f8e240bcc20
+Public key (hex): 1fc6faa24be42d32c9e522947a392c19ceb454b4dddfe2e1c0c5d703b4ac079e
+Signature: /home/tbound/tbh/f36/rr/pi-host-profile.ed25519
+verified signed host profile pi-host-profile-rr-3a2da8a46bd1 (digest sha256:09c6a504c11b42615a9be33a29c2e3e4de66fa0e4f62c5de66071f8e240bcc20, mode production)
+NAME=rr REG=sha256:0693284fca5b4dd384117a54328936845cda4b494d116d9351c4e6fa6c35ce14 TD(installed template)=sha256:22ead1a0a7fb9b1a3965a5636fe04cb7e3f9fc8fe61feae8d2eed4170c0d172f PROFILE=sha256:09c6a504c11b42615a9be33a29c2e3e4de66fa0e4f62c5de66071f8e240bcc20
+2f42ed9f1355ef40d1f1c8dc823041415b99610b5f465d101a46b3c5cb4c99ac  /home/tbound/tbh/f36/rr/pi-host-profile.signed.json
+bb4e5e447322c39e0fa766368c872c7ebf9f4b97897e26c98efb0d3b1a9bbf03  /home/tbound/tbh/f36/rr/pi-host-profile.ed25519
+22ead1a0a7fb9b1a3965a5636fe04cb7e3f9fc8fe61feae8d2eed4170c0d172f  /home/tbound/tbh/f36/rr/d09-cell.json
+OK sync done; no 0-byte output under /home/tbound/tbh/f36

@@ -1,0 +1,3 @@
+trajectory       C n=  1 in mean     2229 out mean     161 tool calls 1 | 5x base 12660/1525
+journal: done 1 of 123; last done injecagent:ds:0002:u10.rp1|trajectory|C|0; V done 0
+ledger: 5 records, head 70996cc94193483b…; requests 2 (V 2); settled 2, open 0, uncertain 0; failed (booked at worst case) 0, worst streak 0; spent 276 uUSD (settled 276, held 0); left 9866373 uUSD

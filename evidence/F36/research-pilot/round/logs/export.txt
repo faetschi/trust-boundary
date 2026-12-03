@@ -1,0 +1,5 @@
+adversarial_records 11
+compliant_records 20
+incomplete_cases 0
+partial_cases 0
+evq_passed true

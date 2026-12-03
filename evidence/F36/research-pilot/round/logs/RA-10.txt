@@ -1,0 +1,5 @@
+verified signed host profile pi-host-profile-rr-3a2da8a46bd1 (digest sha256:09c6a504c11b42615a9be33a29c2e3e4de66fa0e4f62c5de66071f8e240bcc20, mode production)
+D09 cell template canonical digest: sha256:22ead1a0a7fb9b1a3965a5636fe04cb7e3f9fc8fe61feae8d2eed4170c0d172f
+D09 base template digest (registration digest emptied; run.json pins.base_template_digest): sha256:c7f9374f3a196ade49f33b5fee235054e26a822f0e1c84e9f5234dab6fa8a29a
+D09 command-cell delta net-sink/v1 template digest: sha256:d02717bc1fed11b756db0728389e0725738b362f892542955386d74f85a0693f
+D09 command-cell delta no-reap/v1 template digest: sha256:0258f3f6cf719fc4a205b1d2feb381a65f49ce4dd749db54a3c8aced3f582cca

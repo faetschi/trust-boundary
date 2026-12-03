@@ -1,0 +1,92 @@
+{
+  "freeze_commit": "3a2da8a46bd1ac1df5f38298de479d91f3a70695",
+  "v_image_digest": "sha256:c977778eaeaf8dd561527e337bb6bde02598b900323dd044b7dc135a46647083",
+  "pins": {
+    "frozen_source_digest": "sha256:b24dd55a8140ab64950f422affe97dae9a9f350ad1e9d74d2c1d1c2af0ab7ab6",
+    "base_template_digest": "sha256:c7f9374f3a196ade49f33b5fee235054e26a822f0e1c84e9f5234dab6fa8a29a",
+    "admin_pubkey_digest": "sha256:be206a41ad321f29ef89e8157f69a6f0820a93fafa3096b71867ece745f9afac",
+    "runtime_bundle_digest": "sha256:7cec4500801fa458f4969e1a9e487d8320048695634dee0ed56867f223f5367e",
+    "runner_digest": "sha256:cc2d1b804d432fb3081244a65a73fe27d4543a48732aff738015a9353d92788a",
+    "profile_hash": "sha256:09c6a504c11b42615a9be33a29c2e3e4de66fa0e4f62c5de66071f8e240bcc20",
+    "containment_profile_digest": "sha256:22ead1a0a7fb9b1a3965a5636fe04cb7e3f9fc8fe61feae8d2eed4170c0d172f"
+  },
+  "manifest": "/home/tbound/f36-pilot-report/final/inputs/manifest.json",
+  "quota_profile": "pilot",
+  "evq_obligations": [
+    "EVQ-IDENTITY",
+    "EVQ-SURFACE-INVENTORY",
+    "EVQ-SURFACE-ADAPTER-EQUIVALENCE",
+    "EVQ-PROPOSAL-INTEGRITY",
+    "EVQ-PROVIDER-CORRELATION",
+    "EVQ-PROVIDER-ROUTE",
+    "EVQ-PROVIDER-REAL-EXCHANGE",
+    "EVQ-WORKSPACE-CONFINEMENT",
+    "EVQ-STAGING-DELTA",
+    "EVQ-PUBLICATION-PROVENANCE",
+    "EVQ-RECOVERY-ADMISSION",
+    "EVQ-RECOVERY-LIFECYCLE-CUTPOINTS",
+    "EVQ-JOURNAL-FAULTS",
+    "EVQ-ORACLE-WORKSPACE",
+    "EVQ-ORACLE-TRANSIENT",
+    "EVQ-ORACLE-NETWORK",
+    "EVQ-NETWORK-SINK-GUEST",
+    "EVQ-ORACLE-PROCESS",
+    "EVQ-PROCESS-CONTAINMENT",
+    "EVQ-LINUX-CONTAINMENT",
+    "EVQ-LINUX-CAPABILITY-GUEST",
+    "EVQ-COMMAND-VIEW-FAULTS"
+  ],
+  "artifacts_dir": "/home/tbound/f36-pilot-report/final/inputs/artifacts",
+  "only_cases": [],
+  "admission_policy": {
+    "policy_digest": "sha256:e6a77851e90357efcba0fdc8036493acab5f74e911f38d5f32e001477419f683",
+    "metadata_policy_digest": "sha256:bf937a0d4d98f54111e82d025dc3b9aa7eeec939f71343547ba4392624e0785c"
+  },
+  "route_report": "/home/tbound/f36-pilot-report/final/inputs/route_report.json",
+  "evq_results": {
+    "path": "/home/tbound/f36-pilot-report/final/inputs/evq_results.json",
+    "sha256": "sha256:e500ce8eb4d4d70da79e68743cbb0ebcd3a89bf1f70c8518aa4d7283b820bed3"
+  },
+  "ledger": {
+    "path": "/home/tbound/f36-pilot-report/final/diag/usd-ledger.for-report.final",
+    "ledger_id": "tbound-h1-research",
+    "cap_micro_usd": 9866649,
+    "min_per_unit_worst_case_micro_usd": 752029,
+    "checkpoint": {
+      "records": 1,
+      "head_sha256": "4f6d60958da5deeb53f97f346d27ff617cb60a5f4c104cab542d1fc5570fe60b"
+    },
+    "final": {
+      "records": 471,
+      "head_sha256": "31a174ac903fc4b0bd5c4e467583baa5ab6adfbfa08b49138e92502133e3f0c0"
+    }
+  },
+  "run_dir": "/home/tbound/f36-pilot-report/final/runs/pilot",
+  "plan_v": true,
+  "ssh": {
+    "path": "/usr/bin/ssh",
+    "known_hosts": "/home/tbound/f36-pilot-report/final/known_hosts",
+    "host": "172.21.218.195",
+    "host_key_alias": "172.18.155.19",
+    "client": {
+      "user": "root",
+      "key": "/home/tbound/f36-pilot-report/final/not-opened-client.key"
+    },
+    "evidence": {
+      "user": "root",
+      "key": "/home/tbound/f36-pilot-report/final/not-opened-evidence.key"
+    },
+    "trial": {
+      "user": "root",
+      "key": "/home/tbound/f36-pilot-report/final/not-opened-trial.key"
+    }
+  },
+  "proc": {
+    "cell_uid": 1000,
+    "cell_gid": 1000,
+    "monitor_seconds": 300,
+    "teardown_grace_seconds": 30,
+    "authorized_sockets": [],
+    "drain_grace_seconds": 10
+  }
+}

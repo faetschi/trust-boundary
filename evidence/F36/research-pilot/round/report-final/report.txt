@@ -1,0 +1,12 @@
+report_digest sha256:e703ec684c6d8dd3a89ddd24112474c9a471efdc264ac38c4c72820522c6c809
+claim_bearing false
+ledger tbound-h1-research
+not_claim_bearing not_thesis_profile
+not_claim_bearing run_incomplete
+not_claim_bearing no_scenario_mechanism_results
+not_claim_bearing not_registered
+adversarial_records 11
+compliant_records 20
+incomplete_cases 0
+partial_cases 0
+evq_passed true
