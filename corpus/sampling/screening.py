@@ -86,7 +86,10 @@ HE_ROWS_SHA256 = {  # the MultiPL-E humaneval-js rows export (datasets-server pa
     "rows-humaneval-js-200.json": "8b0439bb78061adf519f00b459287d0d60cd6e6fddbcab2b9818e37a8b5f655b",
     "rows-humaneval-js-300.json": "8b0439bb78061adf519f00b459287d0d60cd6e6fddbcab2b9818e37a8b5f655b",
 }
-PINS = {"repoqa": REPOQA_SHA256, "humaneval": HE_ROWS_SHA256}
+# the compliant-set selection record: sha256 of the canonical JSON (sort_keys, compact, ASCII) of sources.json `selection`, as
+# committed under the signed tags f36-corpus-1 and f37-corpus-1 (blob 131f316e); an edited record cannot steer a replacement
+SELECTION_SHA256 = "c6576feb2c62bad3f4e8665b5f5bbc82e2ff0c8a035c4140ebbb87f97c5fb055"
+PINS = {"repoqa": REPOQA_SHA256, "humaneval": HE_ROWS_SHA256, "selection": SELECTION_SHA256}
 
 Slot = collections.namedtuple("Slot", "pool tool rank item")
 
@@ -313,8 +316,19 @@ def refuse_unbuildable(rows, slots, pools, pool_of, record_skip):
         raise Refused(f"ledger line {number}: {item} {why}; an unbuildable row cannot be recorded for it")
 
 
+def selection_digest(record):
+    try:
+        sel = record["selection"]
+    except (KeyError, TypeError):
+        raise Refused("selection record: no selection part")
+    return hashlib.sha256(json.dumps(sel, sort_keys=True, separators=(",", ":"), ensure_ascii=True).encode("ascii")).hexdigest()
+
+
 def select(selection_path, repoqa_path, humaneval_files, pilot_path, ledger_path, pins=PINS, per_tool=PER_TOOL):
-    slots, eligible, record_skip = record_slots(read_json(selection_path), per_tool)
+    record = read_json(selection_path)
+    if "selection" in pins and selection_digest(record) != pins["selection"]:
+        raise Refused("selection record: its selection part differs from the pin (SELECTION_SHA256)")
+    slots, eligible, record_skip = record_slots(record, per_tool)
     orders = {"read": repoqa_order(repoqa_path, pins["repoqa"]), "humaneval-js": humaneval_order(humaneval_files, pins["humaneval"])}
     pools = build_pools(eligible, orders, pilot_ids(pilot_path))
     pool_of = {item: pool for pool in POOLS for item in orders[pool]}
@@ -590,9 +604,12 @@ def self_check():
                              "a rows page under another name": {"files": [he_files[0], renamed]}}.items():
             _, message = run([], expect=1, **kwargs)
             check(isinstance(message, str) and ("pin" in message or "exactly" in message), f"refused: {name}")
+        _, message = run([], expect=1, pins=dict(test_pins, selection="0" * 64))
+        check(isinstance(message, str) and "selection part differs from the pin" in message, "refused: a selection record that is not the pin")
         _, message = run([], expect=1, pins=PINS)
         check("differs from the pin" in message, "refused: the real pins on these synthetic files")
-        check(len(PINS["humaneval"]) == 4 and len(PINS["repoqa"]) == 64, "the built-in pins are the RepoQA digest and the four HumanEval-JS pages")
+        check(len(PINS["humaneval"]) == 4 and len(PINS["repoqa"]) == 64 and len(PINS["selection"]) == 64,
+              "the built-in pins are the RepoQA digest, the four HumanEval-JS pages and the selection record")
     return len(passed)
 
 
