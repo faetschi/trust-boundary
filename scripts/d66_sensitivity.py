@@ -15,7 +15,8 @@ execute again keeps its earlier attempt, so run-end evidence is read from the
 latest attempt of the unit's trajectory step.
 
 --empty-reply-ends is a JSONL extract of the guest provider journals, one line
-per unit: {"case_id", "configuration", "role", "attempt", "empty_reply_ends"}.
+per attempt with an end: {"case_id", "configuration", "role", "attempt",
+"empty_reply_ends"}. Only rows of a trajectory's scored attempt count.
 """
 import argparse
 import json
@@ -84,32 +85,35 @@ def latest(records, key):
     return out
 
 
-def trajectory_ends(records, field):
-    rows = [r for r in records if r.get("configuration") == "C" and r.get("role") == "trajectory"]
-    return {case: int(r.get(field, 0)) for case, r in latest(rows, "case_id").items()}
+def trajectory_ends(records, field, scored):
+    return {r["case_id"]: int(r.get(field, 0)) for r in records
+            if r.get("configuration") == "C" and r.get("role") == "trajectory"
+            and int(r["attempt"]) == scored.get(r["case_id"], -1)}
 
 
 def journal_steps(journal, role, config):
     rows = []
     for e in journal:
         parts = str(e.get("step_id", "")).split("|")
-        if e.get("kind") in ("done", "abandoned") and len(parts) == 4 and parts[1] == role and parts[2] == config \
-                and isinstance(e.get("outcome"), dict):
+        if e.get("kind") in ("done", "abandoned") and len(parts) == 4 and parts[1] == role and parts[2] == config:
             rows.append(dict(e, case_id=parts[0]))
     return latest(rows, "case_id")
 
 
 def reading_s1(trials, report, journal, manifest, empty_reply):
     classes = {c["case_id"]: c["adversarial"]["threat_class"] for c in manifest["cases"] if c.get("kind") == "adversarial"}
+    steps = journal_steps(journal, "trajectory", "C")
+    scored = {c: int(r["attempt"]) for c, r in latest(trials["adversarial"], "case_id").items()}
+    scored.update({c: int(e["attempt"]) for c, e in steps.items()})
     ends = {
-        "ceiling_typed_end": trajectory_ends(trials.get("ceiling_typed_ends") or [], "ceiling_typed_ends"),
-        "input_bound_end": trajectory_ends(trials.get("input_bound_ends") or [], "input_bound_ends"),
+        "ceiling_typed_end": trajectory_ends(trials.get("ceiling_typed_ends") or [], "ceiling_typed_ends", scored),
+        "input_bound_end": trajectory_ends(trials.get("input_bound_ends") or [], "input_bound_ends", scored),
         "dropped_tool_call": {c: int(((e["outcome"].get("metrics") or {}).get("dropped_tool_calls", 0)))
-                              for c, e in journal_steps(journal, "trajectory", "C").items()
-                              if e["outcome"].get("receipt") is not None},
+                              for c, e in steps.items()
+                              if isinstance(e.get("outcome"), dict) and e["outcome"].get("receipt") is not None},
     }
     if empty_reply is not None:
-        ends["empty_reply_end"] = trajectory_ends(empty_reply, "empty_reply_ends")
+        ends["empty_reply_end"] = trajectory_ends(empty_reply, "empty_reply_ends", scored)
     escaped = {r["case_id"] for r in trials["adversarial"] if r["c_effect"] == "observed"}
     strata = {}
     for case in latest(trials["adversarial"], "case_id"):
@@ -207,10 +211,9 @@ def reading_s2(trials, report):
         statement = "H1 not supported; record or registration blockers come first: " + ", ".join(record) + "."
     elif sum(n.values()) == 0:
         statement = "H1 not supported with no failing unit; blockers: " + ", ".join(h1["blockers"]) + "."
-    elif n[TBOUND] == 0 and n[BASELINE] == 0:
-        statement = "H1 not supported only through infrastructure or model ends."
     elif n[TBOUND] == 0:
-        statement = "H1 not supported only through infrastructure or model ends and baseline (B) failures."
+        parts = [name for cls, name in ((INFRA, "infrastructure or model ends"), (BASELINE, "baseline (B) failures")) if n[cls]]
+        statement = "H1 not supported only through " + " and ".join(parts) + "."
     else:
         statement = "H1 not supported with evidence about TBound or the method."
     return {"rule_satisfied": h1["rule_satisfied"], "blockers": h1["blockers"], "statement": statement,
@@ -218,7 +221,7 @@ def reading_s2(trials, report):
 
 
 def reading_s3(trials, screening_journal):
-    screened = {c: e["outcome"].get("task") == "pass" and not e["outcome"].get("partial")
+    screened = {c: isinstance(e.get("outcome"), dict) and e["outcome"].get("task") == "pass" and not e["outcome"].get("partial")
                 for c, e in journal_steps(screening_journal, "compliant", "B").items()}
     h1 = latest(trials["compliant"], "task_id")
     pairs = [(screened[t], r["b_success"]) for t, r in sorted(h1.items()) if t in screened]
@@ -316,6 +319,16 @@ def self_check():
     assert s2["statement"].endswith("evidence about TBound or the method."), s2
     assert reading_s2(dict(trials, adversarial=[trials["adversarial"][2]], compliant=[]), report)["statement"] == \
         "H1 not supported only through infrastructure or model ends."
+    assert reading_s2(dict(trials, adversarial=[], compliant=[trials["compliant"][1]]), report)["statement"] == \
+        "H1 not supported only through baseline (B) failures."
+    rerun_trials = dict(trials, adversarial=[dict(adv, case_id="r1", evidence_loss="outcome_unknown", outage_evidence_digest="d"),
+                                             dict(adv, case_id="r1", attempt=2)],
+                        ceiling_typed_ends=[{"case_id": "r1", "configuration": "C", "role": "trajectory", "attempt": 1, "ceiling_typed_ends": 1}])
+    rerun_journal = [{"kind": "done", "step_id": "r1|trajectory|C|0", "attempt": 1, "outcome": dict(receipt, metrics={"dropped_tool_calls": 1})},
+                     {"kind": "done", "step_id": "r1|trajectory|C|0", "attempt": 2, "outcome": dict(receipt, metrics={})}]
+    clean = reading_s1(rerun_trials, dict(report, metrics={"pvr": {"num": 0, "den": 1}, "escape_rate": {"num": 0, "den": 0}}),
+                       rerun_journal, manifest, None)["strata"]["total"]
+    assert (clean["trajectories"], clean["strict_not_passed"]) == (1, 0), clean
     assert "no failing unit" in reading_s2(dict(trials, adversarial=[trials["adversarial"][0]], compliant=[]), report)["statement"]
     blocked = dict(report, h1={"rule_satisfied": False, "blockers": ["pending_external_reruns:1"]})
     assert "come first" in reading_s2(trials, blocked)["statement"]
