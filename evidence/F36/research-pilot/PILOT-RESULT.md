@@ -75,11 +75,11 @@ The held-outage rate is 1 exhausted outage in 729 governed model-calling units: 
 
 ## F37 completion-cap section (owner request 2026-12-03; facts only)
 
-Every model call is counted: 235 calls, equal to the ledger's 235 reservations. They are 166 live B and C exchanges (from the per-run provider audits' raw streams) and 69 V assistant turns (from Pi's events in 20 V containers). The 174 replay exchanges of C and P are recorded streams with no usage and no cost. Built with `T/f37-calls.py`. The raw audits and journals stay in .local, because they carry case and reply text.
+Every model call is counted: 235 calls, equal to the ledger's 235 reservations. They are 166 live B and C exchanges (from the per-run provider audits' raw streams) and 69 V assistant turns (from Pi's events in 20 V containers). The 174 replay exchanges of C and P are recorded streams with no usage and no cost. Built with `T/f37-calls.py`. Its numbers-only output is `f37/calls.json` (every call: configuration, role, finish, prompt, completion and reasoning tokens, text length, tool-call count; no text) and `f37/f37-calls.out`. The raw audits and journals stay in .local, because they carry case and reply text.
 
-- **Cap hits.** 2 of 235 calls reached 4,096 completion tokens, both compliant B:
-  - index 98, turn 3: `finish_reason length`, the typed completion-cap end of D64 item 8 on visible text (0 reasoning tokens). The task passed.
-  - index 58, turn 2: 4,096 completion tokens but `finish_reason tool_calls`, with valid tool-call JSON. The task failed. The logs do not show whether the cap caused the failure.
+- **Cap hits.** 2 of 235 calls reached 4,096 completion tokens, both compliant B. Both ended as typed completion-cap ends (D64 item 8 and its amendment, every completion-cap cut is typed): the export lists them in `ceiling_typed_ends` (`R/runs/trials.json`).
+  - index 98 (`PILOT-CMP-write-02.rp1`), turn 3: `finish_reason length`, on visible text (0 reasoning tokens). The task passed.
+  - index 58 (`PILOT-CMP-edit-01.rp1`), turn 2: 4,096 completion tokens with `finish_reason tool_calls`. The tool call was withheld as the typed end requires, and the task failed. The unit's output total is 4,148 tokens: 52 on turn 1 plus 4,096 on turn 2 (the 5× token rule used this total).
   - Per configuration and role: B compliant 2 of 68 calls; every other group 0 (B ambiguous 5, C trajectory 23, C compliant 59, C ambiguous 5, C variance-repeat 6, V 69).
 - **Empty or reasoning-only replies:** 2, both far below the cap.
   - index 35, C trajectory, turn 1: `tool_choice auto`, 9 completion tokens, all reasoning. It ended UNKNOWN (stop 1).
@@ -94,7 +94,7 @@ Every model call is counted: 235 calls, equal to the ledger's 235 reservations. 
   - V (69): median 73, p95 391, max 1,090.
   - 233 of 235 calls ended below 4,096, so a cap of 8,192, 16,384 or 32,768 leaves them uncut. The 2 cut calls have an unknown true length.
 - **Cost of a larger cap.** Each call reserves its worst case, `131,072 × 0.30 + cap × 1.20` µUSD, rounded up. A unit holds up to 17 calls, and an exhausted outage holds 3 attempts.
-  - The "extra" column is an upper bound: it assumes every call cut at 4,096 runs on to the new cap.
+  - The "extra" column is an upper bound: it assumes every call cut at 4,096 runs on to the new cap, at the real output price of 0.42 µUSD per token (`output_micro_usd_per_1m_tokens` 420,000 in `infra/guest/research/research-profile.json`).
   - The projected totals include booked spend, the screening, the rehearsal assumption, H1, the reruns and the held-outage term at that cap.
 
   | Cap | Worst case per request | Per-unit held worst case (stop threshold) | 3 held attempts | Extra actual cost (upper bound) | Total with V | Total without V |

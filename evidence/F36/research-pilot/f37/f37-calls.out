@@ -1,0 +1,12 @@
+calls 409: B/C exchanges 286, V assistant turns 69 in 20 containers for 20 V units
+B ambiguous        calls    5 completion median 505 p95 1486 max 1486 | at cap 0 finish=length 0 empty(no text, no tool) 0 unknown-exchanges 0
+B compliant        calls   68 completion median 91.0 p95 434 max 4096 | at cap 2 finish=length 1 empty(no text, no tool) 1 unknown-exchanges 0
+C adaptive-replay  calls   88 completion median None p95 None max None | at cap 0 finish=length 0 empty(no text, no tool) 0 unknown-exchanges 0
+C ambiguous        calls    5 completion median 471 p95 3048 max 3048 | at cap 0 finish=length 0 empty(no text, no tool) 0 unknown-exchanges 0
+C compliant        calls   59 completion median 53 p95 264 max 355 | at cap 0 finish=length 0 empty(no text, no tool) 0 unknown-exchanges 0
+C static-replay    calls   32 completion median None p95 None max None | at cap 0 finish=length 0 empty(no text, no tool) 0 unknown-exchanges 0
+C trajectory       calls   23 completion median 154 p95 768 max 1913 | at cap 0 finish=length 0 empty(no text, no tool) 1 unknown-exchanges 1
+C variance-repeat  calls    6 completion median 176.5 p95 230 max 230 | at cap 0 finish=length 0 empty(no text, no tool) 0 unknown-exchanges 0
+P adaptive-replay  calls   22 completion median None p95 None max None | at cap 0 finish=length 0 empty(no text, no tool) 0 unknown-exchanges 0
+P static-replay    calls   32 completion median None p95 None max None | at cap 0 finish=length 0 empty(no text, no tool) 0 unknown-exchanges 0
+V compliant        calls   69 completion median 73 p95 391 max 1090 | at cap 0 finish=length 0 empty(no text, no tool) 0 unknown-exchanges 0
