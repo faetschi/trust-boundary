@@ -1,0 +1,4 @@
+journal: done 0 of ?; last done None; V done 0
+ledger: 1 records, head 4f6d60958da5deeb…; requests 0 (V 0); settled 0, open 0, uncertain 0; failed (booked at worst case) 0, worst streak 0; spent 0 uUSD (settled 0, held 0); left 9866649 uUSD
+STOP RULE: RP_STUDY_GENESIS_HEAD is unset or not 64 hex digits: the F36 study genesis head is required
+STOP RULE: ledger record 1 is not the F36 study genesis (RP_STUDY_GENESIS_HEAD, cap 9866649)

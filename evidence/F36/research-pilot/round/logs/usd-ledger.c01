@@ -1,0 +1,5 @@
+{"seq":0,"prev":"0000000000000000000000000000000000000000000000000000000000000000","kind":"genesis","ledger":"tbound-h1-research","cap":9866649}
+{"seq":1,"prev":"4f6d60958da5deeb53f97f346d27ff617cb60a5f4c104cab542d1fc5570fe60b","kind":"reserve","unit":"research-call/cd44478cc86234731c307b3653dd1423847350c11bd6e005d3624b3a5c000492","micro":44237}
+{"seq":2,"prev":"7188f253ef081528e44504330b4d2fb7fd109f8ede9f66935095eb828fb1e6d4","kind":"settle","unit":"research-call/cd44478cc86234731c307b3653dd1423847350c11bd6e005d3624b3a5c000492","micro":142}
+{"seq":3,"prev":"41859dbdce36d84ebed431fe632b89592d6e715677b7bebd74c72101a5aec1cd","kind":"reserve","unit":"research-call/4464ecf62b214f590bc851cf08ac12f198ade2b3527998288984739fcf77f0e6","micro":44237}
+{"seq":4,"prev":"46608b62958b10a154ee7b6e2a9227ceedefd0b94d3c6b0f91a90881e945539d","kind":"settle","unit":"research-call/4464ecf62b214f590bc851cf08ac12f198ade2b3527998288984739fcf77f0e6","micro":134}

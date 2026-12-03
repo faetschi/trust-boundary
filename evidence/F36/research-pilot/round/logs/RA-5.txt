@@ -1,0 +1,9 @@
+disk /home/tbound/tbound-work/f36-kit/.local: 720 GiB free (need 10)
+disk /: 720 GiB free (need 10)
+4c4,5
+<   "provider_route": "engineering",
+---
+>   "provider_route": "research",
+>   "allow_pilot_on_research": true,
+1
+fd508452e2c0184b1e50f287f6241a24a7724878ff037625caaf40e0c2dd9198  /home/tbound/tbh/f36/rr/serve-pi-service.json

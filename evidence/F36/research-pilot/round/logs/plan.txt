@@ -1,0 +1,17 @@
+plan_digest sha256:b46405ca4d09034915a78d49a8de4c9eb56e7eb819c2b4c0ba3567adb26317b7
+manifest_digest sha256:4eb7811c89dd8b84e8c850d5c9e9fbae3c8a2d9dd5823225d57175a63836226c
+run_binding sha256:de4b2c9d3496ca5f005cb1816a0885972f87d77158c0f732b52e937d8887647f
+quota_profile pilot
+units 123
+subset false
+route_complete true
+configuration B 22
+configuration C 59
+configuration P 22
+configuration V 20
+role adaptive-replay 22
+role ambiguous 4
+role compliant 60
+role static-replay 22
+role trajectory 11
+role variance-repeat 4

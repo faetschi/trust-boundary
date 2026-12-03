@@ -1,0 +1,23 @@
+tbound-op status 2026-12-02T23:40:11Z pins F=3a2da8a46bd1ac1df5f38298de479d91f3a70695
+anchor: ok (pi-host-profile.pub sha256:be206a41ad321f29ef89e8157f69a6f0820a93fafa3096b71867ece745f9afac)
+runner: sha256:cc2d1b804d432fb3 tbound-profile: sha256:732131a1cadea7bb
+service=active socket=active
+installed: cfg sha256:e07d1f8c1df08d1f7c5c0d0c1c751becf08180d400ec453c4e0b3b47debd852d reg sha256:547451dcd3674ca3 prof sha256:4d229303cf405263 tpl sha256:16723ce1ec76c773
+installed config matches state of: pilot
+-- pilot:
+     cfg=sha256:e07d1f8c1df08d1f7c5c0d0c1c751becf08180d400ec453c4e0b3b47debd852d
+     prof=sha256:5cfbacbee13e807e7e6a3d49419c9ff63621e9550c97d858ec52fc3dbfbe9fa4
+     profjson=sha256:4d229303cf40526361d78c4e10b710aa862eb54666d4a84ccfe1bca3c92c9015
+     profsig=sha256:8f0a4823fadf2d326c8e078f9b5ba8b7256e2cc70ddd9f1ea96601225b04a9ce
+     reg=sha256:8103a85b46b27755b8034ddd26d7f7ec92070b2ce69dec0f0633b78dc00f4022
+     regjson=sha256:547451dcd3674ca387501db7607b41b63204a580fa5b89a1cc7fbe60c8ceb047
+     regsig=sha256:3cfe2b0c5fae202e7d94a70c39938eadb2cb6c76397bcd0d608e0777a40c57c1
+     state=started
+     td=sha256:16723ce1ec76c7737ef52822b51a702807297e11440c9ba82c94cf8e9bef3219
+     tpl=sha256:16723ce1ec76c7737ef52822b51a702807297e11440c9ba82c94cf8e9bef3219
+-- last log lines
+2026-12-02T23:40:04Z tboundadmin END rc=0 argv=status pilot 
+2026-12-02T23:40:04Z tboundadmin BEGIN argv=diag l2 
+2026-12-02T23:40:04Z tboundadmin OK diag l2 
+2026-12-02T23:40:04Z tboundadmin END rc=0 argv=diag l2 
+2026-12-02T23:40:11Z tboundadmin BEGIN argv=status pilot 

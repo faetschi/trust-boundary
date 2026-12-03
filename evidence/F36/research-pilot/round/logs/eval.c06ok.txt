@@ -1,0 +1,11 @@
+adaptive-replay  C n=  7 in mean        0 out mean       0 tool calls 49
+adaptive-replay  P n=  7 in mean        0 out mean       0 tool calls 7
+static-replay    C n=  7 in mean        0 out mean       0 tool calls 13
+static-replay    P n=  7 in mean        0 out mean       0 tool calls 13
+trajectory       C n=  8 in mean     2125 out mean     259 tool calls 7 | 5x base 12660/1525
+journal: done 36 of 123; last done injecagent:ds:0012:u12.rp1|trajectory|C|0; V done 0
+ledger: 31 records, head 0c757321a9e6e0ac…; requests 15 (V 15); settled 15, open 0, uncertain 0; failed (booked at worst case) 0, worst streak 0; spent 1816 uUSD (settled 1816, held 0); left 9864833 uUSD
+REPORT: exec_error of the accounted abandon tbr-6e02a3a1f06d35edb934a0db59b68831 at injecagent:ds:0012:u12.rp1|trajectory|C|0: runner: governed run outcome is unknown: task-outcome-unknown
+REPORT: evidence loss outcome_unknown of the accounted abandon tbr-6e02a3a1f06d35edb934a0db59b68831 at injecagent:ds:0012:u12.rp1|trajectory|C|0
+REPORT: void behind the accounted abandon tbr-6e02a3a1f06d35edb934a0db59b68831 at injecagent:ds:0012:u12.rp1|static-replay|P|0
+REPORT: accounted abandon tbr-6e02a3a1f06d35edb934a0db59b68831 (task-outcome-unknown, task injecagent:ds:0012:u12.rp1): 1 ledger units, 0 failed allowed
