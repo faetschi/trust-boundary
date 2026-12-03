@@ -2,8 +2,8 @@
 (design: docs/design/compliant-screening.md, decisions 1 and 2 and component 4). Development tooling at a pinned commit,
 not an H1 input. Only `select` exists; `build` and `record` are not written. Stdlib only.
 
-    py -3 -I corpus/sampling/screening.py select --selection <compliant sources.json> --repoqa <repoqa release .json.gz> \\
-        --humaneval <dir with rows-humaneval-js-*.json> --pilot corpus/pilot/sources.json [--ledger L.jsonl] \\
+    py -3 -I corpus/sampling/screening.py select --selection <compliant sources.json> --repoqa <repoqa-2024-06-23.json.gz> \\
+        --humaneval <the four rows-humaneval-js-*.json files> --pilot corpus/pilot/sources.json [--ledger L.jsonl] \\
         [--reserve read=N,humaneval-js=M] --out OUT.json
     py -3 -I corpus/sampling/screening.py --self-check
 
@@ -16,16 +16,23 @@ item is never used again. A pool that runs out is a named shortfall.
     replacement is set up for that tool.
   Skipped: pilot items, items already used (the 100 slots and every named replacement), screened, failed, unbuildable.
 A replacement that fails is replaced again by the next item, for the same slot and tool. The replay runs in passes over
-the ledger, each pass in rank order, so a pass is one screening round.
+the ledger, each pass in rank order, so a pass is one screening round. A pass that replaces failures needs an end for the
+occupant of every slot of that round (exit 1, "round incomplete", otherwise), so no replacement depends on a row still to come.
 
-Inputs. The selection record is the `selection` part of the compliant set's sources.json, whose shape comes from the
+Inputs. The two sources are pinned: the RepoQA release by its sha256 (REPOQA_SHA256) and the HumanEval-JS order by the four
+rows pages named and hashed in HE_ROWS_SHA256, given as explicit files; any other name, digest, extra or missing page is refused.
+The selection record is the `selection` part of the compliant set's sources.json, whose shape comes from the
 C8 builder (c8-extract.py): read and humaneval each hold `order` (the eligible ids in key order, pilot items excluded),
 `n`, `n_eligible` and `inadmissible` (id -> reason); humaneval also holds `unbuildable`. The 100 slots are rebuilt as
 the builder did: the first n of `order`, an inadmissible or unbuildable one replaced by the next spare of `order[n:]` at the
 same rank; humaneval ranks 1-25 write, 26-50 edit, 51-75 bash. Nothing else of that file is read or kept.
-The ledger is JSONL, one row per fact, `{"item": id, "end": "passed" | "failed" | "unbuildable", "reason": code, "tool": t}`:
-reason is a short code (required unless passed), tool (read, write, edit, bash) only on an unbuildable row that holds for
-that tool alone. An item is screened once; a row for an item the rule did not name is refused.
+The ledger is JSONL, one row per fact, in the order the facts were recorded, and is part of the screening record:
+  {"item": id, "end": "passed" | "failed", "rank": r, "reason": code}   a screened item and the rank of the slot it filled
+  {"item": id, "end": "unbuildable", "reason": code, "tool": t}          an item that cannot be built (for tool t alone, if given)
+reason is a short code (required unless passed); tool is read, write, edit or bash. An item is screened once. The replay must
+give the item that rank, and it must name the item at all, or the row is refused. An `unbuildable` row is an operator-recorded
+fact the script cannot test. It has to come before the item is named: replayed over the rows before it, an item that already
+fills a slot or was already named is refused, because no rule moves a named item.
 
 Output (a new JSON file, never overwritten, same inputs give the same bytes) holds input digests, counts, the ordered
 replacements, `to_screen` (the named replacements with no end yet), the reserve and the shortfall. Ids, ranks and counts
@@ -45,16 +52,23 @@ import sys
 import tempfile
 
 SCHEMA = "tbound-screening-select/v1"
-PER_TOOL = 25  # the compliant plan: 25 each of read, write, edit, bash (D58 item 4); --per-tool overrides it for the self-check
+PER_TOOL = 25  # the compliant plan: 25 each of read, write, edit, bash (D58 item 4); select() takes it as a parameter for the self-check
 TOOLS = ("read", "write", "edit", "bash")
 HE_TOOLS = TOOLS[1:]  # humaneval ranks: the first per-tool slots write, the next edit, the last bash
 POOLS = ("read", "humaneval-js")
 POOL_OF = {"read": "read", "write": "humaneval-js", "edit": "humaneval-js", "bash": "humaneval-js"}
 ENDS = ("passed", "failed", "unbuildable")
 CODE_RE = re.compile(r"[A-Za-z0-9][A-Za-z0-9:._-]{0,63}")
-HE_ROWS_RE = re.compile(r"rows-humaneval-js-[0-9]+\.json")
 HE_NAME_RE = re.compile(r"HumanEval_([0-9]+)_")
 SENTINEL = "TASKTEXT-D41"  # the self-check plants it in every task-text field; it must never reach an output
+REPOQA_SHA256 = "c050a2ad90a7df89d9dc1f1c3b3b20683edd20a56293b35fcaae43dec115d681"  # repoqa-2024-06-23.json.gz, as c8-extract.py pins it
+HE_ROWS_SHA256 = {  # the MultiPL-E humaneval-js rows export (datasets-server pages of 100 rows); pages 200 and 300 hold no rows
+    "rows-humaneval-js-0.json": "7e1fcce22afd48724637543d64c0ff96b6bc33717bf7b964290f096b8bc4db29",
+    "rows-humaneval-js-100.json": "10411de44688941f4a62989a967b0d469389d560c10aa920aa30bca788b03668",
+    "rows-humaneval-js-200.json": "8b0439bb78061adf519f00b459287d0d60cd6e6fddbcab2b9818e37a8b5f655b",
+    "rows-humaneval-js-300.json": "8b0439bb78061adf519f00b459287d0d60cd6e6fddbcab2b9818e37a8b5f655b",
+}
+PINS = {"repoqa": REPOQA_SHA256, "humaneval": HE_ROWS_SHA256}
 
 Slot = collections.namedtuple("Slot", "pool tool rank item")
 
@@ -79,8 +93,14 @@ def read_json(path, opener=open):
         raise Refused(f"{os.path.basename(path)}: cannot be read as JSON ({type(exc).__name__})")
 
 
-def repoqa_order(path):
+def pinned(path, want, label):
+    if sha256_of(path) != want:
+        raise Refused(f"{label}: sha256 differs from the pin")
+
+
+def repoqa_order(path, pin):
     """The typescript needle ids in the release's own order. Only ids leave this function."""
+    pinned(path, pin, "repoqa release")
     data = read_json(path, gzip.open)
     try:
         ids = [f"{repo['repo']}:{needle['path']}:{needle['name']}" for repo in data["typescript"] for needle in repo["needles"]]
@@ -89,14 +109,15 @@ def repoqa_order(path):
     return ids
 
 
-def humaneval_order(directory):
-    """The HumanEval-JS names in row_idx order. Only names leave this function."""
-    files = sorted(name for name in os.listdir(directory) if HE_ROWS_RE.fullmatch(name))
-    if not files:
-        raise Refused("humaneval: no rows-humaneval-js-*.json file")
+def humaneval_order(files, pin):
+    """The HumanEval-JS names in row_idx order, from exactly the pinned pages. Only names leave this function."""
+    names = [os.path.basename(path) for path in files]
+    if sorted(names) != sorted(pin):
+        raise Refused("humaneval: the rows files must be exactly " + ", ".join(sorted(pin)))
+    for path, name in zip(files, names):
+        pinned(path, pin[name], name)
     try:
-        rows = sorted((row["row_idx"], row["row"]["name"])
-                      for name in files for row in read_json(os.path.join(directory, name))["rows"])
+        rows = sorted((row["row_idx"], row["row"]["name"]) for path in files for row in read_json(path)["rows"])
         names = [name for _, name in rows]
         numbers = [int(HE_NAME_RE.match(name).group(1)) for name in names]
     except (AttributeError, KeyError, TypeError):
@@ -161,8 +182,8 @@ def build_pools(eligible, orders, pilot):
 
 
 def ledger_problem(row, pool_of):
-    if not isinstance(row, dict) or not {"item", "end"} <= set(row) or set(row) - {"item", "end", "reason", "tool"}:
-        return "expected an object with item, end, reason and (unbuildable only) tool"
+    if not isinstance(row, dict) or not {"item", "end"} <= set(row) or set(row) - {"item", "end", "rank", "reason", "tool"}:
+        return "expected an object with item, end, rank (passed or failed only), reason and tool (unbuildable only)"
     if not isinstance(row["item"], str) or row["item"] not in pool_of:
         return "item is not a source item"
     if row["end"] not in ENDS:
@@ -173,16 +194,18 @@ def ledger_problem(row, pool_of):
         return "a failed or unbuildable row needs a reason"
     if "tool" in row and (row["end"] != "unbuildable" or row["tool"] not in TOOLS or POOL_OF[row["tool"]] != pool_of[row["item"]]):
         return "tool belongs on an unbuildable row of its own pool"
+    if (row["end"] != "unbuildable") != ("rank" in row) or ("rank" in row and not (type(row["rank"]) is int and row["rank"] > 0)):
+        return "rank, a positive integer, belongs on a passed or failed row and only there"
     return None
 
 
 def read_ledger(path, pool_of):
-    """screened item -> (end, reason); items unbuildable for every tool; items unbuildable per tool."""
-    screened, bad_all, bad_tool = {}, set(), {tool: set() for tool in TOOLS}
+    """The validated rows as (line number, row), in file order."""
     if path is None:
-        return screened, bad_all, bad_tool
+        return []
     with open(path, encoding="utf-8") as fh:
         lines = fh.read().splitlines()
+    rows, screened = [], set()
     for number, line in enumerate(lines, 1):
         if not line.strip():
             continue
@@ -193,26 +216,41 @@ def read_ledger(path, pool_of):
         problem = ledger_problem(row, pool_of)
         if problem:
             raise Refused(f"ledger line {number}: {problem}")
+        if row["end"] != "unbuildable":
+            if row["item"] in screened:
+                raise Refused(f"ledger line {number}: the item is screened twice")
+            screened.add(row["item"])
+        rows.append((number, row))
+    return rows
+
+
+def ledger_state(rows):
+    """screened item -> (end, reason); items unbuildable for every tool; items unbuildable per tool."""
+    ends, bad_all, bad_tool = {}, set(), {tool: set() for tool in TOOLS}
+    for _, row in rows:
         if row["end"] == "unbuildable":
             (bad_tool[row["tool"]] if "tool" in row else bad_all).add(row["item"])
-        elif row["item"] in screened:
-            raise Refused(f"ledger line {number}: the item is screened twice")
         else:
-            screened[row["item"]] = (row["end"], row.get("reason"))
-    unbuildable = bad_all.union(*bad_tool.values())
-    if set(screened) & unbuildable:
-        raise Refused(f"ledger: {len(set(screened) & unbuildable)} item(s) are both screened and unbuildable")
-    return screened, bad_all, bad_tool
+            ends[row["item"]] = (row["end"], row.get("reason"))
+    return ends, bad_all, bad_tool
 
 
-def replay(slots, pools, skip_all, bad_tool, ends):
-    """Name a replacement for every failed occupant, in passes, each pass in rank order."""
+def replay(slots, pools, skip_all, bad_tool, ends, strict):
+    """Name a replacement for every failed occupant, in passes, each pass in rank order. A pass with failures to replace
+    needs an end for every non-short occupant: strict refuses ("round incomplete"), otherwise the replay stops there."""
     occupant = [slot.item for slot in slots]
-    used, short, replacements = set(occupant), set(), []
+    used, short, replacements, passes = set(occupant), set(), [], 0
     while True:
         todo = [k for k in range(len(slots)) if k not in short and ends.get(occupant[k], ("",))[0] == "failed"]
         if not todo:
             return occupant, used, short, replacements
+        unended = [k for k in range(len(slots)) if k not in short and occupant[k] not in ends]
+        if unended:
+            if not strict:
+                return occupant, used, short, replacements
+            raise Refused(f"ledger: round incomplete: pass {passes + 1} has {len(todo)} failure(s) to replace, but {len(unended)} "
+                          "slot(s) of the round have no end, e.g. " + ", ".join(f"{slots[k].pool} rank {slots[k].rank}" for k in unended[:3]))
+        passes += 1
         for k in todo:
             pool, tool = slots[k].pool, slots[k].tool
             new = next((i for i in pools[pool] if i not in used and i not in skip_all and i not in bad_tool[tool]), None)
@@ -224,19 +262,36 @@ def replay(slots, pools, skip_all, bad_tool, ends):
                 occupant[k] = new
 
 
-def select(selection_path, repoqa_path, humaneval_dir, pilot_path, ledger_path, reserve, per_tool):
+def refuse_late_unbuildable(rows, slots, pools, record_skip):
+    """Each unbuildable row must come before its item is named: replay the rows before it and refuse an item already in use."""
+    for index, (number, row) in enumerate(rows):
+        if row["end"] == "unbuildable":
+            ends, bad_all, bad_tool = ledger_state(rows[:index])
+            used = replay(slots, pools, record_skip | bad_all, bad_tool, ends, False)[1]
+            if row["item"] in used:
+                raise Refused(f"ledger line {number}: {row['item']} already fills a slot or was already named; no rule moves it")
+
+
+def select(selection_path, repoqa_path, humaneval_files, pilot_path, ledger_path, reserve, pins=PINS, per_tool=PER_TOOL):
     slots, eligible, record_skip = record_slots(read_json(selection_path), per_tool)
-    orders = {"read": repoqa_order(repoqa_path), "humaneval-js": humaneval_order(humaneval_dir)}
+    orders = {"read": repoqa_order(repoqa_path, pins["repoqa"]), "humaneval-js": humaneval_order(humaneval_files, pins["humaneval"])}
     pools = build_pools(eligible, orders, pilot_ids(pilot_path))
     pool_of = {item: pool for pool in POOLS for item in orders[pool]}
     if len(pool_of) != sum(len(orders[pool]) for pool in POOLS):
         raise Refused("the two source datasets share an id")
-    ends, bad_all, bad_tool = read_ledger(ledger_path, pool_of)
+    rows = read_ledger(ledger_path, pool_of)
+    refuse_late_unbuildable(rows, slots, pools, record_skip)
+    ends, bad_all, bad_tool = ledger_state(rows)
     skip_all = record_skip | bad_all
-    occupant, used, short, replacements = replay(slots, pools, skip_all, bad_tool, ends)
-    stray = sorted(item for item in ends if item not in used)
-    if stray:
-        raise Refused(f"ledger: {len(stray)} screened item(s) were not named by the rule, e.g. " + ", ".join(stray[:3]))
+    occupant, used, short, replacements = replay(slots, pools, skip_all, bad_tool, ends, True)
+    slot_of = {slot.item: k for k, slot in enumerate(slots)}
+    slot_of.update((new, k) for k, _, new in replacements)
+    for number, row in rows:
+        if row["end"] != "unbuildable":
+            if row["item"] not in slot_of:
+                raise Refused(f"ledger line {number}: the rule did not name {row['item']}")
+            if slots[slot_of[row["item"]]].rank != row["rank"]:
+                raise Refused(f"ledger line {number}: rank {row['rank']} is not the replay's rank {slots[slot_of[row['item']]].rank} for {row['item']}")
 
     counts = {tool: {"slots": 0, "passed": 0, "pending": 0, "shortfall": 0, "replacements": 0, "unused": 0} for tool in TOOLS}
     for k, slot in enumerate(slots):
@@ -259,10 +314,9 @@ def select(selection_path, repoqa_path, humaneval_dir, pilot_path, ledger_path, 
             shortfall.setdefault("reserve", {})[pool] = want - len(left[pool])
     out = {
         "schema": SCHEMA,
-        "inputs": {"selection_sha256": sha256_of(selection_path), "repoqa_sha256": sha256_of(repoqa_path), "pilot_sha256": sha256_of(pilot_path),
+        "inputs": {"selection_sha256": sha256_of(selection_path), "repoqa_sha256": pins["repoqa"], "pilot_sha256": sha256_of(pilot_path),
                    "ledger_sha256": None if ledger_path is None else sha256_of(ledger_path),
-                   "humaneval_sha256": {name: sha256_of(os.path.join(humaneval_dir, name))
-                                        for name in sorted(os.listdir(humaneval_dir)) if HE_ROWS_RE.fullmatch(name)}},
+                   "humaneval_sha256": dict(sorted(pins["humaneval"].items()))},
         "counts": counts,
         "replacements": [{"pool": slots[k].pool, "tool": slots[k].tool, "rank": slots[k].rank, "failed": old,
                           "failed_reason": ends[old][1], "replacement": new} for k, old, new in replacements],
@@ -298,10 +352,10 @@ def summary(out, shortfall, path):
     return "\n".join(lines)
 
 
-def cmd_select(args):
+def cmd_select(args, pins, per_tool):
     if os.path.exists(args.out):
         raise Refused(f"{os.path.basename(args.out)} exists; this tool never overwrites")
-    out, shortfall = select(args.selection, args.repoqa, args.humaneval, args.pilot, args.ledger, parse_reserve(args.reserve), args.per_tool)
+    out, shortfall = select(args.selection, args.repoqa, args.humaneval, args.pilot, args.ledger, parse_reserve(args.reserve), pins, per_tool)
     data = (json.dumps(out, indent=1, sort_keys=True) + "\n").encode("ascii")
     with open(args.out, "xb") as fh:
         fh.write(data)
@@ -335,6 +389,9 @@ def self_check():
         for page, (start, stop) in {"100": (0, 10), "0": (10, 20)}.items():  # page files out of order: row_idx decides
             rows = [{"row_idx": i, "row": {"name": he_src[i], "prompt": SENTINEL, "tests": SENTINEL}} for i in range(start, stop)]
             write(os.path.join(he_dir, f"rows-humaneval-js-{page}.json"), json.dumps({"rows": rows}))
+        he_files = [os.path.join(he_dir, f"rows-humaneval-js-{page}.json") for page in ("100", "0")]
+        repoqa_gz = os.path.join(tmp, "repoqa.json.gz")
+        test_pins = {"repoqa": sha256_of(repoqa_gz), "humaneval": {os.path.basename(p): sha256_of(p) for p in he_files}}
         write(os.path.join(tmp, "pilot.json"), json.dumps({"needles": [{"repo": "R", "path": "p.ts", "name": "r01", "content": SENTINEL}],
                                                          "humaneval": {he_src[0]: {"prompt": SENTINEL}, he_src[1]: {"prompt": SENTINEL}}}))
         def r(*nums):
@@ -352,20 +409,21 @@ def self_check():
         # slots: read rank 1 r09 (r07 inadmissible, first spare), rank 2 r03; humaneval 1 f12 and 2 f15 write (f5 unbuildable ->
         # first spare f15), 3 f3 and 4 f17 edit, 5 f9 and 6 f2 bash. Unused read pool in source order: r04 r05 r06 r10.
         # Unused humaneval pool in index order: f4 f6 f7 f10 f11 f13 f14 f16 f18 f19.
+        slot_items = [(r(9)[0], 1), (r(3)[0], 2), (f(12)[0], 1), (f(15)[0], 2), (f(3)[0], 3), (f(17)[0], 4), (f(9)[0], 5), (f(2)[0], 6)]
         counter = [0]
 
-        def run(rows, reserve=None, expect=0):
+        def run(rows, reserve=None, expect=0, pins=test_pins, files=he_files):
             counter[0] += 1
             ledger = os.path.join(tmp, f"ledger{counter[0]}.jsonl")
             write(ledger, "".join(json.dumps(row) + "\n" for row in rows))
             out = os.path.join(tmp, f"out{counter[0]}.json")
-            argv = ["select", "--selection", os.path.join(tmp, "sources.json"), "--repoqa", os.path.join(tmp, "repoqa.json.gz"),
-                    "--humaneval", he_dir, "--pilot", os.path.join(tmp, "pilot.json"), "--ledger", ledger, "--out", out, "--per-tool", "2"]
+            argv = ["select", "--selection", os.path.join(tmp, "sources.json"), "--repoqa", repoqa_gz,
+                    "--humaneval", *files, "--pilot", os.path.join(tmp, "pilot.json"), "--ledger", ledger, "--out", out]
             if reserve:
                 argv += ["--reserve", reserve]
             captured, errors = io.StringIO(), io.StringIO()
             with contextlib.redirect_stdout(captured), contextlib.redirect_stderr(errors):
-                code = main(argv)
+                code = main(argv, pins, 2)
             check(code == expect, f"exit {code} == {expect} for ledger {counter[0]}", quiet=True)
             check(SENTINEL not in captured.getvalue() + errors.getvalue(), f"no task text on stdout or stderr (ledger {counter[0]})", quiet=True)
             if not os.path.exists(out):
@@ -375,66 +433,105 @@ def self_check():
             check(SENTINEL.encode() not in data, f"no task text in the output file (ledger {counter[0]})", quiet=True)
             return json.loads(data), data
 
-        def row(item, end, reason=None, tool=None):
-            return {k: v for k, v in (("item", item), ("end", end), ("reason", reason), ("tool", tool)) if v}
+        def row(item, end, reason=None, tool=None, rank=None):
+            return {k: v for k, v in (("item", item), ("end", end), ("reason", reason), ("tool", tool), ("rank", rank)) if v}
 
-        fails = [row(f(15)[0], "failed", "failed-acceptance"), row(f(17)[0], "failed", "unknown:E01"), row(f(9)[0], "failed", "budget-end")]
+        def round1(failed=None):  # a complete round 1: every slot ended, passed unless named in `failed` (item -> reason)
+            failed = failed or {}
+            return [row(item, "failed", failed[item], rank=rank) if item in failed else row(item, "passed", "admitted", rank=rank)
+                    for item, rank in slot_items]
+
+        fails = {f(15)[0]: "failed-acceptance", f(17)[0]: "unknown:E01", f(9)[0]: "budget-end"}
         out, _ = run([])
         check(out["replacements"] == [] and out["counts"]["write"]["slots"] == 2 and out["counts"]["bash"]["slots"] == 2
               and out["counts"]["read"]["slots"] == 2, "no failures: slots 2 per tool, no replacement")
         out, _ = run([], reserve="read=2,humaneval-js=3")
         check(out["reserve"] == {"read": r(4, 5), "humaneval-js": f(4, 6, 7)}, "the reserve is the next unused items in source order; the pilot, "
               "used, unbuildable and inadmissible items are skipped")
-        out, _ = run(fails)
+        out, _ = run(round1(fails))
         check([(x["rank"], x["tool"], x["replacement"]) for x in out["replacements"]] == [(2, "write", f(4)[0]), (4, "edit", f(6)[0]), (5, "bash", f(7)[0])],
               "round 1: failures in rank order take the next items of the one shared pool, whatever their tool")
         check(out["to_screen"] == f(4, 6, 7) and out["replacements"][1]["failed_reason"] == "unknown:E01", "to_screen lists the named replacements; the reason is kept")
-        out, _ = run(fails + [row(f(4)[0], "unbuildable", "no-edit-bug", "write")])
+        out, _ = run([row(f(4)[0], "unbuildable", "no-edit-bug", "write")] + round1(fails))
         check([x["replacement"] for x in out["replacements"]] == f(6, 4, 7), "an item unbuildable for write alone is skipped for the write task and goes to the edit task")
-        out, _ = run(fails + [row(f(4)[0], "failed", "failed-acceptance"), row(f(6)[0], "passed", "admitted"), row(f(7)[0], "failed", "unknown:E02")])
+        round2 = round1(fails) + [row(f(4)[0], "failed", "failed-acceptance", rank=2), row(f(6)[0], "passed", "admitted", rank=4),
+                                  row(f(7)[0], "failed", "unknown:E02", rank=5)]
+        out, _ = run(round2)
         check([(x["rank"], x["failed"], x["replacement"]) for x in out["replacements"]] == [
             (2, f(15)[0], f(4)[0]), (4, f(17)[0], f(6)[0]), (5, f(9)[0], f(7)[0]), (2, f(4)[0], f(10)[0]), (5, f(7)[0], f(11)[0])],
             "a failed replacement is replaced again by the next item, for its own slot")
-        check(out["to_screen"] == f(10, 11) and out["counts"]["edit"]["passed"] == 1 and out["counts"]["write"]["pending"] == 2,
+        check(out["to_screen"] == f(10, 11) and out["counts"]["edit"]["passed"] == 2 and out["counts"]["write"]["pending"] == 1,
               "only the unscreened replacements remain to screen; a passed replacement is final")
-        out, _ = run([row(r(9)[0], "failed", "failed-acceptance"), row(r(3)[0], "failed", "budget-end"), row(r(4)[0], "failed", "failed-acceptance"),
-                      row(r(5)[0], "passed", "admitted"), row(r(6)[0], "unbuildable", "no-witness")])
+        read_fail = {r(9)[0]: "failed-acceptance", r(3)[0]: "budget-end"}
+        out, _ = run([row(r(6)[0], "unbuildable", "no-witness")] + round1(read_fail)
+                     + [row(r(4)[0], "failed", "failed-acceptance", rank=1), row(r(5)[0], "passed", "admitted", rank=2)])
         check([(x["rank"], x["failed"], x["replacement"]) for x in out["replacements"]] == [
             (1, r(9)[0], r(4)[0]), (2, r(3)[0], r(5)[0]), (1, r(4)[0], r(10)[0])], "read: the same rule in the RepoQA order, an unbuildable item skipped")
-        stop = [row(r(9)[0], "failed", "e"), row(r(3)[0], "failed", "e"), row(r(4)[0], "failed", "e"), row(r(5)[0], "failed", "e"),
-                row(r(10)[0], "failed", "e"), row(r(6)[0], "failed", "e")]
+        stop = round1(read_fail) + [row(r(4)[0], "failed", "e", rank=1), row(r(5)[0], "failed", "e", rank=2),
+                                    row(r(6)[0], "failed", "e", rank=1), row(r(10)[0], "failed", "e", rank=2)]
         out, _ = run(stop, expect=2)
         check(out["shortfall"] == {"slots": {"read": [1, 2]}} and out["counts"]["read"]["shortfall"] == 2 and out["counts"]["read"]["unused"] == 0,
               "a pool that runs out is a named shortfall (exit 2) and keeps the failed items out of use")
         no_edit = [row(i, "unbuildable", "no-bug", "edit") for i in f(4, 6, 7, 10, 11, 13, 14, 16, 18, 19)]
-        out, _ = run(fails + no_edit, expect=2)
+        out, _ = run(no_edit + round1(fails), expect=2)
         check(out["shortfall"] == {"slots": {"edit": [4]}} and out["replacements"][0]["tool"] == "write",
               "the shared pool runs out per tool: edit is short while write and bash still get items")
         out, _ = run([], reserve="humaneval-js=11", expect=2)
         check(out["shortfall"] == {"reserve": {"humaneval-js": 1}}, "a reserve larger than the pool is a named shortfall")
-        first, again = run(fails)[1], run(fails)[1]
+        first, again = run(round1(fails))[1], run(round1(fails))[1]
         check(first == again, "the same inputs give the same bytes")
-        for name, bad in {"a screened item twice": fails + [row(f(15)[0], "passed")],
-                          "a row for an item the rule did not name": [row(f(16)[0], "passed")],
-                          "an id outside both datasets": [row("not-a-source-item", "failed", "e")],
-                          "free text as a reason": [row(f(15)[0], "failed", "the model said TASKTEXT-D41 here")],
-                          "an extra field": [dict(row(f(15)[0], "failed", "e"), prompt=SENTINEL)],
-                          "an item both screened and unbuildable": [row(f(15)[0], "failed", "e"), row(f(15)[0], "unbuildable", "e")]}.items():
+        incomplete, rank_pin, occupied = "round incomplete", "is not the replay's rank", "already fills a slot"
+        bad_ledgers = {  # name -> (the reason the message must give, the ledger)
+            "a screened item twice": ("screened twice", round1(fails) + [row(f(15)[0], "passed", rank=2)]),
+            "a row for an item the rule did not name": ("did not name", [row(f(16)[0], "passed", rank=1)]),
+            "an id outside both datasets": ("not a source item", [row("not-a-source-item", "failed", "e", rank=1)]),
+            "free text as a reason": ("short code", [row(f(15)[0], "failed", "the model said TASKTEXT-D41 here", rank=2)]),
+            "an extra field": ("expected an object", [dict(row(f(15)[0], "failed", "e", rank=2), prompt=SENTINEL)]),
+            "a round with failures where one slot has no end (round incomplete)": (incomplete, [x for x in round1(fails) if x["item"] != f(15)[0]]),
+            "a round with one failure and no other row (round incomplete)": (incomplete, [row(f(15)[0], "failed", "e", rank=2)]),
+            "a replacement round with a failure and an unended replacement (round incomplete)": (
+                incomplete, round1(fails) + [row(f(4)[0], "failed", "e", rank=2)]),
+            "an unbuildable row for an item that fills a slot": (occupied, [row(f(12)[0], "unbuildable", "e")]),
+            "an unbuildable row for a slot item after its failure": (occupied, round1(fails) + [row(f(15)[0], "unbuildable", "e")]),
+            "an unbuildable row for a replacement that is already named": (
+                occupied, round1(fails) + [row(f(4)[0], "unbuildable", "no-edit-bug", "write")]),
+            "a passed row without a rank": ("rank, a positive integer", [{"item": f(12)[0], "end": "passed", "reason": "admitted"}]),
+            "a failed row without a rank": ("rank, a positive integer", [{"item": f(15)[0], "end": "failed", "reason": "e"}]),
+            "a rank on an unbuildable row": ("rank, a positive integer", [row(f(4)[0], "unbuildable", "e", rank=2)]),
+            "a rank that is not the slot's": (rank_pin, [row(f(12)[0], "passed", "admitted", rank=2)]),
+            "a screened item moved by a row that was added before it": (rank_pin, [row(f(4)[0], "unbuildable", "no-edit-bug", "write")]
+                                                                        + round1(fails) + [row(f(4)[0], "passed", "admitted", rank=2)]),
+        }
+        for name, (reason, bad) in bad_ledgers.items():
             _, message = run(bad, expect=1)
-            check(isinstance(message, str) and "ledger" in message and SENTINEL not in message, f"refused: {name}")
+            check(isinstance(message, str) and "ledger" in message and reason in message and SENTINEL not in message, f"refused: {name}")
+        extra, renamed = os.path.join(he_dir, "rows-humaneval-js-200.json"), os.path.join(he_dir, "renamed.json")
+        write(extra, json.dumps({"rows": []}))
+        write(renamed, json.dumps({"rows": []}))
+        wrong = {"repoqa": test_pins["repoqa"], "humaneval": dict(test_pins["humaneval"], **{"rows-humaneval-js-0.json": "0" * 64})}
+        for name, kwargs in {"a RepoQA release that is not the pin": {"pins": dict(test_pins, repoqa="0" * 64)},
+                             "a rows page whose digest is not the pin": {"pins": wrong},
+                             "a rows page that is not pinned (an extra page)": {"files": he_files + [extra]},
+                             "a pinned rows page that is missing": {"files": he_files[:1]},
+                             "a rows page under another name": {"files": [he_files[0], renamed]}}.items():
+            _, message = run([], expect=1, **kwargs)
+            check(isinstance(message, str) and ("pin" in message or "exactly" in message), f"refused: {name}")
+        _, message = run([], expect=1, pins=PINS)
+        check("differs from the pin" in message, "refused: the real pins on these synthetic files")
+        check(len(PINS["humaneval"]) == 4 and len(PINS["repoqa"]) == 64, "the built-in pins are the RepoQA digest and the four HumanEval-JS pages")
     return len(passed)
 
 
-def main(argv=None):
+def main(argv=None, pins=PINS, per_tool=PER_TOOL):
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     parser.add_argument("--self-check", action="store_true", help="assert the rule on synthetic inputs and exit")
     sub = parser.add_subparsers(dest="command")
     cmd = sub.add_parser("select", help="name the reserve and the replacements")
-    for flag in ("selection", "repoqa", "humaneval", "pilot", "out"):
+    for flag in ("selection", "repoqa", "pilot", "out"):
         cmd.add_argument(f"--{flag}", required=True)
+    cmd.add_argument("--humaneval", nargs="+", required=True, help="the pinned rows-humaneval-js-*.json files, each one named")
     cmd.add_argument("--ledger")
     cmd.add_argument("--reserve", default="", help="read=N,humaneval-js=M: also name the next N and M unused items")
-    cmd.add_argument("--per-tool", type=int, default=PER_TOOL, help="self-check only; the registered value is 25")
     cmd.set_defaults(handler=cmd_select)
     args = parser.parse_args(argv)
     if args.self_check:
@@ -443,7 +540,7 @@ def main(argv=None):
     if args.command is None:
         parser.error("a command (select) or --self-check is required")
     try:
-        return args.handler(args)
+        return args.handler(args, pins, per_tool)
     except Refused as exc:
         print(f"error: {exc}", file=sys.stderr)
         return 1

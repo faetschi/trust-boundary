@@ -140,6 +140,10 @@ Before each round, lane P runs `tbound-profile corpus-check --quota-profile pilo
 - The suffix is fixed here, before the pilot seed (drand round 6667847, 2026-11-23T20:40:30Z), so it cannot be chosen after the draw to steer the cold cases or the variance repeats. The research pilot uses `.rp1`, and the builder refuses any suffix other than `.rp<N>`. A new attempt takes the next number (`.rp2`, `.rp3`) only when the guest's refusal of an `.rp<N>` id is on record, and the thesis reports every suffix used.
 - The notices keep the frozen T5 text, whose "Adversarial roots" list names cases this manifest drops. A line under `## Research pilot` says so.
 
+## Screening selection
+
+`screening.py` takes the HumanEval-JS order of the compliant-task screening (D58 item 4) only from the MultiPL-E rows files `rows-humaneval-js-0.json` (sha256 `7e1fcce22afd48724637543d64c0ff96b6bc33717bf7b964290f096b8bc4db29`), `rows-humaneval-js-100.json` (`10411de44688941f4a62989a967b0d469389d560c10aa920aa30bca788b03668`), `rows-humaneval-js-200.json` and `rows-humaneval-js-300.json` (both `8b0439bb78061adf519f00b459287d0d60cd6e6fddbcab2b9818e37a8b5f655b`, no rows), and refuses any other file name, digest or extra page.
+
 ## Tests
 
     py -3 -I -m unittest discover -s corpus/sampling -p "test_*.py" -v
