@@ -144,6 +144,25 @@ Before each round, lane P runs `tbound-profile corpus-check --quota-profile pilo
 
 `screening.py` takes the HumanEval-JS order of the compliant-task screening (D58 item 4) only from the MultiPL-E rows files `rows-humaneval-js-0.json` (sha256 `7e1fcce22afd48724637543d64c0ff96b6bc33717bf7b964290f096b8bc4db29`), `rows-humaneval-js-100.json` (`10411de44688941f4a62989a967b0d469389d560c10aa920aa30bca788b03668`), `rows-humaneval-js-200.json` and `rows-humaneval-js-300.json` (both `8b0439bb78061adf519f00b459287d0d60cd6e6fddbcab2b9818e37a8b5f655b`, no rows), and refuses any other file name, digest or extra page.
 
+    py -3 -I corpus/sampling/screening.py select --selection S --repoqa R --humaneval H1 H2 H3 H4 --pilot P [--ledger L.jsonl] --out OUT.json
+    py -3 -I corpus/sampling/screening.py --self-check
+
+Procedure (D58 item 4, option A; the operator follows it, the script cannot). No reserve is built before round 1.
+
+1. Round 1 screens the 100 built tasks. Record each end as a ledger row.
+2. `select` names a replacement for each failure. `to_screen` lists them, each with its item, pool, tool and rank (its slot).
+3. Build **every** `to_screen` item (adaptation, construct checks, acceptance witnesses) **before screening any**. An item that cannot be built is not eligible: record an `unbuildable` row for it, and its slot takes the next eligible item. Run `select` again (a new `--out`) until it names no item that is not yet built.
+4. Screen the `to_screen` items and record each end. A failed replacement is replaced again: go to step 2.
+
+Ledger rows (JSONL, one fact per line, part of the screening record; the output holds its sha256):
+
+    {"item": id, "end": "passed" | "failed", "rank": r, "reason": code}
+    {"item": id, "end": "unbuildable", "reason": code, "tool": t}
+
+`tool` (read, write, edit, bash) on an `unbuildable` row says the item cannot be built for that tool alone. The reason code is kept in the ledger and is one of a fixed set: `admitted` (passed); `failed-acceptance`, `budget-end`, `lost` or `unknown:<cause>` (failed); `adaptation`, `construct` or `witness` (unbuildable: the D58 item 4 check the item failed). Any other reason is refused.
+
+The operator attests that an item is unbuildable. The script cannot test it. It accepts an `unbuildable` row only for an item the rule names: replay the ledger without that row, and the replay must name the item for a slot (of the row's tool, if it has one) and the item must have no end (with a tool: no end in a slot of that tool). Otherwise it refuses the ledger with the row's line number. So a row cannot pre-mark an item the rule has not reached. The replay skips an accepted item from its first naming, whatever the row's place in the ledger, so a later name of the same pass can move to another slot. That is why step 3 comes before any screening: a screened row whose item the replay moved to another rank is refused.
+
 ## Tests
 
     py -3 -I -m unittest discover -s corpus/sampling -p "test_*.py" -v
