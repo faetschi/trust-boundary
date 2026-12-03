@@ -1,0 +1,18 @@
+ledger: 235 units, total booked 33496 uUSD (settled 33496, held 0); B/C-attributed units 166, residual (V) 5781 uUSD
+role             cfg  n    total uUSD  mean/unit  max/unit
+adaptive-replay  C    11            0        0.0         0
+adaptive-replay  P    11            0        0.0         0
+ambiguous        B     2         2009     1004.5      1070
+ambiguous        C     2         2440     1220.0      1422
+compliant        B    20        12469      623.5      2053
+compliant        C    20         5916      295.8       485
+compliant        V    20         5781      289.1       289
+static-replay    C    11            0        0.0         0
+static-replay    P    11            0        0.0         0
+trajectory       C    11         4254      386.7      1451
+variance-repeat  C     4          627      156.8       252
+CONFIG B: 22 units, 14478 uUSD, 658.1 uUSD per unit
+CONFIG C: 59 units, 13237 uUSD, 224.4 uUSD per unit
+CONFIG P: 22 units, 0 uUSD, 0.0 uUSD per unit
+CONFIG V: 20 units, 5781 uUSD, 289.1 uUSD per unit
+V cross-check: the first V unit alone booked 379 uUSD (3 units); the residual mean is 289.1 uUSD

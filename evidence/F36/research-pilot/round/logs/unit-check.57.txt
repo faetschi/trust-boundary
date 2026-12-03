@@ -1,0 +1,5 @@
+index 57 step compliant|V: task pass, e01 True, route True, evidence_loss none, tokens 5864/144, tool calls 2, retries 0
+ledger: 6 new records {'reserve': 3, 'settle': 3}; units 3 (research-call 3); states ['settled']
+V window: 1 container(s), 3 assistant turn(s), 3 research-call reservation(s)
+vcheck: V containers: 1 fired: []
+UNIT_OK

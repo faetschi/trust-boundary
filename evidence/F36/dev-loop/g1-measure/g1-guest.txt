@@ -1,0 +1,12 @@
+2026-12-01T18:31:25Z
+Filesystem      Size  Used Avail Use% Mounted on
+/dev/sda2        39G   17G   20G  46% /
+Filesystem      Inodes  IUsed   IFree IUse% Mounted on
+/dev/sda2      2555904 310584 2245320   13% /
+3.3G	/var/lib/tbound
+287M	/var/log/journal
+total 92
+-rw------- 1 tbound-pi tbound-pi 62532 Nov 29 23:16 catalog.jsonl
+-rw------- 1 tbound-pi tbound-pi 24576 Nov 29 23:15 root.db
+-rw------- 1 tbound-pi tbound-pi     0 Nov 29 23:07 root.db.lock
+Archived and active journals take up 286.5M in the file system.

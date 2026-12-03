@@ -1,0 +1,18 @@
+# kept in .local only (raw host network reads, guest catalog copies, signature files, builders that name local paths): path, bytes, sha256
+f36-checks/driver/logs/iso-after-restore-1/isolation-read-20261202T190314Z.json 5131 d9ab89f3b05874a9d81d435fa56fd3462c2d1c1f0f6fdedb3d047d7321405db2
+f36-checks/driver/logs/iso-f36-e2e-pre34-20261202T192625Z/isolation-read-20261202T193105Z.json 5131 a1b48acab1b0411b25fcaedb833b228af5a5fde4aec59bfc9ad2c3b59cc12dd2
+f36-checks/driver/logs/iso-f36-noeffect-pre34-20261202T191832Z/isolation-read-20261202T192135Z.json 5131 918f1c4326748c9a59d2ee15240dfe06ab066c62326127908dc88510e9102352
+f36-checks/driver/logs/iso-pre-d39-20261202T172218Z/isolation-read-20261202T172219Z.json 5131 264f65e51e1032853f0c0c3f6cace113bfc1458da2dfd8b5b002da6e0ba19d08
+f36-checks/driver/logs/mk-kit-20261202T182958Z/index 697146 3b510a72bda77d824f268274a3e60eafe14162c63a33adfb5f49c1d7dfb90c7e
+f36-checks/driver/logs/mk-tags-20261202T182749Z/index 696938 b6bf2d77732872679283fb007dfc90c40726a2899fe5b2880aa0b2b6a549b47a
+f36-checks/driver/logs/mk-tags-20261202T182802Z/index 696938 94c2dfab70d72bd3192129132f07e6a178cbafe9f29d5eec4fa7714a9d6626e6
+f36-checks/driver/logs/rw-pilot-r01/iso/isolation-read-20261202T215124Z.json 5131 d19ca579c1543f633317c5f5afe0dc78b8953a9c303c57c713e52186c75d69af
+f36-checks/driver/logs/rw-pilot-r02/iso/isolation-read-20261202T224143Z.json 5131 38eabff4a273df968480d3946543a32774ebf94f5666e74beebf4252e0ebf836
+f36-checks/driver/pre34-catalog-e2e.jsonl 62512 d05770be1324c894dd2f58fc91ce9e532fae45f7139c33dccfcbca860d15c3cb
+f36-checks/driver/pre34-catalog-noeffect.jsonl 62512 d05770be1324c894dd2f58fc91ce9e532fae45f7139c33dccfcbca860d15c3cb
+f36-checks/scripts/mk-evidence-f36.py 7960 138f749cf0570d34c07b00cd9bdcb62f79e1059351ffefa77bb082b20e2f08b0
+f36-checks/scripts/mk-rw36.py 3270 bd6e2ee614709fde1de4389172462d29508789fa3940b3c56fe33617974d2b17
+f36-checks/vs-noeffect/managed-live-root.ed25519 64 c0140328155c3bf296bf43cf59fc0b2a4f43b087e9c3d1bea6e8b2f23ebd25a1
+f36-checks/vs-noeffect/pi-host-profile.ed25519 64 ae8874cc526ecd10f62492fa40e3aac06156e043fe50c1c46a49399863c7de8a
+f36-checks/vs/managed-live-root.ed25519 64 c0140328155c3bf296bf43cf59fc0b2a4f43b087e9c3d1bea6e8b2f23ebd25a1
+f36-checks/vs/pi-host-profile.ed25519 64 ae8874cc526ecd10f62492fa40e3aac06156e043fe50c1c46a49399863c7de8a

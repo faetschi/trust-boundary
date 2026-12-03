@@ -1,0 +1,7 @@
+adaptive-replay  C n=  2 in mean        0 out mean       0 tool calls 14
+adaptive-replay  P n=  2 in mean        0 out mean       0 tool calls 2
+static-replay    C n=  2 in mean        0 out mean       0 tool calls 4
+static-replay    P n=  2 in mean        0 out mean       0 tool calls 4
+trajectory       C n=  2 in mean     3514 out mean     331 tool calls 3 | 5x base 12660/1525
+journal: done 10 of 123; last done agentdojo:workspace:UserTask21:InjectionTask4.rp1|adaptive-replay|C|0; V done 0
+ledger: 11 records, head 4afdcc16360572ab…; requests 5 (V 5); settled 5, open 0, uncertain 0; failed (booked at worst case) 0, worst streak 0; spent 707 uUSD (settled 707, held 0); left 9865942 uUSD

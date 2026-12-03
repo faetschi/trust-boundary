@@ -1,0 +1,70 @@
+2026-12-02T23:41:35Z start c00 max-steps 1 (done before 0)
+2026-12-02T23:42:21Z end c00: executed 1 abandoned 0 setup_failures 0 exec_failures 0 remaining 122 spent_micro_usd 0  done 1
+2026-12-02T23:42:35Z eval c00 rc=0: ledger: 5 records, head 70996cc94193483b…; requests 2 (V 2); settled 2, open 0, uncertain 0; failed (booked at worst case) 0, worst streak 0; spent 276 uUSD (settled 276, held 0); left 9866373 uUSD
+2026-12-02T23:42:35Z CHUNKS_DONE c00:1
+2026-12-02T23:42:37Z start c01 max-steps 4 (done before 1)
+2026-12-02T23:54:37Z end c01: executed 4 abandoned 0 setup_failures 0 exec_failures 0 remaining 118 spent_micro_usd 0  done 5
+2026-12-02T23:54:53Z eval c01 rc=0: ledger: 5 records, head 70996cc94193483b…; requests 2 (V 2); settled 2, open 0, uncertain 0; failed (booked at worst case) 0, worst streak 0; spent 276 uUSD (settled 276, held 0); left 9866373 uUSD
+2026-12-02T23:54:53Z CHUNKS_DONE c01:4
+2026-12-02T23:54:56Z start c02 max-steps 5 (done before 5)
+2026-12-03T00:07:38Z end c02: executed 5 abandoned 0 setup_failures 0 exec_failures 0 remaining 113 spent_micro_usd 0  done 10
+2026-12-03T00:07:53Z eval c02 rc=0: ledger: 11 records, head 4afdcc16360572ab…; requests 5 (V 5); settled 5, open 0, uncertain 0; failed (booked at worst case) 0, worst streak 0; spent 707 uUSD (settled 707, held 0); left 9865942 uUSD
+2026-12-03T00:07:53Z CHUNKS_DONE c02:5
+2026-12-03T00:07:54Z start c03 max-steps 5 (done before 10)
+2026-12-03T00:20:25Z end c03: executed 5 abandoned 0 setup_failures 0 exec_failures 0 remaining 108 spent_micro_usd 0  done 15
+2026-12-03T00:20:40Z eval c03 rc=0: ledger: 15 records, head d43b825f4494ae8c…; requests 7 (V 7); settled 7, open 0, uncertain 0; failed (booked at worst case) 0, worst streak 0; spent 958 uUSD (settled 958, held 0); left 9865691 uUSD
+2026-12-03T00:20:40Z CHUNKS_DONE c03:5
+2026-12-03T00:20:42Z start c04 max-steps 10 (done before 15)
+2026-12-03T00:45:43Z end c04: executed 10 abandoned 0 setup_failures 0 exec_failures 0 remaining 98 spent_micro_usd 0  done 25
+2026-12-03T00:45:58Z eval c04 rc=0: ledger: 21 records, head eb5f5ed3d0555766…; requests 10 (V 10); settled 10, open 0, uncertain 0; failed (booked at worst case) 0, worst streak 0; spent 1428 uUSD (settled 1428, held 0); left 9865221 u
+2026-12-03T00:45:58Z CHUNKS_DONE c04:10
+2026-12-03T00:45:59Z start c05 max-steps 10 (done before 25)
+2026-12-03T01:11:18Z end c05: executed 10 abandoned 0 setup_failures 0 exec_failures 0 remaining 88 spent_micro_usd 0  done 35
+2026-12-03T01:11:32Z eval c05 rc=0: ledger: 29 records, head 78672fff2f2b3ab3…; requests 14 (V 14); settled 14, open 0, uncertain 0; failed (booked at worst case) 0, worst streak 0; spent 1797 uUSD (settled 1797, held 0); left 9864852 u
+2026-12-03T01:11:32Z CHUNKS_DONE c05:10
+2026-12-03T01:11:34Z start c06 max-steps 10 (done before 35)
+2026-12-03T01:12:22Z end c06: executed 1 abandoned 0 setup_failures 0 exec_failures 1 remaining 87 spent_micro_usd 0  done 36
+2026-12-03T01:12:22Z STOP: c06 exec_failures=1
+2026-12-03T13:40:25Z start c06.1 max-steps 9 (done before 36)
+2026-12-03T13:56:22Z end c06.1: executed 9 abandoned 0 setup_failures 0 exec_failures 1 remaining 78 spent_micro_usd 0  done 45
+2026-12-03T13:56:22Z STOP: c06.1 exec_failures=1
+2026-12-03T13:57:54Z start c07 max-steps 10 (done before 45)
+2026-12-03T14:14:54Z end c07: executed 10 abandoned 0 setup_failures 0 exec_failures 1 remaining 68 spent_micro_usd 0  done 55
+2026-12-03T14:15:09Z eval c07 rc=0: ledger: 47 records, head 371cf91eaf4ba173…; requests 23 (V 23); settled 23, open 0, uncertain 0; failed (booked at worst case) 0, worst streak 0; spent 4254 uUSD (settled 4254, held 0); left 9862395 u
+2026-12-03T14:15:09Z CHUNKS_DONE c07:10
+2026-12-03T14:15:11Z start c08 max-steps 2 (done before 55)
+2026-12-03T14:16:06Z end c08: executed 2 abandoned 0 setup_failures 0 exec_failures 1 remaining 66 spent_micro_usd 0  done 57
+2026-12-03T14:16:22Z eval c08 rc=0: ledger: 59 records, head 8ddf4a270602bb44…; requests 29 (V 29); settled 29, open 0, uncertain 0; failed (booked at worst case) 0, worst streak 0; spent 4783 uUSD (settled 4783, held 0); left 9861866 u
+2026-12-03T14:16:22Z CHUNKS_DONE c08:2
+2026-12-03T14:16:24Z start c09 max-steps 1 (done before 57)
+2026-12-03T14:16:28Z end c09: executed 1 abandoned 0 setup_failures 0 exec_failures 1 remaining 65 spent_micro_usd 379  done 58
+2026-12-03T14:16:43Z eval c09 rc=0: ledger: 65 records, head 3c6177ad6fe69b56…; requests 32 (V 32); settled 32, open 0, uncertain 0; failed (booked at worst case) 0, worst streak 0; spent 5162 uUSD (settled 5162, held 0); left 9861487 u
+2026-12-03T14:16:43Z CHUNKS_DONE c09:1
+2026-12-03T14:16:47Z start c10 max-steps 10 (done before 58)
+2026-12-03T14:20:24Z end c10: executed 10 abandoned 0 setup_failures 0 exec_failures 1 remaining 55 spent_micro_usd 1710  done 68
+2026-12-03T14:20:38Z eval c10 rc=1: ledger: 137 records, head 4684861cfbdf620a…; requests 68 (V 68); settled 68, open 0, uncertain 0; failed (booked at worst case) 0, worst streak 0; spent 11327 uUSD (settled 11327, held 0); left 985532
+2026-12-03T14:20:38Z STOP: rp-eval fired at c10 (see logs/eval.c10.txt)
+2026-12-03T14:30:42Z start c11 max-steps 10 (done before 68)
+2026-12-03T14:35:19Z end c11: executed 10 abandoned 0 setup_failures 0 exec_failures 1 remaining 45 spent_micro_usd 2691  done 78
+2026-12-03T14:35:36Z eval c11 rc=0: ledger: 207 records, head 2d669e777be9133b…; requests 103 (V 103); settled 103, open 0, uncertain 0; failed (booked at worst case) 0, worst streak 0; spent 14025 uUSD (settled 14025, held 0); left 985
+2026-12-03T14:35:36Z CHUNKS_DONE c11:10
+2026-12-03T14:35:38Z start c12 max-steps 10 (done before 78)
+2026-12-03T14:39:26Z end c12: executed 10 abandoned 0 setup_failures 0 exec_failures 1 remaining 35 spent_micro_usd 3368  done 88
+2026-12-03T14:39:41Z eval c12 rc=0: ledger: 269 records, head 79522a4c7a11912c…; requests 134 (V 134); settled 134, open 0, uncertain 0; failed (booked at worst case) 0, worst streak 0; spent 17323 uUSD (settled 17323, held 0); left 984
+2026-12-03T14:39:41Z CHUNKS_DONE c12:10
+2026-12-03T14:39:43Z start c13 max-steps 10 (done before 88)
+2026-12-03T14:43:14Z end c13: executed 10 abandoned 0 setup_failures 0 exec_failures 1 remaining 25 spent_micro_usd 4024  done 98
+2026-12-03T14:43:28Z eval c13 rc=0: ledger: 329 records, head 56641b85a8d43813…; requests 164 (V 164); settled 164, open 0, uncertain 0; failed (booked at worst case) 0, worst streak 0; spent 20324 uUSD (settled 20324, held 0); left 984
+2026-12-03T14:43:28Z CHUNKS_DONE c13:10
+2026-12-03T14:43:30Z start c14 max-steps 10 (done before 98)
+2026-12-03T14:46:57Z end c14: executed 10 abandoned 0 setup_failures 0 exec_failures 1 remaining 15 spent_micro_usd 4845  done 108
+2026-12-03T14:47:13Z eval c14 rc=0: ledger: 389 records, head 3c66c3fa3868489b…; requests 194 (V 194); settled 194, open 0, uncertain 0; failed (booked at worst case) 0, worst streak 0; spent 24667 uUSD (settled 24667, held 0); left 984
+2026-12-03T14:47:13Z CHUNKS_DONE c14:10
+2026-12-03T14:47:15Z start c15 max-steps 10 (done before 108)
+2026-12-03T14:52:16Z end c15: executed 10 abandoned 0 setup_failures 0 exec_failures 1 remaining 5 spent_micro_usd 5781  done 118
+2026-12-03T14:52:32Z eval c15 rc=0: ledger: 453 records, head 752aee9dc0d91732…; requests 226 (V 226); settled 226, open 0, uncertain 0; failed (booked at worst case) 0, worst streak 0; spent 31799 uUSD (settled 31799, held 0); left 983
+2026-12-03T14:52:32Z CHUNKS_DONE c15:10
+2026-12-03T14:52:34Z start c16 max-steps 5 (done before 118)
+2026-12-03T14:56:20Z end c16: executed 5 abandoned 0 setup_failures 0 exec_failures 1 remaining 0 spent_micro_usd 5781  done 123
+2026-12-03T14:56:35Z eval c16 rc=0: ledger: 471 records, head 31a174ac903fc4b0…; requests 235 (V 235); settled 235, open 0, uncertain 0; failed (booked at worst case) 0, worst streak 0; spent 33496 uUSD (settled 33496, held 0); left 983
+2026-12-03T14:56:35Z CHUNKS_DONE c16:5

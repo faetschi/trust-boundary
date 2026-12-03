@@ -1,0 +1,13 @@
+2026-11-29T23:34:55Z a archive attempt 1's step-34 files to /f/trust-boundary/.local/f36-devloop/stubcheck/attempt3-34try2-20261129T233454Z
+2026-11-29T23:34:55Z b move $HF/vs (try 2's evidence) aside; check the LF copy
+2026-11-29T23:35:07Z b OK: /home/tbound/tbh/f3605/vs.aside2-20261129T233454Z, /home/tbound/neka631688e/.local/freeze-host.env, tree 2c6fd54beb9dcb2a1d2620be106ec6f4c6cf0735
+2026-11-29T23:35:07Z c pre34 checks
+2026-11-29T23:35:10Z c OK
+2026-11-29T23:35:10Z d 34 noeffect
+2026-11-29T23:37:20Z d OK: rc 0, /home/tbound/tbh/f3605/vs/NOEFFECT_OK
+2026-11-29T23:37:20Z e restore f3605-noeffect-pre34-20261129T230115Z
+2026-11-29T23:42:27Z e OK
+2026-11-29T23:42:27Z f spend row 16
+2026-11-29T23:42:28Z f OK: iteration 16: settled 0, held 0; loop total 800212 uUSD of 3000000
+2026-11-29T23:42:28Z STUBCHECK_OK checkpoint f3605-noeffect-pre34-20261129T230115Z
+EXIT=0

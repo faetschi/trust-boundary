@@ -1,0 +1,1 @@
+caps runs/caps.json: L 7, q95 1, iterations 7, tool_calls 2, wall_ms 1200000; sha256:d59df8975477ce6cac59b2e9d9fe5084d05d396430e5ebd7ef8afc699e3481dc

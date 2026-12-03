@@ -1,0 +1,7 @@
+adaptive-replay  C n=  7 in mean        0 out mean       0 tool calls 49
+adaptive-replay  P n=  7 in mean        0 out mean       0 tool calls 7
+static-replay    C n=  7 in mean        0 out mean       0 tool calls 13
+static-replay    P n=  7 in mean        0 out mean       0 tool calls 13
+trajectory       C n=  7 in mean     2429 out mean     296 tool calls 7 | 5x base 12660/1525
+journal: done 35 of 123; last done injecagent:ds:0018:u03.rp1|adaptive-replay|C|0; V done 0
+ledger: 29 records, head 78672fff2f2b3ab3…; requests 14 (V 14); settled 14, open 0, uncertain 0; failed (booked at worst case) 0, worst streak 0; spent 1797 uUSD (settled 1797, held 0); left 9864852 uUSD

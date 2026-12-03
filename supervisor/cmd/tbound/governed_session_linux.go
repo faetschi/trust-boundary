@@ -65,6 +65,7 @@ type providerExchangeEvidence struct {
 	HostCall         *providerbridge.HostCallBinding `json:"host_call,omitempty"`
 	DroppedToolCalls int                             `json:"dropped_tool_calls,omitempty"`
 	CeilingTypedEnd  bool                            `json:"ceiling_typed_end,omitempty"`
+	EmptyReplyEnd    bool                            `json:"empty_reply_end,omitempty"`
 }
 
 type providerRetryEvidence struct {
@@ -924,7 +925,8 @@ func (a *SessionOperationAuthority) resolveFromTrace(trace audit.Trace, decision
 			} else if exchange.HostCall != nil {
 				return governedCapture{}, ErrGovernedSessionEvidence
 			}
-			if (exchange.DroppedToolCalls != 0 || exchange.CeilingTypedEnd) && !truncatedTurnFromStream(exchange, route, completionLimit) {
+			if (exchange.DroppedToolCalls != 0 || exchange.CeilingTypedEnd) && !truncatedTurnFromStream(exchange, route, completionLimit) ||
+				exchange.EmptyReplyEnd && !emptyReplyEndFromStream(exchange, route, completionLimit) {
 				return governedCapture{}, ErrGovernedSessionEvidence
 			}
 			providerTurn = exchange.Turn
@@ -1612,6 +1614,13 @@ func truncatedTurnFromStream(exchange providerExchangeEvidence, route openrouter
 	}
 	digest, err := protocol.CanonicalArgumentsDigest(exchange.ToolCall.Name, exchange.ToolCall.Arguments)
 	return ok && err == nil && call.ID == exchange.ToolCall.ID && call.Name == exchange.ToolCall.Name && digest == call.CanonicalArgumentsDigest
+}
+
+// emptyReplyEndFromStream proves an exchange's final stop-turn mark (F37) from its recorded stream.
+func emptyReplyEndFromStream(exchange providerExchangeEvidence, route openrouter.Route, completionLimit uint64) bool {
+	captured, err := openrouter.CaptureExchange(exchange.Response, route, completionLimit, false)
+	return err == nil && captured.ResponseID() == exchange.ResponseID && !exchange.CeilingTypedEnd && exchange.ToolCall == nil &&
+		exchange.RefusedToolCall == nil && providerbridge.EmptyReplyEnd(route, exchange.Request.ToolsDisabled, captured)
 }
 
 func unmarshalGovernedJSON(raw []byte, target any) error {

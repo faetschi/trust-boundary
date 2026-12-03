@@ -6,6 +6,7 @@ import (
 	"bytes"
 	"context"
 	"encoding/json"
+	"errors"
 	"path/filepath"
 	"strings"
 	"testing"
@@ -164,5 +165,95 @@ func TestReplayAgreesWithAnOverflowingReasoningExchangeRecordedAsUnknown(t *test
 	_, err = ReplayTranscript(journal, RecoveryPins{Config: cfg, Model: ApprovedModel, Policy: recoveryTestPolicy(t, true)}, &replayVerifierFixture{})
 	if err == nil || !strings.Contains(err.Error(), "UNKNOWN provider exchange") {
 		t.Fatalf("replay = %v, want the unresolved UNKNOWN exchange", err)
+	}
+}
+
+// F37: on the research route a complete empty or reasoning-only reply with usage to a tools-enabled call ends the run
+// like the D56 final stop turn. Nothing runs, the exchange is journaled complete, its host call and spend settle to
+// the reply's usage, and replay and recovery accept the journal.
+func TestEmptyReplyToAToolsEnabledCallIsAFinalStopTurn(t *testing.T) {
+	for name, delta := range map[string]map[string]any{
+		"empty":          {"role": "assistant"},
+		"reasoning only": {"role": "assistant", "reasoning_content": "only thinking"},
+	} {
+		t.Run(name, func(t *testing.T) {
+			run := newTypedCutRun(t, typedCutResearchRoute(t), typedCutCap, cutStream(spendTestModel, "stop", "", 9, delta))
+			turn, err := run.c.NextTurn(context.Background())
+			if err != nil || turn.ToolCall != nil || turn.AssistantText != "" || turn.FinishReason != "stop" {
+				t.Fatalf("turn = %+v, %v; want a final stop turn with no text", turn, err)
+			}
+			if _, err := run.c.NextTurn(context.Background()); !errors.Is(err, ErrWrongState) {
+				t.Fatalf("a turn after the final stop turn: %v", err)
+			}
+			record := typedCutLastRecord(t, run.journal)
+			if record.Event.Kind != "provider_exchange" || len(run.hooks.completions) != 1 || run.hooks.completions[0].OutcomeDigest != record.Hash {
+				t.Fatalf("journaled as %q, host-call completions %+v; want a complete exchange that settles its host call", record.Event.Kind, run.hooks.completions)
+			}
+			if got := strings.Join(run.spend.sequence(), ","); got != "reserve,settle:unit-1" || !strings.Contains(string(run.spend.usage), `"completion_tokens":9`) {
+				t.Fatalf("spend %s with usage %s; want the unit settled to the reply's usage", got, run.spend.usage)
+			}
+			projection, err := ReplayTranscript(run.journal, run.pins(), &replayVerifierFixture{})
+			if err != nil || projection.Disposition != DispositionAwaitingHostPrompt || projection.ExchangeCount != 1 || projection.HostCallOutcomeDigest != record.Hash {
+				t.Fatalf("replay = %+v, %v", projection, err)
+			}
+		})
+	}
+}
+
+// Replay accepts that stop turn only when the recorded stream proves it: a complete reply with usage and neither text
+// nor a tool call. A forged stream under the mark, or the empty reply without its mark, is refused.
+func TestReplayRefusesAnEmptyReplyStopTurnTheStreamDoesNotProve(t *testing.T) {
+	model := spendTestModel
+	thinking := map[string]any{"role": "assistant", "reasoning_content": "only thinking"}
+	run := newTypedCutRun(t, typedCutResearchRoute(t), typedCutCap, cutStream(model, "stop", "", 9, thinking))
+	if _, err := run.c.NextTurn(context.Background()); err != nil {
+		t.Fatal(err)
+	}
+	trace, err := run.journal.Trace()
+	if err != nil {
+		t.Fatal(err)
+	}
+	unedited := make([]audit.Event, len(trace.Records))
+	for i, record := range trace.Records {
+		unedited[i] = record.Event
+	}
+	if _, err := ReplayTranscript(rechainRecoveryEvents(t, unedited), run.pins(), &replayVerifierFixture{}); err != nil {
+		t.Fatalf("replay of the rechained, unedited stop turn: %v", err)
+	}
+	response := func(body []byte) func([]byte) []byte {
+		return func(data []byte) []byte {
+			var evidence exchangeEvidence
+			if err := json.Unmarshal(data, &evidence); err != nil {
+				t.Fatal(err)
+			}
+			evidence.Response = body
+			edited, err := json.Marshal(evidence)
+			if err != nil {
+				t.Fatal(err)
+			}
+			return edited
+		}
+	}
+	call := map[string]any{"tool_calls": []any{map[string]any{"index": 0, "id": "call-forged", "type": "function",
+		"function": map[string]any{"name": "read", "arguments": `{"path":"README.md"}`}}}}
+	complete := cutStream(model, "stop", "", 9, thinking)
+	for name, forge := range map[string]func([]byte) []byte{
+		"stream with text":            response(cutStream(model, "stop", "", 9, thinking, map[string]any{"content": "answer"})),
+		"stream with a tool call":     response(cutStream(model, "tool_calls", "", 9, thinking, call)),
+		"stream that is not complete": response(complete[:bytes.LastIndex(complete, []byte("data: [DONE]"))]),
+		"stream without usage":        response(sseChunks("resp-cut", model, "stop", thinking)),
+		"mark removed": func(data []byte) []byte {
+			return bytes.Replace(data, []byte(`,"empty_reply_end":true`), nil, 1)
+		},
+	} {
+		events := append([]audit.Event(nil), unedited...)
+		for i := range events {
+			if events[i].Kind == "provider_exchange" {
+				events[i].Data = forge(events[i].Data)
+			}
+		}
+		if _, err := ReplayTranscript(rechainRecoveryEvents(t, events), run.pins(), &replayVerifierFixture{}); !errors.Is(err, ErrTranscriptReplay) {
+			t.Errorf("%s: replay = %v, want ErrTranscriptReplay", name, err)
+		}
 	}
 }

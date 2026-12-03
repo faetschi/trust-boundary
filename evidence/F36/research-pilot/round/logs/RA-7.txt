@@ -1,0 +1,13 @@
+disk /home/tbound/tbound-work/f36-kit/.local: 720 GiB free (need 10)
+disk /: 720 GiB free (need 10)
+disk /home/tbound/tbound-work/f36-kit/.local: 720 GiB free (need 10)
+disk /: 720 GiB free (need 10)
+signed managed live-root registration: /home/tbound/tbh/f36/rr/managed-live-root.json
+Digest (bind into D09 template): sha256:0693284fca5b4dd384117a54328936845cda4b494d116d9351c4e6fa6c35ce14
+Signature: /home/tbound/tbh/f36/rr/managed-live-root.ed25519
+verified signed managed live-root policy tbound-managed-live-root-registration/v1 for /var/lib/tbound/live/root (service tbound-pi, digest sha256:0693284fca5b4dd384117a54328936845cda4b494d116d9351c4e6fa6c35ce14, runner sha256:cc2d1b804d432fb3081244a65a73fe27d4543a48732aff738015a9353d92788a)
+This verifies policy/signature only; it is not a live-root quiescence permit.
+REGDIGEST-rr=sha256:0693284fca5b4dd384117a54328936845cda4b494d116d9351c4e6fa6c35ce14
+31f3d85def122b024d986f2443c9bcafa2fc1c09706d0538c1b0fba3cbe2540d  /home/tbound/tbh/f36/rr/managed-live-root.json
+9ba4bcefdcc55c1004a5eca1d11986649c93eff89d771b3421408a9dc7b28da4  /home/tbound/tbh/f36/rr/managed-live-root.ed25519
+OK sync done; no 0-byte output under /home/tbound/tbh/f36

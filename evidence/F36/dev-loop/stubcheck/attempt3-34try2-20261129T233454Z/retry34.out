@@ -1,0 +1,11 @@
+2026-11-29T23:25:00Z a archive attempt 1's step-34 files to /f/trust-boundary/.local/f36-devloop/stubcheck/attempt2-34-20261129T232500Z
+2026-11-29T23:25:01Z b move $HF/vs aside; freeze-host.env into the LF copy
+2026-11-29T23:25:07Z b OK: /home/tbound/tbh/f3605/vs.aside-20261129T232500Z, /home/tbound/nekdc80ab97/.local/freeze-host.env, tree 3e700536cd8b66382cac3c29476496addf627ad1
+2026-11-29T23:25:07Z c pre34 checks
+2026-11-29T23:25:09Z c OK
+2026-11-29T23:25:09Z d 34 noeffect
+2026-11-29T23:27:20Z STOP: 34 noeffect rc 1 or no $HF/vs/NOEFFECT_OK (see run34.out)
+2026-11-29T23:27:20Z restoring f3605-noeffect-pre34-20261129T230115Z after the failure
+2026-11-29T23:32:29Z restored f3605-noeffect-pre34-20261129T230115Z
+2026-11-29T23:32:29Z STUBCHECK_FAIL
+EXIT=1

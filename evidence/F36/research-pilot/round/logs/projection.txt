@@ -1,0 +1,24 @@
+booked so far 166847 uUSD (F35 133,351 + F36 pilot 33,496)
+held-outage rate: 1 in 729 governed units, CP95 upper 0.7619%; remaining governed model-calling units N = 961
+
+with V:
+  screening (100 B)                                          62,350 uUSD
+  D60 rehearsal (ASSUMED 3 pilot-shaped rounds)             100,494 uUSD
+  H1 (1,935 planned units)                                  296,633 uUSD
+  rerun headroom (97 at the dearest unit mean)              118,340 uUSD
+  held-outage term (N x CP95 x 132,711)                     971,683 uUSD
+  TOTAL incl. booked                                      1,716,347 uUSD = US$1.72; V bar US$8.50 margin +6.78; US$10 margin +8.28
+
+without V:
+  screening (100 B)                                          62,350 uUSD
+  D60 rehearsal (ASSUMED 3 pilot-shaped rounds)              83,148 uUSD
+  H1 (1,935 planned units)                                  267,723 uUSD
+  rerun headroom (97 at the dearest unit mean)              118,340 uUSD
+  held-outage term (N x CP95 x 132,711)                     971,683 uUSD
+  TOTAL incl. booked                                      1,670,091 uUSD = US$1.67; V bar US$8.50 margin +6.83; US$10 margin +8.33
+
+F37 cap scenarios (research profile: worst case per request = 131,072 x 0.30 + cap x 1.20 uUSD; unit = 17 requests):
+  cap   4096: per-request worst case    44,237; per-unit held worst case (stop threshold)    752,029; 3 held attempts   132,711; extra cost if every cut call ran to the cap <=        0; projected total with V US$1.72, without V US$1.67
+  cap   8192: per-request worst case    49,152; per-unit held worst case (stop threshold)    835,584; 3 held attempts   147,456; extra cost if every cut call ran to the cap <=   51,087; projected total with V US$1.88, without V US$1.83
+  cap  16384: per-request worst case    58,983; per-unit held worst case (stop threshold)  1,002,711; 3 held attempts   176,949; extra cost if every cut call ran to the cap <=  153,261; projected total with V US$2.19, without V US$2.15
+  cap  32768: per-request worst case    78,644; per-unit held worst case (stop threshold)  1,336,948; 3 held attempts   235,932; extra cost if every cut call ran to the cap <=  357,609; projected total with V US$2.83, without V US$2.78

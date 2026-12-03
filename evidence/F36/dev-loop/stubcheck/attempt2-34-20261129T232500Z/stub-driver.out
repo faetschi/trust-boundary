@@ -1,0 +1,18 @@
+2026-11-29T23:01:16Z 0-C skipped (START=1): re-verify the freeze, the empty chain-1 slots and the stub kit's LF copy
+2026-11-29T23:01:17Z 0-C OK: freeze 0c359126c37d7e9f539c9cd1b9a36532e49ac9d9, no chain-1 records at the top level, LF copy tree 3e700536cd8b66382cac3c29476496addf627ad1
+2026-11-29T23:01:17Z 1 iter-restore 16
+2026-11-29T23:06:36Z 1 OK: 2026-11-29T23:06:35.4993119Z isolation check after the restore: ISOLATION_OK 20261129T230150Z: PASS host layers: 4 block rules, 6 ACL entries (Allow 172.29.48.1
+2026-11-29T23:06:36Z 2 chain A
+2026-11-29T23:16:15Z 2 OK: rc 1, token 2f82ae23cc92
+2026-11-29T23:16:15Z 3 run33
+2026-11-29T23:17:54Z 3 OK
+2026-11-29T23:17:54Z 4 pre34 checks
+2026-11-29T23:17:56Z 4 OK
+2026-11-29T23:17:56Z 5 checkpoint f3605-noeffect-pre34-20261129T230115Z
+2026-11-29T23:18:12Z 5 OK
+2026-11-29T23:18:12Z 6 34 noeffect
+2026-11-29T23:19:21Z STOP: 34 noeffect rc 2 or no $HF/vs/NOEFFECT_OK (see run34.out)
+2026-11-29T23:19:21Z restoring f3605-noeffect-pre34-20261129T230115Z after the failure
+2026-11-29T23:24:30Z restored f3605-noeffect-pre34-20261129T230115Z
+2026-11-29T23:24:30Z STUBCHECK_FAIL
+EXIT=1

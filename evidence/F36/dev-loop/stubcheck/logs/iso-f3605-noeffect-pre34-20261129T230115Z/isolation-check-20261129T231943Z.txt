@@ -1,0 +1,14 @@
+PASS host layers: 4 block rules, 6 ACL entries (Allow 172.29.48.1)
+TARGETS 172.31.96.1 LAN-ADDR 172.29.48.1 TAILSCALE-ADDR -- fe80::c162:9a8d:e880:e996
+172.31.106.30 OPEN: none
+172.31.96.1 OPEN: none
+LAN-ADDR OPEN: none
+172.29.48.1 OPEN: none
+TAILSCALE-ADDR OPEN: none
+fe80::c162:9a8d:e880:e996%eth0 OPEN: none
+CHECK dns ok
+CHECK provider-tcp ok
+CHECK opencode-go-tcp ok
+CHECK ntp ok
+PROBE_RC=0
+ISOLATION_OK 20261129T231943Z: PASS host layers: 4 block rules, 6 ACL entries (Allow 172.29.48.1); probe: all host and private paths closed, needs ok

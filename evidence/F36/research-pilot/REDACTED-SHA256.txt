@@ -1,0 +1,3 @@
+# files whose host addresses are replaced by LAN-ADDR(6), TAILSCALE-ADDR(6) or HOST-LINKLOCAL6 here: path, original bytes, original sha256
+round/logs/iso-resume/isolation-check-20261203T133413Z.txt 674 0dec1ed2e3dead12044153d61bed5481d910eee27cb809b44a9b0c33bc969aa2
+round/logs/iso/isolation-check-20261202T233343Z.txt 674 380b6eafbf03a1ad6fd2c86d7a1f1f62db31c00e9765ceb7b5f23a1dbac280fc

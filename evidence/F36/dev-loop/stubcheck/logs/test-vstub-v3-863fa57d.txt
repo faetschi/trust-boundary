@@ -1,0 +1,4 @@
+PASS noeffect refuses a denied proposal
+PASS noeffect refuses a provider-turn count other than the stub's
+PASS noeffect accepts the recorded F3605 guest receipt (the broker's ALLOW bytes)
+all passed

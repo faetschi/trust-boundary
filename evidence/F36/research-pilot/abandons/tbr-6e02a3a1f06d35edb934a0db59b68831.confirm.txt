@@ -1,0 +1,2 @@
+{"settlement":"abandoned-unknown","request_id":"tbr-6e02a3a1f06d35edb934a0db59b68831","journal_sequence":124,"journal_hash":"e3bd88680a78396c50a82845d85c6df6b19ef306b0d6b2dd462163fe46266a07"}
+abandon tbr-6e02a3a1f06d35edb934a0db59b68831 ok; socket started (service starts on demand; use svc start for a run)

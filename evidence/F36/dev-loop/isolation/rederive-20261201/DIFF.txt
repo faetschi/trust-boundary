@@ -1,0 +1,107 @@
+# Isolation re-derivation 2026-12-01: proposed diff (nothing applied). Proposal dir: .local/f36-devloop/isolation/rederive-20261201/
+--- isolation/check-isolation-host.py (active)
++++ isolation/check-isolation-host.py (proposed)
+@@ -1,10 +1,21 @@
+ """check-isolation-host.py <isolation-read json>: the host half of the standing isolation check (owner decision 2026-11-28).
+-PASS only when the 'TBound guest isolation' group holds exactly the four applied block rules, enabled, and the VM's port ACLs are
+-exactly Deny outbound 10/8, 172.16/12, 192.168/16, 100.64/10, 169.254/16 plus Allow outbound <current gateway>. Prints the probe
+-targets (host IPv4 list and the Default Switch IPv6 link-local) on a TARGETS line for the guest probe. Exit 1 otherwise."""
++PASS only when the 'TBound guest isolation' group holds exactly the four applied block rules, enabled, the two interface rules are
++bound to the current Default Switch adapter, the two address rules name SWITCH_NET and GUEST_V6_LL, the VM's port ACLs are exactly
++Deny outbound 10/8, 172.16/12, 192.168/16, 100.64/10, 169.254/16 plus Allow outbound SWITCH_GW, and the live Default Switch address
++is SWITCH_GW. The values come from isolation.conf next to this script, pinned, never derived live (next-steps 2026-12-01): a reboot
++that moves the subnet fails here until a reviewed edit of that file. Prints the probe targets (host IPv4 list and the Default Switch
++IPv6 link-local) on a TARGETS line for the guest probe. Exit 1 otherwise."""
++import ipaddress
+ import json
++import os
+ import sys
+ 
++conf = {}
++for line in open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "isolation.conf"), encoding="utf-8"):
++    if "=" in line and not line.startswith("#"):
++        k, v = line.split("=", 1)
++        conf[k.strip()] = v.strip()
++SWITCH_GW, SWITCH_NET, GUEST_V6_LL = conf["SWITCH_GW"], ipaddress.ip_network(conf["SWITCH_NET"]), conf["GUEST_V6_LL"]
+ d = json.load(open(sys.argv[1], encoding="utf-8-sig"))
+ problems = []
+ if "error" in d:
+@@ -22,9 +33,21 @@
+     r = rules.get(name)
+     if r and not (r["enabled"] == "True" and r["action"] == "Block" and r["direction"] == "Inbound" and r["protocol"] == proto and r["local_port"] == ports):
+         problems.append(f"rule {name} is not an enabled inbound {proto} block on ports {ports}: {r}")
++switch_if = (d.get("switch_if_guid") or "").strip("{}").lower()
++for name in ("TBound-GuestIso-IF-TCP", "TBound-GuestIso-IF-UDP"):
++    r = rules.get(name)
++    if r and [i.strip("{}").lower() for i in r.get("interface") or []] != [switch_if]:
++        problems.append(f"rule {name} is bound to {r.get('interface')}, not the current Default Switch adapter {switch_if!r}")
++want_remote = sorted([f"{SWITCH_NET.network_address}/{SWITCH_NET.netmask}", GUEST_V6_LL])
++for name in ("TBound-GuestIso-ADDR-TCP", "TBound-GuestIso-ADDR-UDP"):
++    r = rules.get(name)
++    if r and sorted(r.get("remote") or []) != want_remote:
++        problems.append(f"rule {name} blocks {r.get('remote')}, not the pinned {want_remote}")
+ gw = d.get("gateway") or ""
++if gw != SWITCH_GW:
++    problems.append(f"the live Default Switch address {gw!r} is not the pinned SWITCH_GW {SWITCH_GW} (a reviewed edit of isolation.conf is needed)")
+ want_acls = {("Outbound", "Deny", p) for p in ("10.0.0.0/8", "172.16.0.0/12", "192.168.0.0/16", "100.64.0.0/10", "169.254.0.0/16")}
+-want_acls.add(("Outbound", "Allow", gw))
++want_acls.add(("Outbound", "Allow", SWITCH_GW))
+ have_acls = {(a["direction"], a["action"], a["remote"]) for a in d.get("acls") or []}
+ if have_acls != want_acls or len(d.get("acls") or []) != 6:
+     problems.append(f"VM port ACLs {sorted(have_acls)} are not exactly {sorted(want_acls)} (a restore can revert ACLs; a new Default Switch subnet needs the Allow updated)")
+@@ -32,5 +55,5 @@
+     problems.append(f"the Default Switch gateway {gw!r} is not among the host IPv4 addresses")
+ if problems:
+     print("FAIL:"); [print("  -", p) for p in problems]; sys.exit(1)
+-print("PASS host layers: 4 block rules, 6 ACL entries (Allow", gw + ")")
++print("PASS host layers: 4 block rules (interface", switch_if + ", remote", ", ".join(want_remote) + "), 6 ACL entries (Allow", SWITCH_GW + ")")
+ print("TARGETS", " ".join(d["host_v4"]), "--", " ".join(d.get("host_v6_linklocal") or []))
+--- isolation/isolation-read.ps1 (active)
++++ isolation/isolation-read.ps1 (proposed)
+@@ -11,8 +11,9 @@
+       remote = @($af.RemoteAddress | ForEach-Object { "$_" }) } })
+   $acls = @(Get-VMNetworkAdapterAcl -VMName $vm | ForEach-Object { [ordered]@{ direction = "$($_.Direction)"; action = "$($_.Action)"; remote = "$($_.RemoteAddress)"; local = "$($_.LocalAddress)" } })
+   $gw = (Get-NetIPAddress -AddressFamily IPv4 -InterfaceAlias 'vEthernet (Default Switch)' | Select-Object -First 1).IPAddress
++  $swg = "$((Get-NetAdapter -IncludeHidden -Name 'vEthernet (Default Switch)').InterfaceGuid)"
+   $v4 = @(Get-NetIPAddress -AddressFamily IPv4 | Where-Object { $_.IPAddress -notlike '127.*' -and $_.IPAddress -notlike '169.254.*' } | ForEach-Object { "$($_.IPAddress)" })
+   $v6 = @(Get-NetIPAddress -AddressFamily IPv6 -InterfaceAlias 'vEthernet (Default Switch)' | ForEach-Object { "$($_.IPAddress)" -replace '%.*', '' })
+-  [ordered]@{ read_at = (Get-Date).ToUniversalTime().ToString('o'); rules = $rules; acls = $acls; gateway = "$gw"; host_v4 = $v4; host_v6_linklocal = $v6 } |
++  [ordered]@{ read_at = (Get-Date).ToUniversalTime().ToString('o'); rules = $rules; acls = $acls; gateway = "$gw"; switch_if_guid = $swg; host_v4 = $v4; host_v6_linklocal = $v6 } |
+     ConvertTo-Json -Depth 5 | Out-File -Encoding utf8 $Out
+ } catch { [ordered]@{ error = "$($_.Exception.Message)" } | ConvertTo-Json | Out-File -Encoding utf8 $Out }
+--- isolation/vm-isolation-reapply.ps1 (active)
++++ isolation/vm-isolation-reapply.ps1 (proposed)
+@@ -11,7 +11,10 @@
+ #   Set-VMNetworkAdapter -VMName TBound-Ubuntu-2404-ABI8 -RouterGuard Off -DhcpGuard Off
+ function L($t) { "$((Get-Date).ToUniversalTime().ToString('o')) vm-isolation-reapply $t" | Add-Content $Log }
+ $deny = '10.0.0.0/8', '172.16.0.0/12', '192.168.0.0/16', '100.64.0.0/10', '169.254.0.0/16'
+-$gw = '172.29.48.1'
++$conf = Join-Path (Split-Path -Parent $PSCommandPath) 'isolation.conf'   # the pinned values (next-steps 2026-12-01), never derived live
++$gw = @(Get-Content $conf | Where-Object { $_ -match '^SWITCH_GW=' } | ForEach-Object { ($_ -split '=', 2)[1].Trim() })
++if ($gw.Count -ne 1 -or $gw[0] -notmatch '^[0-9]+\.[0-9]+\.[0-9]+\.[0-9]+$') { throw "isolation.conf must hold exactly one SWITCH_GW=<IPv4> (nothing changed)" }
++$gw = $gw[0]
+ $want = @(($deny | ForEach-Object { "Outbound|Deny|$_" }) + "Outbound|Allow|$gw" | Sort-Object)
+ function Cur { @(Get-VMNetworkAdapterAcl -VMName $VMName | ForEach-Object { "$($_.Direction)|$($_.Action)|$("$($_.RemoteAddress)" -replace '/32$', '')" } | Sort-Object) }
+ $hostGw = @(Get-NetIPAddress -AddressFamily IPv4 -InterfaceAlias 'vEthernet (Default Switch)' -ErrorAction Stop | ForEach-Object { "$($_.IPAddress)" })
+--- isolation/isolation-check.sh (active)
++++ isolation/isolation-check.sh (proposed)
+@@ -7,7 +7,8 @@
+ set -u -o pipefail
+ case "$-" in *x*) echo "refusing xtrace"; exit 1;; esac
+ L=${1:?log dir}; I=/f/trust-boundary/.local/f36-devloop/isolation; K=${DEV_K:-/f/trust-boundary/.local/worktrees/f36-loop3}
+-export MSYS_NO_PATHCONV=1 GUEST_IP=172.29.57.244 TBOUND_LOCAL=/f/trust-boundary/.local
++GUEST_IP=$(sed -n 's/^GUEST_IP=\([0-9.]*\)$/\1/p' $I/isolation.conf); [[ $GUEST_IP =~ ^[0-9]+\.[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "ISOLATION_FAIL: no GUEST_IP in isolation.conf"; exit 1; }
++export MSYS_NO_PATHCONV=1 GUEST_IP TBOUND_LOCAL=/f/trust-boundary/.local
+ mkdir -p "$L"; ts=$(date -u +%Y%m%dT%H%M%SZ); J=$L/isolation-read-$ts.json
+ fail() { echo "ISOLATION_FAIL: $*" | tee -a "$L/isolation-check-$ts.txt"; exit 1; }
+ powershell -NoProfile -Command "Start-Process -FilePath powershell.exe -Verb RunAs -Wait -ArgumentList '-NoProfile','-ExecutionPolicy','Bypass','-File','$(cygpath -w $I/isolation-read.ps1)','-Out','$(cygpath -w $J)'" || fail "elevated read did not run"
+
+=== NEW isolation/isolation.conf
+# isolation.conf: the ONE pinned set of host-isolation values (next-steps decision 2026-12-01). vm-isolation-reapply.ps1,
+# check-isolation-host.py and isolation-check.sh read it, and they refuse when the live Default Switch differs. A host reboot that moves
+# the Default Switch subnet therefore fails closed until this file gets a deliberate, reviewed edit. Never derive these values live.
+# 2026-12-01: the host reboots of 2026-11-30 moved the Default Switch from 172.29.48.1/20 to 172.21.32.1/20.
+SWITCH_GW=172.21.32.1
+SWITCH_NET=172.21.32.0/20
+GUEST_V6_LL=fe80::215:5dff:fe0c:4002
+GUEST_IP=172.21.32.112

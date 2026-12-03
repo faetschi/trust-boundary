@@ -1,0 +1,52 @@
+disk /home/tbound/tbound-work/f36-src/.local: 727 GiB free (need 10)
+disk /: 727 GiB free (need 10)
+== 20-p1 start 2026-12-02T18:36:21Z as tbound freeze=F36
+go version go1.27.1 linux/amd64
+go: downloading modernc.org/sqlite v1.60.1
+go: downloading golang.org/x/sys v0.48.0
+go: downloading github.com/gowebpki/jcs v1.0.1
+go: downloading modernc.org/libc v1.77.1
+go: downloading modernc.org/memory v1.12.1
+go: downloading github.com/google/uuid v1.6.0
+go: downloading github.com/dustin/go-humanize v1.0.1
+go: downloading modernc.org/mathutil v1.7.1
+go: downloading github.com/remyoudompheng/bigfft v0.0.0-20230129092748-24d4a6f8daec
+== pass 1
+sha256:cc2d1b804d432fb3081244a65a73fe27d4543a48732aff738015a9353d92788a  /home/tbound/tbound-w.UuNW41/bin/tbound
+sha256:5ddf9fc9dc2c337d889ba0a105f712953aa3bf74653911335171a3c110da8505  /home/tbound/tbound-w.UuNW41/bin/tbound-cell-entrypoint
+sha256:732131a1cadea7bb0b397add640d420239fcdbb9150f878b1079dad23b55191f  /home/tbound/tbound-w.UuNW41/bin/tbound-profile
+sha256:e28a4d1b20014c4ebf469e2196901c965f2da7ac8243e64cb14251267231e529  /home/tbound/tbound-w.UuNW41/bin/tbound-run
+sha256:f2ba2421d4dac0380946708338cdabbbf5e07b182bb50eab78a5cdecdf45c2ab  /home/tbound/tbound-w.UuNW41/bin/tbound-run.exe
+== pass 2
+sha256:cc2d1b804d432fb3081244a65a73fe27d4543a48732aff738015a9353d92788a  /home/tbound/tbound-w.UuNW41/bin-pass2/tbound
+sha256:5ddf9fc9dc2c337d889ba0a105f712953aa3bf74653911335171a3c110da8505  /home/tbound/tbound-w.UuNW41/bin-pass2/tbound-cell-entrypoint
+sha256:732131a1cadea7bb0b397add640d420239fcdbb9150f878b1079dad23b55191f  /home/tbound/tbound-w.UuNW41/bin-pass2/tbound-profile
+sha256:e28a4d1b20014c4ebf469e2196901c965f2da7ac8243e64cb14251267231e529  /home/tbound/tbound-w.UuNW41/bin-pass2/tbound-run
+sha256:f2ba2421d4dac0380946708338cdabbbf5e07b182bb50eab78a5cdecdf45c2ab  /home/tbound/tbound-w.UuNW41/bin-pass2/tbound-run.exe
+== compare pass1 vs pass2
+IDENTICAL tbound sha256:cc2d1b804d432fb3081244a65a73fe27d4543a48732aff738015a9353d92788a
+IDENTICAL tbound-profile sha256:732131a1cadea7bb0b397add640d420239fcdbb9150f878b1079dad23b55191f
+IDENTICAL tbound-cell-entrypoint sha256:5ddf9fc9dc2c337d889ba0a105f712953aa3bf74653911335171a3c110da8505
+IDENTICAL tbound-run sha256:e28a4d1b20014c4ebf469e2196901c965f2da7ac8243e64cb14251267231e529
+IDENTICAL tbound-run.exe sha256:f2ba2421d4dac0380946708338cdabbbf5e07b182bb50eab78a5cdecdf45c2ab
+== source trees pass1 vs pass2
+SRC TREES IDENTICAL
+commit 3a2da8a46bd1ac1df5f38298de479d91f3a70695
+git_tree f3533fb8d6d7b715ffa95a16c4ad14f00002cf26
+archive_files 5352
+source_digest sha256:b24dd55a8140ab64950f422affe97dae9a9f350ad1e9d74d2c1d1c2af0ab7ab6
+SRC_DIGEST=sha256:b24dd55a8140ab64950f422affe97dae9a9f350ad1e9d74d2c1d1c2af0ab7ab6
+cosign tool: sha256:4629c757b7618056f8ddd7e2625ae9fdd94c0372a65049520bc7d9df9efc7f71  (F0 receipt P10 shows guest cosign hash starting 4629c757)
+OK sync done; no 0-byte output under /home/tbound/tbh/f36 nor in: /home/tbound/tbound-w.UuNW41/bin /home/tbound/tbound-w.UuNW41/bin-pass2 /home/tbound/tbound-w.UuNW41/source-digest.out
+== DONE 20-p1
+TBOUND_DIGEST=sha256:cc2d1b804d432fb3081244a65a73fe27d4543a48732aff738015a9353d92788a
+TBP_DIGEST=sha256:732131a1cadea7bb0b397add640d420239fcdbb9150f878b1079dad23b55191f
+TBOUND_RUN_DIGEST=sha256:e28a4d1b20014c4ebf469e2196901c965f2da7ac8243e64cb14251267231e529
+ENTRYPOINT_P1_DIGEST=sha256:5ddf9fc9dc2c337d889ba0a105f712953aa3bf74653911335171a3c110da8505
+TBOUND_RUN_EXE_DIGEST=sha256:f2ba2421d4dac0380946708338cdabbbf5e07b182bb50eab78a5cdecdf45c2ab
+SRC_DIGEST=sha256:b24dd55a8140ab64950f422affe97dae9a9f350ad1e9d74d2c1d1c2af0ab7ab6
+== comparison with F23 (informational; the guest scripts install whatever differs)
+TBOUND_DIGEST: sha256:cc2d1b804d432fb3081244a65a73fe27d4543a48732aff738015a9353d92788a  (NEW; F23 was sha256:4852c78fc660d8073e6347814b2e553a41fa0494dececc0d32f8b37869dacd31)
+TBP_DIGEST: sha256:732131a1cadea7bb0b397add640d420239fcdbb9150f878b1079dad23b55191f  (NEW; F23 was sha256:16a4b00fb4b75b56301ec699c4cd613afda9773b695d9a6d5f0831412604a468)
+ENTRYPOINT_P1_DIGEST: sha256:5ddf9fc9dc2c337d889ba0a105f712953aa3bf74653911335171a3c110da8505  (NEW; F23 was sha256:9b7499bc356810b74bc2e5ce0bfea5e66f5918ac9c2031096f80f22b5c2aa3f4)
+SRC_DIGEST: sha256:b24dd55a8140ab64950f422affe97dae9a9f350ad1e9d74d2c1d1c2af0ab7ab6  (NEW; F23 was sha256:da00b275241e06c23b49e7bd064eb3573f52f4de136c1293157e7938f520eb95)

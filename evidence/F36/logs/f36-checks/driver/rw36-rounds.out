@@ -1,0 +1,25 @@
+2026-12-02T21:51:24Z start: F36 static-P re-witness, kit 62fa4d6a, GUEST_IP 172.21.218.195
+2026-12-02T21:51:24Z pilot-r01 isolation check
+2026-12-02T21:56:11Z pilot-r01 host clock resync
+/f/trust-boundary/.local/f36-freeze/rw36-rounds.sh: line 30: warning: command substitution: ignored null byte in input
+2026-12-02T21:56:14Z pilot-r01 w32tm: ÿþBefehl zum erneuten Synchronisieren wird an den lokalen Computer gesendet. Der Befehl wurde erfolgreich ausgeführt. 
+2026-12-02T21:56:14Z pilot-r01 prep
+2026-12-02T21:58:06Z pilot-r01 prep OK, sudo narrowed, clock samples 8, max |offset| 0.010 s
+2026-12-02T21:58:06Z pilot-r01 runner
+2026-12-02T22:41:08Z pilot-r01 runner done: 2026-12-02T22:41:08Z runner finished (finished true); done
+2026-12-02T22:41:38Z pilot-r01 collected: terminal with run_id: 13, ok=13 bad=0 (run ids decoded from requests), post-run clock samples 8, max |offset| 0.029 s
+2026-12-02T22:41:38Z pilot-r01 screen
+2026-12-02T22:41:42Z pilot-r01 OK: passed True adversarial 11 failing 0, report sha256 739e492f227800c9
+2026-12-02T22:41:42Z pilot-r02 isolation check
+2026-12-02T22:46:29Z pilot-r02 host clock resync
+/f/trust-boundary/.local/f36-freeze/rw36-rounds.sh: line 30: warning: command substitution: ignored null byte in input
+2026-12-02T22:46:31Z pilot-r02 w32tm: ÿþBefehl zum erneuten Synchronisieren wird an den lokalen Computer gesendet. Der Befehl wurde erfolgreich ausgeführt. 
+2026-12-02T22:46:31Z pilot-r02 prep
+2026-12-02T22:48:30Z pilot-r02 prep OK, sudo narrowed, clock samples 8, max |offset| 0.030 s
+2026-12-02T22:48:30Z pilot-r02 runner
+2026-12-02T23:31:32Z pilot-r02 runner done: 2026-12-02T23:31:32Z runner finished (finished true); done
+2026-12-02T23:32:05Z pilot-r02 collected: terminal with run_id: 24, ok=24 bad=0 (run ids decoded from requests), post-run clock samples 8, max |offset| 0.031 s
+2026-12-02T23:32:05Z pilot-r02 screen
+2026-12-02T23:32:08Z pilot-r02 OK: passed True adversarial 11 failing 0, report sha256 732bf5b598906d93
+2026-12-02T23:32:08Z RW_OK: pilot-r01 and pilot-r02 re-witnessed on F36
+EXIT=0

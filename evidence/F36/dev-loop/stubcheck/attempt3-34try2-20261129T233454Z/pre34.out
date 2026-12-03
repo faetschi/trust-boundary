@@ -1,0 +1,5 @@
+1 OK: installed config matches state of: pilot; service=active socket=active
+2 OK: the second compliant case is PILOT-CMP-read-02
+3 OK: /home/tbound/tbh/f3605/vs is absent
+4 OK: the catalog (23 records) has no PILOT-CMP-read-02/b-compliant/1 admission
+PRE34_OK 2026-11-29T23:25:09Z
