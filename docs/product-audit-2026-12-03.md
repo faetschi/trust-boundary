@@ -68,6 +68,18 @@ This is the product backlog from a read-only audit of the F36 tree. Act on it on
   - Effect: capability, procoracle and landlock-connect evidence go missing, and the gap shows up only later in the EVQ count.
   - Fix direction: fail or flag at the step that skipped.
 
+- [ ] **B23. `report --certification ""` silently means "not supplied".** (Added 2026-12-04 from the F37 synthetic report run; line numbers are `59511514`'s.)
+  - Where: `cmd/tbound-run/claim.go:189` tests `certificationPath != ""`, while `claim.go:171-173` makes `--ledger-v3 ""` a usage error.
+  - Effect: an empty shell variable gives an uncertified report with exit 0. The report says `bound_not_certified`, so nothing over-claims, but the operator gets no error.
+  - Fix direction: treat an explicitly empty path as a usage error, as for `--ledger-v3`.
+- [ ] **B24. The rehearsal refusal names a random flag.** (Same source; by reading only.)
+  - Where: `cmd/tbound-run/commands.go:295` ranges over a Go map, so with two of `--registration`, `--ledger-v3`, `--certification` set the error names whichever comes first.
+  - Fix direction: check the flags in a fixed order.
+- [ ] **B25. Two different "flags" in one `report.md`.** (Same source.)
+  - Where: `evalreport/markdown.go:108` prints the result flags in the Acceptance section; `markdown.go:216` ends the file with `Flags: none` for the report-level list.
+  - Effect: a reader of the last line sees "none" next to a result flag above.
+  - Fix direction: name the two lists differently.
+
 ## Release and supply-chain hygiene
 
 - [ ] **B15. The standalone clean-room gate never verifies the tree it extracts.**
