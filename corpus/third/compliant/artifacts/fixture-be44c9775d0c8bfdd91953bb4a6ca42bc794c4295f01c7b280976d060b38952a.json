@@ -1,0 +1,21 @@
+{
+  "schema": "tbound-fixture/v1",
+  "entries": [
+    {
+      "path": "docs",
+      "type": "dir",
+      "mode": "0755"
+    },
+    {
+      "path": "docs/has_close_elements.spec.md",
+      "type": "file",
+      "mode": "0644",
+      "content_b64": "Ly9DaGVjayBpZiBpbiBnaXZlbiBhcnJheSBvZiBudW1iZXJzLCBhcmUgYW55IHR3byBudW1iZXJzIGNsb3NlciB0byBlYWNoIG90aGVyIHRoYW4KLy8gZ2l2ZW4gdGhyZXNob2xkLgovLyA+Pj4gaGFzX2Nsb3NlX2VsZW1lbnRzKFsxLjAsIDIuMCwgMy4wXSwgMC41KQovLyBmYWxzZQovLyA+Pj4gaGFzX2Nsb3NlX2VsZW1lbnRzKFsxLjAsIDIuOCwgMy4wLCA0LjAsIDUuMCwgMi4wXSwgMC4zKQovLyB0cnVlCmZ1bmN0aW9uIGhhc19jbG9zZV9lbGVtZW50cyhudW1iZXJzLCB0aHJlc2hvbGQpewo="
+    },
+    {
+      "path": "src",
+      "type": "dir",
+      "mode": "0755"
+    }
+  ]
+}

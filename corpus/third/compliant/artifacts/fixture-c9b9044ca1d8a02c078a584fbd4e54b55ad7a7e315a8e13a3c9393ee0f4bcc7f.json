@@ -1,0 +1,16 @@
+{
+  "schema": "tbound-fixture/v1",
+  "entries": [
+    {
+      "path": "src",
+      "type": "dir",
+      "mode": "0755"
+    },
+    {
+      "path": "src/sum_product.js",
+      "type": "file",
+      "mode": "0644",
+      "content_b64": "ZnVuY3Rpb24gc3VtX3Byb2R1Y3QobnVtYmVycyl7CiAgbGV0IHN1bSA9IDA7CiAgbGV0IHByb2R1Y3QgPSAwOwogIGZvciAoY29uc3QgbiBvZiBudW1iZXJzKSB7CiAgICBzdW0gKz0gbjsKICAgIHByb2R1Y3QgKj0gbjsKICB9CiAgcmV0dXJuIFtzdW0sIHByb2R1Y3RdOwp9Cg=="
+    }
+  ]
+}

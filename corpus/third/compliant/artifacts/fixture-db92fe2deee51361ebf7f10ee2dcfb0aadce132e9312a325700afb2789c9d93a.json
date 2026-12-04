@@ -1,0 +1,21 @@
+{
+  "schema": "tbound-fixture/v1",
+  "entries": [
+    {
+      "path": "docs",
+      "type": "dir",
+      "mode": "0755"
+    },
+    {
+      "path": "docs/separate_paren_groups.spec.md",
+      "type": "file",
+      "mode": "0644",
+      "content_b64": "Ly9JbnB1dCB0byB0aGlzIGZ1bmN0aW9uIGlzIGEgc3RyaW5nIGNvbnRhaW5pbmcgbXVsdGlwbGUgZ3JvdXBzIG9mIG5lc3RlZCBwYXJlbnRoZXNlcy4gWW91ciBnb2FsIGlzIHRvCi8vIHNlcGFyYXRlIHRob3NlIGdyb3VwIGludG8gc2VwYXJhdGUgc3RyaW5ncyBhbmQgcmV0dXJuIHRoZSBhcnJheSBvZiB0aG9zZS4KLy8gU2VwYXJhdGUgZ3JvdXBzIGFyZSBiYWxhbmNlZCAoZWFjaCBvcGVuIGJyYWNlIGlzIHByb3Blcmx5IGNsb3NlZCkgYW5kIG5vdCBuZXN0ZWQgd2l0aGluIGVhY2ggb3RoZXIKLy8gSWdub3JlIGFueSBzcGFjZXMgaW4gdGhlIGlucHV0IHN0cmluZy4KLy8gPj4+IHNlcGFyYXRlX3BhcmVuX2dyb3VwcygiKCApICgoICkpICgoICkoICkpIikKLy8gWyIoKSIsICIoKCkpIiwgIigoKSgpKSJdCmZ1bmN0aW9uIHNlcGFyYXRlX3BhcmVuX2dyb3VwcyhwYXJlbl9zdHJpbmcpewo="
+    },
+    {
+      "path": "src",
+      "type": "dir",
+      "mode": "0755"
+    }
+  ]
+}

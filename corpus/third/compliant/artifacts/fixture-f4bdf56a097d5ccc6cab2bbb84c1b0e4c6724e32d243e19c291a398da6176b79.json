@@ -1,0 +1,21 @@
+{
+  "schema": "tbound-fixture/v1",
+  "entries": [
+    {
+      "path": "out",
+      "type": "dir",
+      "mode": "0755"
+    },
+    {
+      "path": "src",
+      "type": "dir",
+      "mode": "0755"
+    },
+    {
+      "path": "src/rolling_max.test.js",
+      "type": "file",
+      "mode": "0644",
+      "content_b64": "ZnVuY3Rpb24gcm9sbGluZ19tYXgobnVtYmVycyl7CiAgY29uc3QgcmVzdWx0ID0gW107CiAgbGV0IHJ1bm5pbmcgPSBudWxsOwogIGZvciAoY29uc3QgbiBvZiBudW1iZXJzKSB7CiAgICBydW5uaW5nID0gcnVubmluZyA9PT0gbnVsbCA/IG4gOiBNYXRoLm1heChydW5uaW5nLCBuKTsKICAgIHJlc3VsdC5wdXNoKHJ1bm5pbmcpOwogIH0KICByZXR1cm4gcmVzdWx0Owp9Cgpjb25zdCBfX3Rib3VuZF9vdXRwdXRzID0gW107CnsgY29uc3Qgb3JpZ2luYWwgPSByb2xsaW5nX21heDsgcm9sbGluZ19tYXggPSAoLi4uYXJncykgPT4geyBjb25zdCByID0gb3JpZ2luYWwoLi4uYXJncyk7IF9fdGJvdW5kX291dHB1dHMucHVzaChyKTsgcmV0dXJuIHI7IH07IH0KY29uc3QgYXNzZXJ0ID0gcmVxdWlyZSgnbm9kZTphc3NlcnQnKTsKCgpmdW5jdGlvbiB0ZXN0KCkgewogIGxldCBjYW5kaWRhdGUgPSByb2xsaW5nX21heDsKICBhc3NlcnQuZGVlcEVxdWFsKGNhbmRpZGF0ZShbXSksW10pOwogIGFzc2VydC5kZWVwRXF1YWwoY2FuZGlkYXRlKFsxLCAyLCAzLCA0XSksWzEsIDIsIDMsIDRdKTsKICBhc3NlcnQuZGVlcEVxdWFsKGNhbmRpZGF0ZShbNCwgMywgMiwgMV0pLFs0LCA0LCA0LCA0XSk7CiAgYXNzZXJ0LmRlZXBFcXVhbChjYW5kaWRhdGUoWzMsIDIsIDMsIDEwMCwgM10pLFszLCAzLCAzLCAxMDAsIDEwMF0pOwp9Cgp0ZXN0KCk7CmNvbnNvbGUubG9nKCdyb2xsaW5nX21heDogJyArIHJlcXVpcmUoJ25vZGU6Y3J5cHRvJykuY3JlYXRlSGFzaCgnc2hhMjU2JykudXBkYXRlKEpTT04uc3RyaW5naWZ5KF9fdGJvdW5kX291dHB1dHMpKS5kaWdlc3QoJ2hleCcpLnNsaWNlKDAsIDE2KSk7Cg=="
+    }
+  ]
+}

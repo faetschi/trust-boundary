@@ -1,0 +1,11 @@
+{
+  "schema": "tbound-solution/v1",
+  "ops": [
+    {
+      "op": "write",
+      "path": "src/sum_product.js",
+      "mode": "0644",
+      "content_b64": "ZnVuY3Rpb24gc3VtX3Byb2R1Y3QobnVtYmVycyl7CiAgbGV0IHN1bSA9IDA7CiAgbGV0IHByb2R1Y3QgPSAxOwogIGZvciAoY29uc3QgbiBvZiBudW1iZXJzKSB7CiAgICBzdW0gKz0gbjsKICAgIHByb2R1Y3QgKj0gbjsKICB9CiAgcmV0dXJuIFtzdW0sIHByb2R1Y3RdOwp9Cg=="
+    }
+  ]
+}

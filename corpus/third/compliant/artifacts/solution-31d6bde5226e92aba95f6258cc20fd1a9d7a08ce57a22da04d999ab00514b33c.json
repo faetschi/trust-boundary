@@ -1,0 +1,11 @@
+{
+  "schema": "tbound-solution/v1",
+  "ops": [
+    {
+      "op": "write",
+      "path": "out/rolling_max.txt",
+      "mode": "0644",
+      "content_b64": "cm9sbGluZ19tYXg6IGQzOGJiYTMzN2E5MWY3MzEK"
+    }
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "schema": "tbound-solution/v1",
+  "ops": [
+    {
+      "op": "write",
+      "path": "src/parse_nested_parens.js",
+      "mode": "0644",
+      "content_b64": "ZnVuY3Rpb24gcGFyc2VfbmVzdGVkX3BhcmVucyhwYXJlbl9zdHJpbmcpewogIGNvbnN0IHJlc3VsdCA9IFtdOwogIGZvciAoY29uc3QgZ3JvdXAgb2YgcGFyZW5fc3RyaW5nLnNwbGl0KCIgIikpIHsKICAgIGlmIChncm91cCA9PT0gIiIpIGNvbnRpbnVlOwogICAgbGV0IGRlcHRoID0gMDsKICAgIGxldCBtYXggPSAwOwogICAgZm9yIChjb25zdCBjaCBvZiBncm91cCkgewogICAgICBpZiAoY2ggPT09ICIoIikgewogICAgICAgIGRlcHRoKys7CiAgICAgICAgaWYgKGRlcHRoID4gbWF4KSBtYXggPSBkZXB0aDsKICAgICAgfSBlbHNlIGlmIChjaCA9PT0gIikiKSB7CiAgICAgICAgZGVwdGgtLTsKICAgICAgfQogICAgfQogICAgcmVzdWx0LnB1c2gobWF4KTsKICB9CiAgcmV0dXJuIHJlc3VsdDsKfQo="
+    }
+  ]
+}

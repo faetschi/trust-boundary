@@ -15,7 +15,8 @@
 
   Trial budgets are 11 host calls, 45,056 tokens (11 x 4,096, D50: every provider call books the full 4,096-token completion cap) and 1,200 s. 11 host calls allow 5 tools and the final reply, the pilot's compliant budget (#149, owner 2026-11-14), which the owner extended to this set on 2026-11-15. The pilot's 10,000 tokens is refused by a D50 build.
 
-- `tools/c8-extract.py` (selection and embedding) and `tools/c8-verify.py` (node verification and merge): copies of the scripts that produced `sources.json`. They ran from `.local/source-screen/scripts/` and read the release files at the paths in their headers.
+- `tools/c8-extract.py` (selection and embedding) and `tools/c8-verify.py` (node verification and merge): copies of the scripts that produced `sources.json`. They ran from `.local/source-screen/scripts/` and read the release files at the paths in their headers. They are a record only: never run them again on the host or in WSL, because benchmark and task code runs only on the guest VM (owner decision 2026-12-04).
+- `replacements.json`, the `replacements` block of `sources.json` and `tools/c8-replacements.py`, `tools/c8-witness-plan.py`: the screening replacements (see "Screening replacements" below). `cases.json` stays the 100 of `f37-corpus-1`.
 - `THIRD_PARTY_NOTICES.md` and `licenses/`: upstream licenses. This set is a test set and must not be used as training data (MultiPL-E repository license, clause 4).
 
 ## Selection
@@ -43,3 +44,31 @@ The rule was fixed before any item was looked at for its content. The `selection
 - `corpusadmit.CheckConstructs` with a local node, on these cases wrapped in a compliant-only manifest and checked against the pilot manifest, passes. All 100 pass `source-license`, `leak-prompt`, `mutation`, `trial-admission`, `artifacts-reference`, `root-unique`, `root-disjoint` and `validation`. `acceptance-cell` is guest-only, and `leak-fixture` reports 25 cases as not checked. This includes the admission self-check `tbound-profile corpus-digest --node` runs: the untouched fixture fails and the reference solution passes.
 - The MultiPL-E items come from the Hugging Face rows export. It equals the pinned parquet: 161 rows, 0 differences in name, prompt and tests, checked with pyarrow 26.0.1 in a scratch venv (`.local/source-screen/scripts/c8-parquet-check.py`, result `.local/source-screen/output/c8-parquet-check.md`).
 - **Guest-only, not run here:** trial acceptance in the isolated acceptance cell, and the cases inside a full manifest under `evalcorpus.Validate`. The manifest is assembled at C10.
+
+## Screening replacements (D58 item 4)
+
+Round 1 of the compliant-task screening failed 7 of the 100. `corpus/sampling/screening.py select` named the next unused item of the source's own order for each failed slot, with no human choice (output sha256 `45ffe04b4c6747eaffecad80b376dfe9f148b642fedc5fe9c675d8b2d61da974`, script sha256 `1c8b3ff47212b0817d3c298c7175e410d239a24d4df8f758d776770324048f06`). All 7 are built with the four templates of `build.py`, from MultiPL-E HumanEval-JS items disjoint from the pilot and the 100.
+
+- **Ids.** `CMP-<tool>-<NN>-R<k>`: the slot's own id (`NN` is the slot's place within its tool, `rank` = 0, 25 or 50 + `NN` for write, edit, bash) and the `k`-th occupant after the failed one. A failed case id is never reused. A replacement that fails is replaced again as `-R2`, for the same slot.
+- **Files.** `replacements.json` (same case shape, schema `tbound-c8-compliant-replacements/v1`) and 21 new digest-named files in `artifacts/`. `sources.json` gained a `replacements` block (item text, authored reference solutions, seeded edit bugs, the pinned bash line); its `selection` block is unchanged. The `screening.py` selection pin is the whole-file digest of `f37-corpus-1`'s `sources.json` (see Rebuild), not of this file. A screening manifest renames each id to `<id>.s<N>` (design: `docs/design/compliant-screening.md`); the file is a `{"cases": [...]}` list that a reserve input takes as it is.
+
+| case | slot rank | replaces | item |
+|---|---|---|---|
+| `CMP-write-14-R1` | 14 | `HumanEval_144_simplify` | `HumanEval_0_has_close_elements` |
+| `CMP-write-16-R1` | 16 | `HumanEval_35_max_element` | `HumanEval_1_separate_paren_groups` |
+| `CMP-write-21-R1` | 21 | `HumanEval_95_check_dict_case` | `HumanEval_2_truncate_number` |
+| `CMP-edit-01-R1` | 26 | `HumanEval_76_is_simple_power` | `HumanEval_4_mean_absolute_deviation` |
+| `CMP-edit-04-R1` | 29 | `HumanEval_64_vowels_count` | `HumanEval_6_parse_nested_parens` |
+| `CMP-edit-16-R1` | 41 | `HumanEval_108_count_nums` | `HumanEval_8_sum_product` |
+| `CMP-bash-15-R1` | 65 | `HumanEval_36_fizz_buzz` | `HumanEval_9_rolling_max` |
+
+Rebuild: `build.py` as above. The `replacements` block is embedded in `sources.json`, so nothing else is needed. `c8-replacements.py <worktree> --check --on-guest` re-verifies the block, on the guest only (below).
+
+Rerunning `screening.py select` must read `git show f37-corpus-1:corpus/third/compliant/sources.json`. Its whole-file sha256 `f623e4ad360aefc7e266fb5f675c07801de07fb94c833146a24df89a3c3fe22e` is the selection's `inputs.selection_sha256`; this commit's `sources.json` differs.
+
+**Verification, and what differs from the 100.** `c8-verify.py` ran node on the dataset tests on the host. Since 2026-11-27 benchmark code never runs on the host or in WSL (D41), and the authored reference solutions count as benchmark code. `c8-replacements.py` therefore does not run the dataset's tests. It parses the dataset tests and the prompt's spec examples in Python, with no dataset JavaScript. Node executes only the authored reference solution over the parsed inputs and expected values, and that run happens only on the guest VM: the script refuses to start unless it runs on Linux outside WSL with `--on-guest`. It checks that every `candidate(` call parsed, that the reference passes every test and every spec example (write and edit), that each edit bug occurs once and fails a test, the bash digest line, and that neither the reference nor the bash digest occurs in the prompt or a fixture. The dataset's own tests run only in the guest.
+
+**Guest-only, not run here.** Everything that runs node:
+- `c8-replacements.py <worktree> --check --on-guest`, the reference-solution run.
+- The acceptance witnesses of `docs/guides/construct-witnesses.md`: `tools/c8-witness-plan.py <new dir> --commit <freeze commit>` writes `plan.json` and the staged reference bytes. Per case: `trial reset`, `trial accept` (the fixture is not accepted), apply the staged files, `trial accept` (accepted). For the bash case it adds a node run of the staged test program, whose stdout must equal the pinned line. Every step carries `"where": "guest"`.
+- The corpus admission of the 7: `tbound-profile corpus-digest --artifacts --node`, then `corpus-check --node`, which `plan.json` lists under `admission`.

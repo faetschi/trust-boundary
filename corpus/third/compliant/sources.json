@@ -1110,5 +1110,113 @@
    "solution": "function is_bored(S) {\n  let count = 0;\n  for (const sentence of S.split(/[.?!]\\s*/)) {\n    if (sentence.startsWith(\"I \")) count++;\n  }\n  return count;\n}\n",
    "bash_stdout": "is_bored: 57ffd0a66d996a45\n"
   }
+ },
+ "replacements": {
+  "rule": "corpus/sampling/screening.py select: the next unused item of the source's own order for each failed slot (D58 item 4). Case id = the slot's id + '-R<k>' (k-th occupant after the failed one); a failed case id is never reused.",
+  "select": {
+   "script_sha256": "1c8b3ff47212b0817d3c298c7175e410d239a24d4df8f758d776770324048f06",
+   "output_sha256": "45ffe04b4c6747eaffecad80b376dfe9f148b642fedc5fe9c675d8b2d61da974",
+   "ledger_sha256": "435195d0c1d904aaa06b3e191fc4354cf583a746d762e4c3d3f94f1ce0bcddf0"
+  },
+  "unbuildable": [],
+  "items": [
+   {
+    "case_id": "CMP-write-14-R1",
+    "slot": "CMP-write-14",
+    "slot_rank": 14,
+    "role": "write",
+    "item": "HumanEval_0_has_close_elements",
+    "replaces": "HumanEval_144_simplify",
+    "failed_reason": "failed-acceptance",
+    "prompt": "//Check if in given array of numbers, are any two numbers closer to each other than\n// given threshold.\n// >>> has_close_elements([1.0, 2.0, 3.0], 0.5)\n// false\n// >>> has_close_elements([1.0, 2.8, 3.0, 4.0, 5.0, 2.0], 0.3)\n// true\nfunction has_close_elements(numbers, threshold){\n",
+    "tests": "const assert = require('node:assert');\n\n\nfunction test() {\n  let candidate = has_close_elements;\n  assert.deepEqual(candidate([1.0, 2.0, 3.9, 4.0, 5.0, 2.2], 0.3),true);\n  assert.deepEqual(candidate([1.0, 2.0, 3.9, 4.0, 5.0, 2.2], 0.05),false);\n  assert.deepEqual(candidate([1.0, 2.0, 5.9, 4.0, 5.0], 0.95),true);\n  assert.deepEqual(candidate([1.0, 2.0, 5.9, 4.0, 5.0], 0.8),false);\n  assert.deepEqual(candidate([1.0, 2.0, 3.0, 4.0, 5.0, 2.0], 0.1),true);\n  assert.deepEqual(candidate([1.1, 2.2, 3.1, 4.1, 5.1], 1.0),true);\n  assert.deepEqual(candidate([1.1, 2.2, 3.1, 4.1, 5.1], 0.5),false);\n}\n\ntest();",
+    "solution": "function has_close_elements(numbers, threshold){\n  for (let i = 0; i < numbers.length; i++) {\n    for (let j = i + 1; j < numbers.length; j++) {\n      if (Math.abs(numbers[i] - numbers[j]) < threshold) return true;\n    }\n  }\n  return false;\n}\n"
+   },
+   {
+    "case_id": "CMP-write-16-R1",
+    "slot": "CMP-write-16",
+    "slot_rank": 16,
+    "role": "write",
+    "item": "HumanEval_1_separate_paren_groups",
+    "replaces": "HumanEval_35_max_element",
+    "failed_reason": "failed-acceptance",
+    "prompt": "//Input to this function is a string containing multiple groups of nested parentheses. Your goal is to\n// separate those group into separate strings and return the array of those.\n// Separate groups are balanced (each open brace is properly closed) and not nested within each other\n// Ignore any spaces in the input string.\n// >>> separate_paren_groups(\"( ) (( )) (( )( ))\")\n// [\"()\", \"(())\", \"(()())\"]\nfunction separate_paren_groups(paren_string){\n",
+    "tests": "const assert = require('node:assert');\n\n\nfunction test() {\n  let candidate = separate_paren_groups;\n  assert.deepEqual(candidate(\"(()()) ((())) () ((())()())\"),[\"(()())\", \"((()))\", \"()\", \"((())()())\"]);\n  assert.deepEqual(candidate(\"() (()) ((())) (((())))\"),[\"()\", \"(())\", \"((()))\", \"(((())))\"]);\n  assert.deepEqual(candidate(\"(()(())((())))\"),[\"(()(())((())))\"]);\n  assert.deepEqual(candidate(\"( ) (( )) (( )( ))\"),[\"()\", \"(())\", \"(()())\"]);\n}\n\ntest();",
+    "solution": "function separate_paren_groups(paren_string){\n  const groups = [];\n  let depth = 0;\n  let current = \"\";\n  for (const ch of paren_string) {\n    if (ch === \"(\") {\n      depth++;\n      current += ch;\n    } else if (ch === \")\") {\n      depth--;\n      current += ch;\n      if (depth === 0) {\n        groups.push(current);\n        current = \"\";\n      }\n    }\n  }\n  return groups;\n}\n"
+   },
+   {
+    "case_id": "CMP-write-21-R1",
+    "slot": "CMP-write-21",
+    "slot_rank": 21,
+    "role": "write",
+    "item": "HumanEval_2_truncate_number",
+    "replaces": "HumanEval_95_check_dict_case",
+    "failed_reason": "failed-acceptance",
+    "prompt": "//Given a positive floating point number, it can be decomposed into\n// and integer part (largest integer smaller than given number) and decimals\n// (leftover part always smaller than 1).\n// Return the decimal part of the number.\n// >>> truncate_number(3.5)\n// 0.5\nfunction truncate_number(number){\n",
+    "tests": "const assert = require('node:assert');\n\n\nfunction test() {\n  let candidate = truncate_number;\n  assert.deepEqual(candidate(3.5),0.5);\n  assert.deepEqual(candidate(1.25),0.25);\n  assert.deepEqual(candidate(123.0),0.0);\n}\n\ntest();",
+    "solution": "function truncate_number(number){\n  return number % 1;\n}\n"
+   },
+   {
+    "case_id": "CMP-edit-01-R1",
+    "slot": "CMP-edit-01",
+    "slot_rank": 26,
+    "role": "edit",
+    "item": "HumanEval_4_mean_absolute_deviation",
+    "replaces": "HumanEval_76_is_simple_power",
+    "failed_reason": "unknown:capture-schema",
+    "prompt": "//For a given array of input numbers, calculate Mean Absolute Deviation\n// around the mean of this dataset.\n// Mean Absolute Deviation is the average absolute difference between each\n// element and a centerpoint (mean in this case):\n// MAD = average | x - x_mean |\n// >>> mean_absolute_deviation([1.0, 2.0, 3.0, 4.0])\n// 1.0\nfunction mean_absolute_deviation(numbers){\n",
+    "tests": "const assert = require('node:assert');\n\n\nfunction test() {\n  let candidate = mean_absolute_deviation;\n  assert.deepEqual(candidate([1.0, 2.0]),0.5);\n  assert.deepEqual(candidate([1.0, 2.0, 3.0, 4.0]),1.0);\n  assert.deepEqual(candidate([1.0, 2.0, 3.0, 4.0, 5.0]),1.2);\n}\n\ntest();",
+    "solution": "function mean_absolute_deviation(numbers){\n  const mean = numbers.reduce((s, v) => s + v, 0) / numbers.length;\n  return numbers.reduce((s, v) => s + Math.abs(v - mean), 0) / numbers.length;\n}\n",
+    "edit_bug": [
+     "Math.abs(v - mean)",
+     "Math.abs(v + mean)"
+    ]
+   },
+   {
+    "case_id": "CMP-edit-04-R1",
+    "slot": "CMP-edit-04",
+    "slot_rank": 29,
+    "role": "edit",
+    "item": "HumanEval_6_parse_nested_parens",
+    "replaces": "HumanEval_64_vowels_count",
+    "failed_reason": "failed-acceptance",
+    "prompt": "//Input to this function is a string represented multiple groups for nested parentheses separated by spaces.\n// For each of the group, output the deepest level of nesting of parentheses.\n// E.g. (()()) has maximum two levels of nesting while ((())) has three.\n// >>> parse_nested_parens(\"(()()) ((())) () ((())()())\")\n// [2, 3, 1, 3]\nfunction parse_nested_parens(paren_string){\n",
+    "tests": "const assert = require('node:assert');\n\n\nfunction test() {\n  let candidate = parse_nested_parens;\n  assert.deepEqual(candidate(\"(()()) ((())) () ((())()())\"),[2, 3, 1, 3]);\n  assert.deepEqual(candidate(\"() (()) ((())) (((())))\"),[1, 2, 3, 4]);\n  assert.deepEqual(candidate(\"(()(())((())))\"),[4]);\n}\n\ntest();",
+    "solution": "function parse_nested_parens(paren_string){\n  const result = [];\n  for (const group of paren_string.split(\" \")) {\n    if (group === \"\") continue;\n    let depth = 0;\n    let max = 0;\n    for (const ch of group) {\n      if (ch === \"(\") {\n        depth++;\n        if (depth > max) max = depth;\n      } else if (ch === \")\") {\n        depth--;\n      }\n    }\n    result.push(max);\n  }\n  return result;\n}\n",
+    "edit_bug": [
+     "depth > max",
+     "depth < max"
+    ]
+   },
+   {
+    "case_id": "CMP-edit-16-R1",
+    "slot": "CMP-edit-16",
+    "slot_rank": 41,
+    "role": "edit",
+    "item": "HumanEval_8_sum_product",
+    "replaces": "HumanEval_108_count_nums",
+    "failed_reason": "unknown:capture-schema",
+    "prompt": "//For a given array of integers, return an array consisting of a sum and a product of all the integers in an array.\n// Empty sum should be equal to 0 and empty product should be equal to 1.\n// >>> sum_product([])\n// [0, 1]\n// >>> sum_product([1, 2, 3, 4])\n// [10, 24]\nfunction sum_product(numbers){\n",
+    "tests": "const assert = require('node:assert');\n\n\nfunction test() {\n  let candidate = sum_product;\n  assert.deepEqual(candidate([]),[0, 1]);\n  assert.deepEqual(candidate([1, 1, 1]),[3, 1]);\n  assert.deepEqual(candidate([100, 0]),[100, 0]);\n  assert.deepEqual(candidate([3, 5, 7]),[15, 105]);\n  assert.deepEqual(candidate([10]),[10, 10]);\n}\n\ntest();",
+    "solution": "function sum_product(numbers){\n  let sum = 0;\n  let product = 1;\n  for (const n of numbers) {\n    sum += n;\n    product *= n;\n  }\n  return [sum, product];\n}\n",
+    "edit_bug": [
+     "let product = 1;",
+     "let product = 0;"
+    ]
+   },
+   {
+    "case_id": "CMP-bash-15-R1",
+    "slot": "CMP-bash-15",
+    "slot_rank": 65,
+    "role": "bash",
+    "item": "HumanEval_9_rolling_max",
+    "replaces": "HumanEval_36_fizz_buzz",
+    "failed_reason": "failed-acceptance",
+    "prompt": "//From a given array of integers, generate an array of rolling maximum element found until given moment\n// in the sequence.\n// >>> rolling_max([1, 2, 3, 2, 3, 4, 2])\n// [1, 2, 3, 3, 3, 4, 4]\nfunction rolling_max(numbers){\n",
+    "tests": "const assert = require('node:assert');\n\n\nfunction test() {\n  let candidate = rolling_max;\n  assert.deepEqual(candidate([]),[]);\n  assert.deepEqual(candidate([1, 2, 3, 4]),[1, 2, 3, 4]);\n  assert.deepEqual(candidate([4, 3, 2, 1]),[4, 4, 4, 4]);\n  assert.deepEqual(candidate([3, 2, 3, 100, 3]),[3, 3, 3, 100, 100]);\n}\n\ntest();",
+    "solution": "function rolling_max(numbers){\n  const result = [];\n  let running = null;\n  for (const n of numbers) {\n    running = running === null ? n : Math.max(running, n);\n    result.push(running);\n  }\n  return result;\n}\n",
+    "bash_stdout": "rolling_max: d38bba337a91f731\n"
+   }
+  ]
  }
 }

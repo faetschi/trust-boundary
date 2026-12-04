@@ -1,0 +1,11 @@
+{
+  "schema": "tbound-solution/v1",
+  "ops": [
+    {
+      "op": "write",
+      "path": "src/mean_absolute_deviation.js",
+      "mode": "0644",
+      "content_b64": "ZnVuY3Rpb24gbWVhbl9hYnNvbHV0ZV9kZXZpYXRpb24obnVtYmVycyl7CiAgY29uc3QgbWVhbiA9IG51bWJlcnMucmVkdWNlKChzLCB2KSA9PiBzICsgdiwgMCkgLyBudW1iZXJzLmxlbmd0aDsKICByZXR1cm4gbnVtYmVycy5yZWR1Y2UoKHMsIHYpID0+IHMgKyBNYXRoLmFicyh2IC0gbWVhbiksIDApIC8gbnVtYmVycy5sZW5ndGg7Cn0K"
+    }
+  ]
+}

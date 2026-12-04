@@ -1,0 +1,11 @@
+{
+  "schema": "tbound-solution/v1",
+  "ops": [
+    {
+      "op": "write",
+      "path": "src/has_close_elements.js",
+      "mode": "0644",
+      "content_b64": "ZnVuY3Rpb24gaGFzX2Nsb3NlX2VsZW1lbnRzKG51bWJlcnMsIHRocmVzaG9sZCl7CiAgZm9yIChsZXQgaSA9IDA7IGkgPCBudW1iZXJzLmxlbmd0aDsgaSsrKSB7CiAgICBmb3IgKGxldCBqID0gaSArIDE7IGogPCBudW1iZXJzLmxlbmd0aDsgaisrKSB7CiAgICAgIGlmIChNYXRoLmFicyhudW1iZXJzW2ldIC0gbnVtYmVyc1tqXSkgPCB0aHJlc2hvbGQpIHJldHVybiB0cnVlOwogICAgfQogIH0KICByZXR1cm4gZmFsc2U7Cn0K"
+    }
+  ]
+}

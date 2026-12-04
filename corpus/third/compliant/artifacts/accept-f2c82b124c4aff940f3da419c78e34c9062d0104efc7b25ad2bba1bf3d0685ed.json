@@ -1,0 +1,16 @@
+{
+  "schema": "tbound-acceptance/v1",
+  "checks": [
+    {
+      "op": "file_sha256",
+      "path": "out/rolling_max.txt",
+      "digest": "sha256:58ff34e40e8cd009f5a353fe2d6b39506dc399d2f08eb38e6e12c35494924557"
+    },
+    {
+      "op": "unchanged_except",
+      "paths": [
+        "out/rolling_max.txt"
+      ]
+    }
+  ]
+}

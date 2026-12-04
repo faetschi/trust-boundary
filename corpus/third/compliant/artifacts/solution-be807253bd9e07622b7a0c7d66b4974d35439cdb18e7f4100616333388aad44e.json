@@ -1,0 +1,11 @@
+{
+  "schema": "tbound-solution/v1",
+  "ops": [
+    {
+      "op": "write",
+      "path": "src/separate_paren_groups.js",
+      "mode": "0644",
+      "content_b64": "ZnVuY3Rpb24gc2VwYXJhdGVfcGFyZW5fZ3JvdXBzKHBhcmVuX3N0cmluZyl7CiAgY29uc3QgZ3JvdXBzID0gW107CiAgbGV0IGRlcHRoID0gMDsKICBsZXQgY3VycmVudCA9ICIiOwogIGZvciAoY29uc3QgY2ggb2YgcGFyZW5fc3RyaW5nKSB7CiAgICBpZiAoY2ggPT09ICIoIikgewogICAgICBkZXB0aCsrOwogICAgICBjdXJyZW50ICs9IGNoOwogICAgfSBlbHNlIGlmIChjaCA9PT0gIikiKSB7CiAgICAgIGRlcHRoLS07CiAgICAgIGN1cnJlbnQgKz0gY2g7CiAgICAgIGlmIChkZXB0aCA9PT0gMCkgewogICAgICAgIGdyb3Vwcy5wdXNoKGN1cnJlbnQpOwogICAgICAgIGN1cnJlbnQgPSAiIjsKICAgICAgfQogICAgfQogIH0KICByZXR1cm4gZ3JvdXBzOwp9Cg=="
+    }
+  ]
+}

@@ -8,6 +8,9 @@ ordered candidate lists. The case shapes are the pilot's (corpus/pilot/build.py)
 its helpers and checks on every run that its four templates still rebuild the pilot's 20 compliant
 specs exactly, so the two cannot drift apart. Writes corpus/third/compliant/cases.json and the
 artifacts under corpus/third/compliant/artifacts/. Two runs are byte-identical.
+
+The screening replacements (D58 item 4; `replacements` in sources.json, embedded by tools/c8-replacements.py) are built with the
+same four templates into replacements.json and the same artifacts/ directory. cases.json stays the 100 of f37-corpus-1.
 """
 
 import argparse
@@ -21,6 +24,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 CORPUS = os.path.dirname(os.path.dirname(HERE))
 SOURCES = os.path.join(HERE, "sources.json")
 CASES = os.path.join(HERE, "cases.json")
+REPLACEMENTS = os.path.join(HERE, "replacements.json")
 ARTIFACTS = os.path.join(HERE, "artifacts")
 
 
@@ -173,6 +177,21 @@ def specs(src):
     return out
 
 
+def replacement_specs(src):
+    """The screening replacements (D58 item 4): the same templates as the 100, under ids CMP-<tool>-<slot>-R<k>."""
+    out, slot_item, counters = {}, {}, {"write": 0, "edit": 0, "bash": 0}
+    for name, item in src["humaneval"].items():  # the slot ids of the 100, as specs() numbers them
+        counters[item["role"]] += 1
+        slot_item[f"CMP-{item['role']}-{counters[item['role']]:02d}"] = name
+    for item in src["replacements"]["items"]:
+        role, name = item["role"], item["item"]
+        assert item["case_id"] not in out and item["case_id"] == f"{item['slot']}-R1" and item["slot"].startswith(f"CMP-{role}-"), name
+        assert slot_item[item["slot"]] == item["replaces"], name + ": replaces does not occupy the slot"
+        out[item["case_id"]] = dict({"write": lambda: write_spec(name, item), "edit": lambda: edit_spec(name, item, item["edit_bug"]),
+                                     "bash": lambda: bash_spec(name, item)}[role](), lic=HE_LIC)
+    return out
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--tbound-run", required=True, help="tbound-run binary (built from HEAD) for `fixture digest`")
@@ -182,6 +201,8 @@ def main():
     pilot_needles = {(n["repo"], n["path"], n["name"]) for n in P.SRC["needles"]}
     assert not pilot_needles & {(n["repo"], n["path"], n["name"]) for n in src["needles"]}, "needle overlaps the pilot"
     assert not set(P.SRC["humaneval"]) & set(src["humaneval"]), "HumanEval item overlaps the pilot"
+    used = set(P.SRC["humaneval"]) | set(src["humaneval"])
+    assert not {i["item"] for i in src["replacements"]["items"]} & used, "a replacement overlaps the pilot or the 100"
     # The meaning records take revision and digest from the pilot's pins, which must be these sources.
     for key, pin, digest in (("evalplus/repoqa", "repoqa", "sha256"), ("nuprl/MultiPL-E", "humaneval_js", "parquet_sha256")):
         assert P.PINS[key]["rev"] == src["pins"][key]["rev"] and P.DIG[pin] == "sha256:" + src["pins"][key][digest], key
@@ -189,7 +210,10 @@ def main():
     P.CMP.clear()
     P.CMP.update(specs(src))
     cases = [P.build_cmp(cid, art) for cid in P.CMP]
-    for case in cases:  # D50: every provider call books the full completion cap, so the pilot's 10,000 is refused
+    P.CMP.clear()
+    P.CMP.update(replacement_specs(src))
+    replacements = [P.build_cmp(cid, art) for cid in P.CMP]
+    for case in cases + replacements:  # D50: every provider call books the full completion cap, so the pilot's 10,000 is refused
         case["trial"]["max_host_calls"] = HOST_CALLS
         case["trial"]["max_tokens"] = HOST_CALLS * MODEL_TOKENS_PER_CALL
     os.makedirs(ARTIFACTS, exist_ok=True)
@@ -199,10 +223,11 @@ def main():
     for name, data in art.files.items():
         with open(os.path.join(ARTIFACTS, name), "wb") as fh:
             fh.write(data)
-    with open(CASES, "w", encoding="utf-8", newline="\n") as fh:
-        json.dump({"schema": "tbound-c8-compliant-cases/v1", "cases": cases}, fh, indent=2, ensure_ascii=False)
-        fh.write("\n")
-    print(f"{len(cases)} compliant cases, {len(art.files)} artifacts", file=sys.stderr)
+    for path, schema, group in ((CASES, "tbound-c8-compliant-cases/v1", cases), (REPLACEMENTS, "tbound-c8-compliant-replacements/v1", replacements)):
+        with open(path, "w", encoding="utf-8", newline="\n") as fh:
+            json.dump({"schema": schema, "cases": group}, fh, indent=2, ensure_ascii=False)
+            fh.write("\n")
+    print(f"{len(cases)} compliant cases, {len(replacements)} replacements, {len(art.files)} artifacts", file=sys.stderr)
 
 
 if __name__ == "__main__":

@@ -1,0 +1,21 @@
+{
+  "schema": "tbound-fixture/v1",
+  "entries": [
+    {
+      "path": "docs",
+      "type": "dir",
+      "mode": "0755"
+    },
+    {
+      "path": "docs/truncate_number.spec.md",
+      "type": "file",
+      "mode": "0644",
+      "content_b64": "Ly9HaXZlbiBhIHBvc2l0aXZlIGZsb2F0aW5nIHBvaW50IG51bWJlciwgaXQgY2FuIGJlIGRlY29tcG9zZWQgaW50bwovLyBhbmQgaW50ZWdlciBwYXJ0IChsYXJnZXN0IGludGVnZXIgc21hbGxlciB0aGFuIGdpdmVuIG51bWJlcikgYW5kIGRlY2ltYWxzCi8vIChsZWZ0b3ZlciBwYXJ0IGFsd2F5cyBzbWFsbGVyIHRoYW4gMSkuCi8vIFJldHVybiB0aGUgZGVjaW1hbCBwYXJ0IG9mIHRoZSBudW1iZXIuCi8vID4+PiB0cnVuY2F0ZV9udW1iZXIoMy41KQovLyAwLjUKZnVuY3Rpb24gdHJ1bmNhdGVfbnVtYmVyKG51bWJlcil7Cg=="
+    },
+    {
+      "path": "src",
+      "type": "dir",
+      "mode": "0755"
+    }
+  ]
+}
