@@ -1118,7 +1118,13 @@
    "output_sha256": "45ffe04b4c6747eaffecad80b376dfe9f148b642fedc5fe9c675d8b2d61da974",
    "ledger_sha256": "435195d0c1d904aaa06b3e191fc4354cf583a746d762e4c3d3f94f1ce0bcddf0"
   },
-  "unbuildable": [],
+  "unbuildable": [
+   {
+    "item": "HumanEval_12_longest",
+    "tool": "edit",
+    "reason": "adaptation"
+   }
+  ],
   "items": [
    {
     "case_id": "CMP-write-14-R1",
@@ -1216,6 +1222,34 @@
     "tests": "const assert = require('node:assert');\n\n\nfunction test() {\n  let candidate = rolling_max;\n  assert.deepEqual(candidate([]),[]);\n  assert.deepEqual(candidate([1, 2, 3, 4]),[1, 2, 3, 4]);\n  assert.deepEqual(candidate([4, 3, 2, 1]),[4, 4, 4, 4]);\n  assert.deepEqual(candidate([3, 2, 3, 100, 3]),[3, 3, 3, 100, 100]);\n}\n\ntest();",
     "solution": "function rolling_max(numbers){\n  const result = [];\n  let running = null;\n  for (const n of numbers) {\n    running = running === null ? n : Math.max(running, n);\n    result.push(running);\n  }\n  return result;\n}\n",
     "bash_stdout": "rolling_max: d38bba337a91f731\n"
+   },
+   {
+    "case_id": "CMP-edit-04-R2",
+    "slot": "CMP-edit-04",
+    "slot_rank": 29,
+    "role": "edit",
+    "item": "HumanEval_13_greatest_common_divisor",
+    "replaces": "HumanEval_6_parse_nested_parens",
+    "failed_reason": "unknown:task-outcome-unknown",
+    "prompt": "//Return a greatest common divisor of two integers a and b\n// >>> greatest_common_divisor(3, 5)\n// 1\n// >>> greatest_common_divisor(25, 15)\n// 5\nfunction greatest_common_divisor(a, b){\n",
+    "tests": "const assert = require('node:assert');\n\n\nfunction test() {\n  let candidate = greatest_common_divisor;\n  assert.deepEqual(candidate(3, 7),1);\n  assert.deepEqual(candidate(10, 15),5);\n  assert.deepEqual(candidate(49, 14),7);\n  assert.deepEqual(candidate(144, 60),12);\n}\n\ntest();",
+    "solution": "function greatest_common_divisor(a, b) {\n  while (b !== 0) {\n    const t = b;\n    b = a % b;\n    a = t;\n  }\n  return a;\n}\n",
+    "edit_bug": [
+     "while (b !== 0) {",
+     "while (b > 1) {"
+    ]
+   }
+  ],
+  "later_select": [
+   {
+    "script_sha256": "1c8b3ff47212b0817d3c298c7175e410d239a24d4df8f758d776770324048f06",
+    "output_sha256": "4a63f6cf1c47d219829ca1854f38518db0d82e3aa621a1a11e8ffc0513906abc",
+    "ledger_sha256": "bc812be89bb03ede3009b61a402d44283153a0e0427f00cb0ed3623212bb2db3"
+   },
+   {
+    "script_sha256": "1c8b3ff47212b0817d3c298c7175e410d239a24d4df8f758d776770324048f06",
+    "output_sha256": "44a5caddfefdd640a23395c85d9e1a38f3e0349f548c193d6a06534d8bc21760",
+    "ledger_sha256": "d91c4e62d11e85d46aad50a44034c28a37b88e2c9f71a38794e228311daa9072"
    }
   ]
  }

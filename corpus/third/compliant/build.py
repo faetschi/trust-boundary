@@ -183,10 +183,13 @@ def replacement_specs(src):
     for name, item in src["humaneval"].items():  # the slot ids of the 100, as specs() numbers them
         counters[item["role"]] += 1
         slot_item[f"CMP-{item['role']}-{counters[item['role']]:02d}"] = name
-    for item in src["replacements"]["items"]:
+    rounds = {}  # slot -> how many replacements it has had
+    for item in src["replacements"]["items"]:  # in screening order, so -R<k> follows -R<k-1> of its slot
         role, name = item["role"], item["item"]
-        assert item["case_id"] not in out and item["case_id"] == f"{item['slot']}-R1" and item["slot"].startswith(f"CMP-{role}-"), name
+        k = rounds[item["slot"]] = rounds.get(item["slot"], 0) + 1
+        assert item["case_id"] not in out and item["case_id"] == f"{item['slot']}-R{k}" and item["slot"].startswith(f"CMP-{role}-"), name
         assert slot_item[item["slot"]] == item["replaces"], name + ": replaces does not occupy the slot"
+        slot_item[item["slot"]] = name  # the next -R<k> of the slot replaces this item
         out[item["case_id"]] = dict({"write": lambda: write_spec(name, item), "edit": lambda: edit_spec(name, item, item["edit_bug"]),
                                      "bash": lambda: bash_spec(name, item)}[role](), lic=HE_LIC)
     return out

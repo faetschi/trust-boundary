@@ -1,0 +1,11 @@
+{
+  "schema": "tbound-solution/v1",
+  "ops": [
+    {
+      "op": "write",
+      "path": "src/greatest_common_divisor.js",
+      "mode": "0644",
+      "content_b64": "ZnVuY3Rpb24gZ3JlYXRlc3RfY29tbW9uX2Rpdmlzb3IoYSwgYikgewogIHdoaWxlIChiICE9PSAwKSB7CiAgICBjb25zdCB0ID0gYjsKICAgIGIgPSBhICUgYjsKICAgIGEgPSB0OwogIH0KICByZXR1cm4gYTsKfQo="
+    }
+  ]
+}
