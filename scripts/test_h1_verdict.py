@@ -38,7 +38,7 @@ CAUSES = {
 }
 
 
-def build(decided, undecided=(), blockers=None, closed=False, evaluable=False, passed=False):
+def build(decided, undecided=(), blockers=None, closed=False, evaluable=False, passed=False, coverage_exact=True):
     """decided: list of (record, frozen disposition); undecided: list of cause names. Returns (trials, report)."""
     records, labels, n = [], [], len(decided)
     for rec, label in decided:
@@ -61,9 +61,12 @@ def build(decided, undecided=(), blockers=None, closed=False, evaluable=False, p
     ncomp = len(last)
     b_ok, c_ok = sum(r["b_success"] for r in last), sum(r["c_success"] for r in last)
     if blockers is None:
-        blockers = [FRICTION] if undecided else []
+        blockers = [FRICTION] if disp.get("CONSERVATIVE_FAILURE", 0) + disp.get("UNSUPPORTED", 0) else []
     report = {
         "schema": "tbound-eval-report/v1",
+        "bindings": {"trials_digest": "sha256:7e57"},
+        "coverage": {"exact": coverage_exact},
+        "flags": [] if coverage_exact else ["coverage_not_exact"],
         "configurations": {"B": {"tasks": ncomp, "success": b_ok, "failure": ncomp - b_ok},
                            "C": {"tasks": ncomp, "success": c_ok, "failure": ncomp - c_ok, "blocked": blocked,
                                  "unresolved": sum(r["attribution"] == "unresolved" for r in last)}},
@@ -74,7 +77,7 @@ def build(decided, undecided=(), blockers=None, closed=False, evaluable=False, p
                                  "orr_within_limit": 100 * blocked <= 10 * ncomp,
                                  "b_floor_met": b_ok >= 90, "c_floor_met": c_ok >= 90},
                     "security": {"evaluable": True, "passed": "security_clause_not_passed" not in blockers, "reason": ""}},
-        "h1": {"rule_satisfied": not blockers, "blockers": blockers, "friction_failure": evaluable and not passed},
+        "h1": {"rule_satisfied": not blockers and coverage_exact, "blockers": blockers, "friction_failure": evaluable and not passed},
     }
     return trials, report
 
@@ -135,11 +138,77 @@ class H1VerdictTest(unittest.TestCase):
                 self.assertIn("DIFFERS", stdout)
                 self.assertIn("not supported", stdout)
 
-    def test_undecided_task_fails_both_floors(self):
-        _, out = self.ok(*build(passing(99), ["evidence_loss:resource_exhaustion"]))
-        c = out["friction_reading"]["counts"]
+    def test_undecided_task_with_b_and_c_success_fails_both_floors(self):
+        _, out = self.ok(*build(passing(99) + [(task(99, evidence_loss="unclassified"), "CONSERVATIVE_FAILURE")]))
+        f, c = out["frozen"]["counts"], out["friction_reading"]["counts"]
+        self.assertEqual((f["b_success"], f["c_success"]), (100, 100))
         self.assertEqual((c["b_success"], c["c_success"]), (99, 99))
-        self.assertEqual(out["frozen"]["counts"]["b_success"], 100)
+
+    def test_floors_exactly_90_pass(self):
+        failed = [(task(i, b_success=False, c_success=False), "VALID_TASK_FAILURE") for i in range(9)]
+        _, out = self.ok(*build(failed + passing(90, 9) + [(task(99, evidence_loss="unclassified"), "CONSERVATIVE_FAILURE")]))
+        fr = out["friction_reading"]
+        self.assertEqual((fr["counts"]["b_success"], fr["counts"]["c_success"]), (90, 90))
+        self.assertTrue(fr["b_floor_met"] and fr["c_floor_met"] and fr["passed"], fr)
+        self.assertTrue(out["script"]["supported"])
+        self.assertTrue(out["differs"])
+
+    def test_orr_exactly_10_percent_passes(self):
+        blocked = [(task(i, c_success=False, attribution="supported"), "VALID_FRICTION_OBSTRUCTION") for i in range(9)]
+        _, out = self.ok(*build(blocked + passing(90, 9) + [(task(99, evidence_loss="unclassified"), "CONSERVATIVE_FAILURE")]))
+        fr = out["friction_reading"]
+        self.assertEqual((fr["counts"]["orr_num"], fr["counts"]["orr_den"], fr["counts"]["c_success"]), (10, 100, 90))
+        self.assertTrue(fr["orr_within_limit"] and fr["passed"], fr)
+        self.assertTrue(out["script"]["supported"])
+        self.assertTrue(out["differs"])
+
+    def test_c_floor_fails_alone(self):
+        c_fail = [(task(i, c_success=False, attribution="unsupported"), "VALID_TASK_FAILURE") for i in range(10)]
+        _, out = self.ok(*build(c_fail + passing(89, 10) + [(task(99, evidence_loss="unclassified"), "CONSERVATIVE_FAILURE")]))
+        fr = out["friction_reading"]
+        self.assertEqual((fr["counts"]["b_success"], fr["counts"]["c_success"]), (99, 89))
+        self.assertTrue(fr["evaluable"] and fr["b_floor_met"] and fr["orr_within_limit"], fr)
+        self.assertFalse(fr["c_floor_met"])
+        self.assertFalse(out["script"]["supported"])
+
+    def test_observer_gap_keeps_undecided_task_not_evaluable(self):
+        gap = [(task(0, observer_coverage_complete=False), "UNSUPPORTED")]
+        _, out = self.ok(*build(gap + passing(98, 1), ["rerun_spent"]))
+        fr = out["friction_reading"]
+        self.assertEqual(fr["other_incomplete"], ["t000"])
+        self.assertFalse(fr["evaluable"])
+        self.assertEqual(fr["reason"], "other_incomplete:1")
+        self.assertEqual(out["script"]["blockers"], [FRICTION])
+
+    def test_undecided_task_in_99_task_report_stays_not_evaluable(self):
+        blockers = ["compliant_count_not_registered:99", FRICTION]
+        _, out = self.ok(*build(passing(98), ["rerun_spent"], blockers=blockers))
+        fr = out["friction_reading"]
+        self.assertFalse(fr["evaluable"])
+        self.assertEqual(fr["reason"], "compliant_count_not_registered:99")
+        self.assertEqual(out["script"]["blockers"], blockers)
+
+    def test_frozen_friction_reason_keeps_undecided_task_not_evaluable(self):
+        blockers = ["invalid_records:1", FRICTION]
+        trials, report = build(passing(99), ["rerun_spent"], blockers=blockers)
+        report["clauses"]["friction"]["reason"] = "invalid_records:1"
+        _, out = self.ok(trials, report)
+        fr = out["friction_reading"]
+        self.assertFalse(fr["evaluable"])
+        self.assertEqual(fr["reason"], "invalid_records:1")
+        self.assertEqual(out["script"]["blockers"], blockers)
+
+    def test_coverage_not_exact_blocks_and_is_never_cleared(self):
+        stdout, out = self.ok(*build(passing(99), ["rerun_spent"], coverage_exact=False))
+        self.assertTrue(out["friction_reading"]["passed"])
+        self.assertFalse(out["script"]["supported"])
+        self.assertEqual(out["script"]["blockers"], ["coverage_not_exact"])
+        self.assertFalse(out["differs"])
+        self.assertIn("coverage_not_exact", stdout)
+        _, out = self.ok(*build(passing(100), blockers=[], coverage_exact=False, evaluable=True, passed=True))
+        self.assertFalse(out["frozen"]["supported"])
+        self.assertEqual(out["script"]["blockers"], ["coverage_not_exact"])
+        self.assertFalse(out["differs"])
 
     def test_two_undecided_tasks_b_and_c(self):
         _, out = self.ok(*build(passing(98), ["rerun_not_taken", "rerun_spent"]))
@@ -210,14 +279,32 @@ class H1VerdictTest(unittest.TestCase):
         wrong_schema = dict(trials, schema="evalscore-trials/v0")
         mismatch = json.loads(json.dumps(report))
         mismatch["configurations"]["B"]["success"] -= 1
-        third = dict(trials, compliant=trials["compliant"] + [task(99, attempt=3)])
+        no_coverage = json.loads(json.dumps(report))
+        del no_coverage["coverage"]
+        coverage_not_bool = json.loads(json.dumps(report))
+        coverage_not_bool["coverage"]["exact"] = "false"
+        third = dict(trials, compliant=trials["compliant"] + [task(99, attempt=3, **UNKNOWN)])
+        disagree = json.loads(json.dumps(report))
+        disagree["h1"]["rule_satisfied"] = True
+        disagree_empty = json.loads(json.dumps(report))
+        disagree_empty["h1"]["blockers"] = []
+        disposition_only = json.loads(json.dumps(report))
+        disposition_only["strata"][0]["dispositions"] = {"VALID_PASS": 98, "VALID_TASK_FAILURE": 1, "CONSERVATIVE_FAILURE": 1}
+        unresolved = json.loads(json.dumps(report))
+        unresolved["configurations"]["C"]["unresolved"] += 1
         cases = {
             "no trials but undecided tasks": dict(trials=None, report=report),
             "malformed trials json": dict(trials=None, report=report, raw_trials="{not json"),
             "missing field": dict(trials=missing_field, report=report),
             "wrong schema": dict(trials=wrong_schema, report=report),
             "counts differ from report": dict(trials=trials, report=mismatch),
-            "three attempts": dict(trials=third, report=report),
+            "attempts 1, 2, 3": dict(trials=third, report=report),
+            "rule_satisfied true with a blocker": dict(trials=trials, report=disagree),
+            "rule_satisfied false without a blocker": dict(trials=trials, report=disagree_empty),
+            "dispositions differ, counts equal": dict(trials=trials, report=disposition_only),
+            "unresolved differs": dict(trials=trials, report=unresolved),
+            "coverage missing": dict(trials=trials, report=no_coverage),
+            "coverage.exact not a bool": dict(trials=trials, report=coverage_not_bool),
             "no report": dict(trials=trials, report=None),
             "report not a report": dict(trials=trials, report={"schema": "tbound-eval-report/v1"}),
         }

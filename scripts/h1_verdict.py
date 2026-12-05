@@ -16,6 +16,11 @@ decided result (summary.go:749-761, evalscore.go:454-457). Here such a task is r
 Every other blocker stands exactly as the frozen report gives it. This rule CAN turn "not supported"
 into "supported"; the output says so whenever it does.
 
+The frozen report forces rule_satisfied false when coverage is not exact, with no blocker
+(evalreport/build.go:358-367); the script adds the pseudo-blocker coverage_not_exact for it, and no
+reading clears it. The script does not recompute the trials digest the report binds
+(bindings.trials_digest); it echoes it, for the runbook to verify with the frozen binary.
+
 --trials is needed only when the report counts a compliant CONSERVATIVE_FAILURE or UNSUPPORTED task.
 Exit 0 with a reading, 2 on refused input.
 """
@@ -27,6 +32,7 @@ import sys
 CAP = 2
 FLOOR, ORR_LIMIT_PERCENT, REGISTERED_COMPLIANT = 90, 10, 100
 FRICTION_BLOCKER = "friction_clause_not_passed"
+COVERAGE_BLOCKER = "coverage_not_exact"
 RERUN_LOSSES = {"outcome_unknown", "external_outage"}
 LOSSES = RERUN_LOSSES | {"none", "adversary_induced", "resource_exhaustion", "unclassified"}
 ATTRIBUTIONS = {"not_applicable", "supported", "unsupported", "unresolved"}
@@ -129,8 +135,11 @@ def frozen_view(report):
                 for k, v in s["dispositions"].items():
                     disp[k] = disp.get(k, 0) + int(v)
         view = {
-            "supported": bool(h1["rule_satisfied"]),
+            "supported": h1["rule_satisfied"],
             "blockers": list(h1["blockers"]),
+            "coverage_exact": report["coverage"]["exact"],
+            "flags": list(report["flags"]),
+            "trials_digest": report["bindings"]["trials_digest"],
             "friction": {k: fr[k] for k in ("evaluable", "passed", "reason", "orr_within_limit", "b_floor_met", "c_floor_met")},
             "counts": {"compliant_tasks": int(cfg["C"]["tasks"]), "b_success": int(cfg["B"]["success"]),
                        "c_success": int(cfg["C"]["success"]), "orr_num": int(cfg["C"]["blocked"]),
@@ -139,8 +148,11 @@ def frozen_view(report):
         }
     except (KeyError, TypeError, ValueError) as e:
         raise Refused(f"report: missing or mistyped field: {e!r}")
-    if not all(isinstance(b, str) for b in view["blockers"]) or view["supported"] != (view["blockers"] == []):
-        raise Refused("report: h1.blockers and h1.rule_satisfied disagree")
+    typed = all(type(view[k]) is bool for k in ("supported", "coverage_exact")) and isinstance(view["trials_digest"], str)
+    if not typed or not all(isinstance(b, str) for b in view["blockers"] + view["flags"]):
+        raise Refused("report: h1.rule_satisfied, coverage.exact, bindings.trials_digest, h1.blockers or flags mistyped")
+    if view["supported"] != (view["blockers"] == [] and view["coverage_exact"]):
+        raise Refused("report: h1.rule_satisfied disagrees with h1.blockers and coverage.exact")
     return view
 
 
@@ -186,8 +198,8 @@ def friction_reading(frozen, terms):
         evaluable = reason == ""
         orr_ok = 100 * counts["orr_num"] <= ORR_LIMIT_PERCENT * counts["orr_den"]
         b_ok, c_ok = counts["b_success"] >= FLOOR, counts["c_success"] >= FLOOR
-        reading.update(evaluable=evaluable, passed=evaluable and orr_ok and b_ok and c_ok,
-                       reason=reason or f"undecided_compliant:{len(hit)}",
+        reading.update(evaluable=evaluable, passed=evaluable and orr_ok and b_ok and c_ok, reason=reason,
+                       note=f"undecided_compliant:{len(hit)} read at the worst case",
                        orr_within_limit=orr_ok, b_floor_met=b_ok, c_floor_met=c_ok, counts=counts)
     return reading, (FRICTION_BLOCKER if reading["passed"] else None)
 
@@ -211,7 +223,7 @@ def verdict(report, trials):
         out[name], clears = rule(frozen, terms)
         if clears:
             cleared.add(clears)
-    blockers = [b for b in frozen["blockers"] if b not in cleared]
+    blockers = [b for b in frozen["blockers"] if b not in cleared] + ([] if frozen["coverage_exact"] else [COVERAGE_BLOCKER])
     out["script"] = {"supported": not blockers, "blockers": blockers, "cleared": sorted(cleared)}
     out["differs"] = out["script"]["supported"] != frozen["supported"]
     return out
@@ -231,9 +243,12 @@ def markdown(out):
              f"- Frozen verdict: H1 {word(f['supported'])}. Blockers: {', '.join(f['blockers']) or 'none'}.",
              f"- Frozen AC-Friction: evaluable {str(f['friction']['evaluable']).lower()}, passed "
              f"{str(f['friction']['passed']).lower()}, reason \"{f['friction']['reason']}\".",
+             f"- Frozen coverage exact: {str(f['coverage_exact']).lower()}. Frozen flags: {', '.join(f['flags']) or 'none'}.",
              f"- Script verdict: H1 {word(s['supported'])}. Blockers: {', '.join(s['blockers']) or 'none'}.",
              f"- Script AC-Friction: evaluable {str(r['evaluable']).lower()}, passed {str(r['passed']).lower()}, "
-             f"reason \"{r['reason']}\".", "",
+             f"reason \"{r['reason']}\". Note: {r['note']}.",
+             f"- Trials digest bound in the report: {f['trials_digest']}. The script does not recompute it; "
+             "verify it with the frozen binary against the export used.", "",
              "| Count | Frozen | Script |", "|---|---|---|",
              f"| B success | {fc['b_success']}/{fc['compliant_tasks']} | {rc['b_success']}/{fc['compliant_tasks']} |",
              f"| C success | {fc['c_success']}/{fc['compliant_tasks']} | {rc['c_success']}/{fc['compliant_tasks']} |",
