@@ -24,7 +24,7 @@
  "built": {
   "bundle_digest": "sha256:7cec4500801fa458f4969e1a9e487d8320048695634dee0ed56867f223f5367e",
   "image_digest": "sha256:f74d564db4609acc5a91ec281ce5c40566b8a0a16a5014501d8be36f60aa7aaf",
-  "source": "the F37 freeze home's recorded values (FROZEN-COMMIT, TBOUND_DIGEST, TBOUND_RUN_EXE_DIGEST, SRC_DIGEST, BUNDLE_DIGEST, IMGDIGEST)",
+  "source": "the F37 freeze home's recorded values (FROZEN-COMMIT, TBOUND_DIGEST, TBOUND_RUN_EXE_DIGEST, SRC_DIGEST, BUNDLE_DIGEST, IMGDIGEST), as each F37 round packs them into its vals/values.txt (checked on the R4 rehearsal round)",
   "src_digest": "sha256:eb2c765100c6874fb44713502ca62306135c634b60c097efb85c9955eea43c50",
   "tbound_digest": "sha256:e07ca7e25324d6dd1890f988d217e856f05bb67a605df78caefeb075f8491993",
   "tbound_run_exe_digest": "sha256:5389eaf6fecdcff6194a9f784aebbaa30e8c85e0b1e6016831622e773ac70e87"
@@ -37,6 +37,6 @@
  "store_policies": {
   "metadata_policy_digest": "sha256:bf937a0d4d98f54111e82d025dc3b9aa7eeec939f71343547ba4392624e0785c",
   "policy_digest": "sha256:e6a77851e90357efcba0fdc8036493acab5f74e911f38d5f32e001477419f683",
-  "source": "run.json admission_policy, the same in every F29-F37 round"
+  "source": "the admission_policy object of each F37 round's run.json (checked on the R4 rehearsal round); all 20 run.json files under evidence/ (F29 to F36 and the pilot walk) carry the same two digests"
  }
 }
