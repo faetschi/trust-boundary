@@ -1,0 +1,18 @@
+# H1 scripts pinned at T2 (D48; owner task 2026-12-06, next-steps 2026-12-07). The files stay unpublished until after H1. They are then
+# published byte-identical to these digests. A fix after T2 is a recorded deviation with a new checksum. None of these files is the
+# evaluated policy (evaluated-policy-h1.json).
+#
+# h1kit/kit/SHA256SUMS lists the 52 kit files. One of them, profile/h1.env, is pinned here at its T2 state: the naming values and
+# ledger v3 are filled, and every value that exists only after the main draw or at registration is TODO-OWNER (the kit refuses to run
+# until those are filled). The owner completes h1.env at registration, and its final sha256 is pinned in the registration record before
+# the first H1 launch. Every other kit file stays byte-identical.
+# h1kit/EXTERNAL.sha256 lists 15 host and freeze-kit files that the kit calls. isolation.conf is not among them: it is host state that
+# every host boot rewrites (runbook rule 17), recorded per round in ISOLATION.md and the round logs. The re-derivation script and the
+# isolation check are pinned instead.
+f6282e1666bd1a540a238e76343f7c66ff33467bef572353ed87072e03eaa009  h1kit/kit/SHA256SUMS
+e99ed106e9e3e1ae4ea841a8a961585406c13fe486514ad95965577162744b3d  h1kit/kit/profile/h1.env
+e731b33b617af264dd5dfe665c7ce54b2c79edc59b85e8b3edfe63e599349daa  h1kit/EXTERNAL.sha256
+48d004562fc190ea4a835de0311524f50cb01f7c6a30a21e9196d7c53ce2d66a  h1kit/kit/ts1/ts1-companion.py
+770b0e4f77f5a222937f1c03e80259a2ed7c600a4b884911737dc94b207b5799  scripts/h1_verdict.py
+137542611afe5d20323a6387055ae8a87179fc018fdab4780b23b54e57062074  scripts/d66_sensitivity.py
+31939c986fbfccb8533b6a198dabcffd33fd9aacb9b749134f139ff8aa38d502  H1-RUNBOOK-NOTES.md
