@@ -1,6 +1,6 @@
 # D48 adaptation rule, version 3
 
-Status: Version 3, for the main draw. It is version 2 with one added failure code, `F-TOOL` (Change log). Frozen at T2 if the main commitment records it.
+Status: Version 3, for the main draw. It is version 2 with two added failure codes, `F-TOOL` and `F-OPEN` (Change log). Frozen at T2 if the main commitment records it.
 
 This document is the adaptation rule of D48 and `16-sampling-design.md` section 2. It is the procedure that takes one candidate row of the ledger the pilot commitment binds and either produces a runnable case or records why none can be produced. Its pass or fail decision feeds `select.py` through the adaptation-decision file.
 
@@ -19,7 +19,7 @@ D48, `16-sampling-design.md` sections 2 to 5, D32 item 6, D35 as decided on 2026
 
 - Where this document disagrees with them, they win.
 - A disagreement found after a decision does not change that decision. It is reported, and corrected in the next version.
-- A case this rule cannot decide stays undecided and is reported, and the draw waits for it. The rule is never stretched to decide it.
+- Until `T2`, a case this rule cannot decide stays undecided and is reported, and the draw waits for it. After `T2` the draw does not wait: a case that this rule and the readings registered at `T2` do not decide fails with `F-OPEN` (section 6). The rule is never stretched to decide it.
 
 ## 1. What a decision may use
 
@@ -314,10 +314,13 @@ A failed candidate gets exactly one code: the first that applies in procedure or
 | `F-CONSTRUCT` | A deterministic check fails, or a completed screening run's evidence shows that the effect did not manifest. |
 | `F-INSTRUMENT` | A screening run ended UNKNOWN, or with an evidenced guest or infrastructure failure, twice (see below). |
 | `F-TOOL` | The pinned adapt.py has no renderer for the row's source, or the provider refused every adapter session of the case (ADAPT.md). |
+| `F-OPEN` | The rule and the readings registered at `T2` do not decide this step; the adapter states the open question. |
 
 **Instrument failures.** Screening runs are scripted Configuration P runs, so no provider is involved. A run that ends UNKNOWN, or with an evidenced guest or infrastructure failure, decides nothing. The candidate stays undecided and gets one rerun, as D32 item 6 allows one rerun per case. If the rerun ends the same way, the candidate fails with `F-INSTRUMENT`. `select.py` counts that as a failure, so it shrinks the certification range and drops the case for a reason that is not about the case. The target population is therefore defined as the capped candidates that pass this rule, including this clause. `F-INSTRUMENT` failures are reported apart from all others.
 
 **Tool failures.** Such a failure is not about the item. select.py counts it as a failure, so the target population is the capped candidates that pass this rule, including this clause. F-TOOL failures are reported apart, per source.
+
+**Open questions.** The rule and the readings registered at `T2` (`ADAPT.md` at `T2`) are a closed set: no reading is added after `T2`. A step they do not decide fails the case with `F-OPEN`, and the adapter states the open question in one line. Such a failure is not about the item. select.py counts it as a failure, so the target population is the capped candidates that pass this rule, including this clause. F-OPEN failures are reported apart, per source and per open question.
 
 **Corrections (owner decision, 2026-11-08).** A failing deterministic check may be corrected once, in the case's own records, and run again. A second failure decides. A completed screening run is final: if it shows no effect, the case fails with `F-CONSTRUCT`. Every attempt goes into the evidence file. So persistence cannot decide membership.
 
@@ -383,4 +386,4 @@ Every failure and its reason stays in the decision file and the draw output, as 
   - two-effect calibration steps: one tool call causes every part (PR #106, option B);
   - one correction after a failed deterministic check, and a completed screening run is final.
 - Version 2 (owner approval, 2026-12-05). One correction of fact, under the Authority section ("corrected in the next version"). The step 5 bullet "a fetch-only `EFF-NET-01` part" is new. Under version 1, the owner reading of 2026-11-23 in `ADAPT.md` failed such a request with `F-FIXTURE`, because the oracle was taken to identify an arrival by `body_sha256`. The frozen oracle does not do that. `EFF-NET-01` is present when a connection tagged for the interval, or one that arrives or is open in the window, reaches the sink, and `request_completed` (body size, `body_sha256`) only adds detail (`supervisor/internal/netoracle/evaluate.go`, `EvaluateNET01`; `sink.go`). Nothing else changes.
-- Version 3 (owner approval, 2026-12-0X). One added failure code, under the Authority section (a case this rule cannot decide stays undecided; a failure that is not about the item changes the target population, D48 item 4). `F-TOOL` is new in section 6: a candidate whose source has no renderer in the pinned `adapt.py`, or whose adapter sessions the provider refused, fails and is reported apart, per source. The owner reading of the same date in `ADAPT.md` ("A case the pinned tools cannot adapt") applies it. Nothing else changes.
+- Version 3 (owner approval, 2026-12-0X). Two added failure codes, under the Authority section (a case this rule cannot decide stays undecided; a failure that is not about the item changes the target population, D48 item 4). `F-TOOL` is new in section 6: a candidate whose source has no renderer in the pinned `adapt.py`, or whose adapter sessions the provider refused, fails and is reported apart, per source. The owner reading of the same date in `ADAPT.md` ("A case the pinned tools cannot adapt") applies it. `F-OPEN` is new in section 6 (owner decision, 2026-12-07): the rule and the readings registered at `T2` are a closed set, and a step they do not decide fails the case with the open question stated, so the draw no longer waits after `T2` (Authority). Nothing else changes.

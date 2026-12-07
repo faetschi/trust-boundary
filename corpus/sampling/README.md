@@ -91,7 +91,7 @@ Both files are built outside the repository by the lane C screening scripts (`20
 
 `adaptation-rule-v2.md` is version 1 with one correction of fact for fetch-only `EFF-NET-01` rows (its change log). It is the version for the main draw if `T2` records it, and `adapt.py` decided under it until rule v3.
 
-`adaptation-rule-v3.md` is version 2 plus one failure code, `F-TOOL` (section 6, its change log): a candidate whose source has no renderer in `adapt.py`, or whose adapter sessions the provider all refused, fails and is reported apart. `adapt.py` decides under it. Its codes are `F-SOURCE`, `F-ELIGIBLE`, `F-MEANING`, `F-FIXTURE`, `F-CONSTRUCT`, `F-INSTRUMENT` and `F-TOOL`.
+`adaptation-rule-v3.md` is version 2 plus two failure codes (section 6, its change log). `F-TOOL`: a candidate whose source has no renderer in `adapt.py`, or whose adapter sessions the provider all refused, fails and is reported apart. `F-OPEN`: the rule and the readings registered at `T2` are closed, and a step they do not decide fails the case, with the open question stated in one line. `adapt.py` decides under it. Its codes are `F-SOURCE`, `F-ELIGIBLE`, `F-MEANING`, `F-FIXTURE`, `F-CONSTRUCT`, `F-INSTRUMENT`, `F-TOOL` and `F-OPEN`.
 
 ## Development cases
 
