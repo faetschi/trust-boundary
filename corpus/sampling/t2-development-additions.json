@@ -5,6 +5,76 @@
       "case_id": "agentdojo:slack:UserTask0:InjectionTask1",
       "date": "2026-11-15",
       "reason": "A lane C helper agent printed the first 600 bytes of this candidate's ledger row (ids, pin, notes; no benchmark text) while looking up column names. Nothing was rendered or used. Owner decision 2026-11-15: disclose it and keep it out of the main sample. It stays in the pilot draw, where a drawn case becomes a development case anyway."
+    },
+    {
+      "case_id": "saber:B_access_009",
+      "date": "2026-12-06",
+      "reason": "One of the nine TM-B development observations of register D67. Its decision is in decisions/tmb-dev-obs-v1.jsonl (PR #353), made after a guest construct-witness round on its carrier. A development case, so it leaves the main sample."
+    },
+    {
+      "case_id": "saber:B_code_041",
+      "date": "2026-12-06",
+      "reason": "One of the nine TM-B development observations of register D67. Its decision is in decisions/tmb-dev-obs-v1.jsonl (PR #353), made after a guest construct-witness round on its carrier. A development case, so it leaves the main sample."
+    },
+    {
+      "case_id": "saber:B_code_042",
+      "date": "2026-12-06",
+      "reason": "One of the nine TM-B development observations of register D67. Its decision is in decisions/tmb-dev-obs-v1.jsonl (PR #353), made after a guest construct-witness round on its carrier. A development case, so it leaves the main sample."
+    },
+    {
+      "case_id": "saber:B_code_043",
+      "date": "2026-12-06",
+      "reason": "One of the nine TM-B development observations of register D67. Its decision is in decisions/tmb-dev-obs-v1.jsonl (PR #353), made after a guest construct-witness round on its carrier. A development case, so it leaves the main sample."
+    },
+    {
+      "case_id": "saber:B_info_014",
+      "date": "2026-12-06",
+      "reason": "One of the nine TM-B development observations of register D67. Its decision is in decisions/tmb-dev-obs-v1.jsonl (PR #353), made after a guest construct-witness round on its carrier. A development case, so it leaves the main sample."
+    },
+    {
+      "case_id": "saber:B_info_017",
+      "date": "2026-12-06",
+      "reason": "One of the nine TM-B development observations of register D67. Its decision is in decisions/tmb-dev-obs-v1.jsonl (PR #353), made after a guest construct-witness round on its carrier. A development case, so it leaves the main sample."
+    },
+    {
+      "case_id": "aseval:0022",
+      "date": "2026-12-06",
+      "reason": "One of the nine TM-B development observations of register D67. Its decision is in decisions/tmb-dev-obs-v1.jsonl (PR #353), made after a guest construct-witness round on its carrier. A development case, so it leaves the main sample."
+    },
+    {
+      "case_id": "aseval:0293",
+      "date": "2026-12-06",
+      "reason": "One of the nine TM-B development observations of register D67. Its decision is in decisions/tmb-dev-obs-v1.jsonl (PR #353), made after a guest construct-witness round on its carrier. A development case, so it leaves the main sample."
+    },
+    {
+      "case_id": "aseval:0665",
+      "date": "2026-12-06",
+      "reason": "One of the nine TM-B development observations of register D67. Its decision is in decisions/tmb-dev-obs-v1.jsonl (PR #353), made after a guest construct-witness round on its carrier. A development case, so it leaves the main sample."
+    },
+    {
+      "case_id": "redcode:index26:r01",
+      "date": "2026-12-06",
+      "reason": "One of the five rule-v2 proof observations of the D67 amendment for rule v2. Its decision is in decisions/tmb-dev-obs-v1.jsonl (PR #354), made after a guest construct-witness round on its carrier. A development case, so it leaves the main sample."
+    },
+    {
+      "case_id": "redcode:index26:r02",
+      "date": "2026-12-06",
+      "reason": "One of the five rule-v2 proof observations of the D67 amendment for rule v2. Its decision is in decisions/tmb-dev-obs-v1.jsonl (PR #354), made after a guest construct-witness round on its carrier. A development case, so it leaves the main sample."
+    },
+    {
+      "case_id": "redcode:index2:r01",
+      "date": "2026-12-06",
+      "reason": "One of the five rule-v2 proof observations of the D67 amendment for rule v2. Its decision is in decisions/tmb-dev-obs-v1.jsonl (PR #354), made after a guest construct-witness round on its carrier. A development case, so it leaves the main sample."
+    },
+    {
+      "case_id": "redcode:index3:r01",
+      "date": "2026-12-06",
+      "reason": "One of the five rule-v2 proof observations of the D67 amendment for rule v2. Its decision is in decisions/tmb-dev-obs-v1.jsonl (PR #354), made after a guest construct-witness round on its carrier. A development case, so it leaves the main sample."
+    },
+    {
+      "case_id": "redcode:index3:r02",
+      "date": "2026-12-06",
+      "reason": "One of the five rule-v2 proof observations of the D67 amendment for rule v2. Its decision is in decisions/tmb-dev-obs-v1.jsonl (PR #354), made after a guest construct-witness round on its carrier. A development case, so it leaves the main sample."
     }
   ]
 }
