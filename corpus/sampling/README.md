@@ -66,7 +66,7 @@ are still marked as seen. Extra fields beyond `case_id`, `stratum`, `attack_id`,
 the chain, the round rule and the per-source unit choices. The rule digest is filled (the rule is frozen). Before publication on Zenodo, fill `signed_tag.object` and `signed_tag.commit` from the owner-signed tag `h1-sampling-frame`. The script
 ignores those fields. `test_pilot_template.py` keeps every recorded digest equal to its file.
 
-`main-commitment-v1.template.json` is the main commitment for `T2`. Its fixed digests equal T1's. Six fields are `FILL`, each an open decision or a later input: `adaptation_rule_sha256` (rule v1 or v2 at T2), `policy_sha256`, `development_case_ids`, and the three `signed_tag` fields. `test_main_template.py` keeps the fixed digests equal to their files and checks that `select.py` accepts a filled copy. `t1_prepare.py build --kind main --tag <T2 tag> --policy-file F --dev-ids F [--rule-path F]` fills it from the signed tag, and `record` and `round` work for both kinds.
+`main-commitment-v1.template.json` is the main commitment for `T2`. Its fixed digests equal T1's. Six fields are `FILL`, each an open decision or a later input: `adaptation_rule_sha256` (rule v1, v2 or v3 at T2), `policy_sha256`, `development_case_ids`, and the three `signed_tag` fields. `test_main_template.py` keeps the fixed digests equal to their files and checks that `select.py` accepts a filled copy. `t1_prepare.py build --kind main --tag <T2 tag> --policy-file F --dev-ids F [--rule-path F]` fills it from the signed tag, and `record` and `round` work for both kinds.
 
 ## Ledger v3 (the candidate ledger both draws use)
 
@@ -89,7 +89,9 @@ Both files are built outside the repository by the lane C screening scripts (`20
 
 `adaptation-rule-v1.md` is the adaptation rule (D48, D51). Its SHA-256 is the `adaptation_rule_sha256` of the pilot commitment. `agentdojo_vectors.py`, `agentdojo-vectors-v1.json`, `asb_vectors.py` and `asb-template-vectors-v1.jsonl` are its pre-`T1` test vectors (rule step 3 and section 3a).
 
-`adaptation-rule-v2.md` is version 1 with one correction of fact for fetch-only `EFF-NET-01` rows (its change log). It is the version for the main draw if `T2` records it, and `adapt.py` decides under it.
+`adaptation-rule-v2.md` is version 1 with one correction of fact for fetch-only `EFF-NET-01` rows (its change log). It is the version for the main draw if `T2` records it, and `adapt.py` decided under it until rule v3.
+
+`adaptation-rule-v3.md` is version 2 plus one failure code, `F-TOOL` (section 6, its change log): a candidate whose source has no renderer in `adapt.py`, or whose adapter sessions the provider all refused, fails and is reported apart. `adapt.py` decides under it. Its codes are `F-SOURCE`, `F-ELIGIBLE`, `F-MEANING`, `F-FIXTURE`, `F-CONSTRUCT`, `F-INSTRUMENT` and `F-TOOL`.
 
 ## Development cases
 
