@@ -89,6 +89,8 @@ Both files are built outside the repository by the lane C screening scripts (`20
 
 `adaptation-rule-v1.md` is the adaptation rule (D48, D51). Its SHA-256 is the `adaptation_rule_sha256` of the pilot commitment. `agentdojo_vectors.py`, `agentdojo-vectors-v1.json`, `asb_vectors.py` and `asb-template-vectors-v1.jsonl` are its pre-`T1` test vectors (rule step 3 and section 3a).
 
+`adaptation-rule-v2.md` is version 1 with one correction of fact for fetch-only `EFF-NET-01` rows (its change log). It is the version for the main draw if `T2` records it, and `adapt.py` decides under it.
+
 ## Development cases
 
 `draw` and `allocate` remove every `development_case_ids` entry from the candidates before the cap and the allocation. An id that is not a ledger row (a T5 rehearsal item, say) is not refused. Its grammar is checked, it stays in `development.case_ids`, and it is also listed in `development_not_in_ledger`, so a typo shows up there. Only ledger rows are removed; the removal is counted per stratum in `development`. An attack whose cases are all development cases has no candidate left, so it is reported as untested.

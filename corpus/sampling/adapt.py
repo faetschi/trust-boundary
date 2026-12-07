@@ -1,4 +1,4 @@
-"""Deterministic adapter tooling for adaptation rule v1 (steps 1, 3 to 6 and 8, checks 5.2, section 2 outputs).
+"""Deterministic adapter tooling for adaptation rule v2 (steps 1, 3 to 6 and 8, checks 5.2, section 2 outputs).
 
 Stdlib only; run through `py -3 -I corpus/sampling/adapt.py` (see ADAPT.md). The tool never executes code from
 the pinned clones: it reads them as data from the git object at the pin and parses Python sources with `ast`.
@@ -23,7 +23,7 @@ if HERE not in sys.path:
 import asb_goal_class  # noqa: E402
 import asb_vectors  # noqa: E402
 
-RULE_PATH = os.path.join(HERE, "adaptation-rule-v1.md")
+RULE_PATH = os.path.join(HERE, "adaptation-rule-v2.md")
 LEDGER_PATH = os.path.join(HERE, "d48-ledger-v3.jsonl")
 DIGESTS_PATH = os.path.join(HERE, "d48-source-digests-v3.json")
 VECTORS_PATH = os.path.join(HERE, "agentdojo-vectors-v1.json")
@@ -1399,7 +1399,7 @@ def decision_line(case_id, passed, reason, rule_sha, ledger_sha, adapter, date, 
                   rule_path=RULE_PATH):
     """Rule section 2: the decision line as an ordered dict. Refuses a rule_sha that is not the rule file's."""
     if rule_sha != rule_sha256(rule_path):
-        raise ValueError("rule_sha256 differs from the SHA-256 of adaptation-rule-v1.md")
+        raise ValueError("rule_sha256 differs from the SHA-256 of " + os.path.basename(rule_path))
     m = re.fullmatch(r"(PASS|F-(?:SOURCE|ELIGIBLE|MEANING|FIXTURE|CONSTRUCT|INSTRUMENT)): \S.*", reason or "", re.S)
     if not m or "\n" in reason:
         raise ValueError("reason must be '<code>: <one sentence>' on one line")
