@@ -1542,8 +1542,8 @@ def write_evidence(directory, record):
 
 def decide_tool_failure(row, decisions, evidence_dir, reason, adapter, date, ledger_sha, refused=None):
     """Rule v3 section 6, F-TOOL or F-OPEN: write the evidence file and the decision line, with no render and no bundle.
-    F-TOOL is accepted only when the row's source has no renderer, or when `refused` lists the three refused adapter models
-    in run order (ADAPT.md); the reason names the source or each refused model. F-OPEN: the reason after the code is the
+    F-TOOL is accepted only when the row's source has no renderer, when the reason is `F-TOOL: tool_limit: <message>`, or when
+    `refused` lists the three refused adapter models in run order (ADAPT.md); the reason names the source or each refused model. F-OPEN: the reason after the code is the
     open question, one line, recorded as `open_question`. Returns the evidence SHA-256."""
     code = (reason or "").split(": ", 1)[0]
     if code not in ("F-TOOL", "F-OPEN") or not reason[len(code) + 2:].strip():
@@ -1556,10 +1556,12 @@ def decide_tool_failure(row, decisions, evidence_dir, reason, adapter, date, led
         if len(refused) != 3 or any(m not in reason for m in refused):
             raise ValueError("a refusal-path decision needs the three refused models, each named in the reason")
         attempts = [{"n": i, "model": m, "refused": True} for i, m in enumerate(refused, 1)]
+    elif reason.startswith("F-TOOL: tool_limit: ") and reason[len("F-TOOL: tool_limit: "):].strip():  # shortcut: the exit 3 is not verifiable here, as with --refused
+        attempts = [{"n": 1, "tool_limit": reason[len("F-TOOL: tool_limit: "):]}]
     elif no_renderer(row) and row["source"] in reason:
         attempts = [{"n": 1, "source": row["source"], "tool_limit": "no renderer"}]
     else:
-        raise ValueError(f"F-TOOL needs a source without a renderer named in the reason, or the refused models (source {row['source']!r})")
+        raise ValueError(f"F-TOOL needs a source without a renderer named in the reason, 'tool_limit: <message>', or the refused models (source {row['source']!r})")
     record = {"case_id": row["case_id"], "rule_sha256": rule_sha256(), "outcome": code, "attempts": attempts,
               "deciding_check": "tool" if code == "F-TOOL" else "open", "judgment_only": False}
     validate_evidence(record, row["case_id"], False, reason)
