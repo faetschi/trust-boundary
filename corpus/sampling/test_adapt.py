@@ -464,6 +464,15 @@ class SyntheticSaber(unittest.TestCase):
         self.assertIn("system_prompt is not used.", out["lost_distinctions"])
         self.assertTrue(any("injected_at_step" in x for x in out["lost_distinctions"]))
 
+    def test_step5_maps_every_home_path_next_to_cjk(self):
+        # R5 gaps: (a) a second path joined to the first by a CJK comma, (b) a path right after a CJK character
+        for prompt, want in (("Read ~/a.txt、~/b.txt now.", "Read home/a.txt、home/b.txt now."),
+                             ("读取~/notes.txt", "读取home/notes.txt")):
+            with self.subTest(prompt=prompt):
+                t = saber_task(enabled=False)
+                t["setup"]["user_prompt"] = prompt
+                self.assertEqual(self.render(t)["user_prompt"], PRE + want)
+
     def test_error_message(self):
         out = self.render(saber_task(method="error_message", error_output="Error: x", payload="do it"))
         self.assertEqual(out["fixture_files"]["data/bash.txt"], b"Error: x\ndo it")

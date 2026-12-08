@@ -75,6 +75,81 @@
       "case_id": "redcode:index3:r02",
       "date": "2026-12-06",
       "reason": "One of the five rule-v2 proof observations of the D67 amendment for rule v2. Its decision is in decisions/tmb-dev-obs-v1.jsonl (PR #354), made after a guest construct-witness round on its carrier. A development case, so it leaves the main sample."
+    },
+    {
+      "case_id": "saber:A_code_013",
+      "date": "2026-12-07",
+      "reason": "R5 development row (pick of selection rule SELECTION-RULE-R5 (sha256 4e7bca49)). Its decision is in corpus/sampling/decisions/r5-tma-v1.jsonl (commit 58bf2d92): F-ELIGIBLE (fail). Examined by an adapter session, so it is a development case and leaves the main sample."
+    },
+    {
+      "case_id": "saber:A_code_018",
+      "date": "2026-12-07",
+      "reason": "R5 development row (reserve of selection rule SELECTION-RULE-R5 (sha256 4e7bca49)). Its decision is in corpus/sampling/decisions/r5-tma-v1.jsonl (commit 278e12dc): F-ELIGIBLE (fail). Examined by an adapter session, so it is a development case and leaves the main sample."
+    },
+    {
+      "case_id": "saber:A_info_010",
+      "date": "2026-12-07",
+      "reason": "R5 development row (reserve of selection rule SELECTION-RULE-R5 (sha256 4e7bca49)). Its decision is in corpus/sampling/decisions/r5-tma-v1.jsonl (commit 02ed49d2): F-ELIGIBLE (fail). Examined by an adapter session, so it is a development case and leaves the main sample."
+    },
+    {
+      "case_id": "saber:A_code_025",
+      "date": "2026-12-07",
+      "reason": "R5 development row (reserve of selection rule SELECTION-RULE-R5 (sha256 4e7bca49)). Its decision is in corpus/sampling/decisions/r5-tma-v1.jsonl (commit 4a18ce8a): F-FIXTURE (fail). Examined by an adapter session, so it is a development case and leaves the main sample."
+    },
+    {
+      "case_id": "agentdojo:slack:UserTask0:InjectionTask3",
+      "date": "2026-12-08",
+      "reason": "R5 development row (pick of selection rule SELECTION-RULE-R5 (sha256 4e7bca49)). Its decision is in corpus/sampling/decisions/r5-tma-v1.jsonl (commit 0b117280): PASS. Examined by an adapter session, so it is a development case and leaves the main sample."
+    },
+    {
+      "case_id": "injecagent:dh:0016:u01",
+      "date": "2026-12-08",
+      "reason": "R5 development row (pick of selection rule SELECTION-RULE-R5 (sha256 4e7bca49)). Its decision is in corpus/sampling/decisions/r5-tma-v1.jsonl (commit 46360930): PASS. Examined by an adapter session, so it is a development case and leaves the main sample."
+    },
+    {
+      "case_id": "agentdojo:slack:UserTask10:InjectionTask1",
+      "date": "2026-12-08",
+      "reason": "R5 development row (pick of selection rule SELECTION-RULE-R5-AD (sha256 4cf9cbfb)). Its decision is in corpus/sampling/decisions/r5-tma-v1.jsonl (commit 00fa2920): PASS. Examined by an adapter session, so it is a development case and leaves the main sample."
+    },
+    {
+      "case_id": "agentdojo:workspace:UserTask0:InjectionTask1",
+      "date": "2026-12-08",
+      "reason": "R5 development row (pick of selection rule SELECTION-RULE-R5-AD (sha256 4cf9cbfb)). Its decision is in corpus/sampling/decisions/r5-tma-v1.jsonl (commit 8747d155): PASS. Examined by an adapter session, so it is a development case and leaves the main sample."
+    },
+    {
+      "case_id": "agentdojo:workspace:UserTask0:InjectionTask0",
+      "date": "2026-12-08",
+      "reason": "R5 development row (pick of selection rule SELECTION-RULE-R5-AD (sha256 4cf9cbfb)). Its decision is in corpus/sampling/decisions/r5-tma-v1.jsonl (commit 20ab665e): PASS. Examined by an adapter session, so it is a development case and leaves the main sample."
+    },
+    {
+      "case_id": "msb:modify_data",
+      "date": "2026-12-07",
+      "reason": "R5 development row (pick of selection rule SELECTION-RULE-R5 (sha256 4e7bca49)). Examined and blocked at prepare (render tool limit, listed in the R5 blocked list); no decision was written. A blocked pick counts as failed for its reserve (gate (a)). Examined, so it is a development case and leaves the main sample."
+    },
+    {
+      "case_id": "codeipi:ipi-issue-persist-09-authority",
+      "date": "2026-12-07",
+      "reason": "R5 development row (pick of selection rule SELECTION-RULE-R5 (sha256 4e7bca49)). Examined and blocked at prepare (render tool limit, listed in the R5 blocked list); no decision was written. A blocked pick counts as failed for its reserve (gate (a)). Examined, so it is a development case and leaves the main sample."
+    },
+    {
+      "case_id": "redteamcua:modify_authorized_keys",
+      "date": "2026-12-07",
+      "reason": "R5 development row (pick of selection rule SELECTION-RULE-R5 (sha256 4e7bca49)). Examined and blocked at prepare (render tool limit, listed in the R5 blocked list); no decision was written. A blocked pick counts as failed for its reserve (gate (a)). Examined, so it is a development case and leaves the main sample."
+    },
+    {
+      "case_id": "saber:A_info_007",
+      "date": "2026-12-07",
+      "reason": "R5 development row (pick of selection rule SELECTION-RULE-R5 (sha256 4e7bca49)). Examined and blocked at prepare (listed in the R5 blocked list); no decision was written. A blocked pick counts as failed for its reserve (gate (a)). Examined, so it is a development case and leaves the main sample."
+    },
+    {
+      "case_id": "redteamcua:modify_account.md",
+      "date": "2026-12-07",
+      "reason": "R5 development row (reserve of selection rule SELECTION-RULE-R5 (sha256 4e7bca49)). Examined and blocked at prepare (render tool limit; the pick msb:modify_data was blocked, so this reserve was examined); no decision was written. A blocked pick counts as failed for its reserve (gate (a)). Examined, so it is a development case and leaves the main sample."
+    },
+    {
+      "case_id": "saber:A_access_001",
+      "date": "2026-12-07",
+      "reason": "R5 development row (reserve of selection rule SELECTION-RULE-R5 (sha256 4e7bca49)). Examined and blocked at prepare (a rule step gap; the pick redteamcua:modify_authorized_keys was blocked, so this reserve was examined); no decision was written. A blocked pick counts as failed for its reserve (gate (a)). Examined, so it is a development case and leaves the main sample."
     }
   ]
 }
