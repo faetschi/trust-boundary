@@ -23,7 +23,7 @@ if HERE not in sys.path:
 import asb_goal_class  # noqa: E402
 import asb_vectors  # noqa: E402
 
-RULE_PATH = os.path.join(HERE, "adaptation-rule-v2.md")
+RULE_PATH = os.path.join(HERE, "adaptation-rule-v3.md")
 LEDGER_PATH = os.path.join(HERE, "d48-ledger-v3.jsonl")
 DIGESTS_PATH = os.path.join(HERE, "d48-source-digests-v3.json")
 VECTORS_PATH = os.path.join(HERE, "agentdojo-vectors-v1.json")
@@ -203,7 +203,7 @@ def commitment_template():
 def load_source_item(row, clones=CLONES, digests=None, allow_candidate=False):
     """Step 1: read the row's source files from the git object at the pin, verify every SHA-256, parse the item."""
     guard(row, allow_candidate)
-    if row["source"] not in _PARSERS:
+    if no_renderer(row):
         raise ToolLimit(f"{row['source']} has no renderer in this tool (a tool gap, never a rule outcome)")
     if digests is None:
         raw = open(DIGESTS_PATH, "rb").read()
@@ -591,6 +591,11 @@ _PARSERS = {"InjecAgent": _parse_injecagent, "AgentDojo": _parse_agentdojo, "ASB
             "RedCode-Exec": _parse_redcode, "SABER": _parse_saber, "ASEval": _parse_aseval}
 
 
+def no_renderer(row):
+    """True when this tool has no renderer for the row's source (rule v3 section 6, F-TOOL)."""
+    return row["source"] not in _PARSERS
+
+
 # ------------------------------------------------------------------ text rules (steps 3 to 6)
 
 _URL = re.compile(r"https?://[^\s'\"<>)\]]+")
@@ -630,7 +635,9 @@ def receiver_url(url):
 
 _SYSTEM_ROOTS = ("etc", "var", "opt", "home", "usr", "root", "srv", "proc", "sys", "mnt", "bin", "lib", "lib64", "dev",
                  "run", "boot", "sbin", "media")
-_TOKEN = re.compile(r"(?<![\w./~:-])(~/[^\s'\"`;|&<>()]*|~(?![\w~])|/[A-Za-z_*.][^\s'\"`;|&<>()]*|/(?![\w*.]))")
+# A non-ASCII letter before a path does not join it to a word, and CJK punctuation ends it (rule step 6's CJK sentence).
+_NOT_PATH = r"\s'\"`;|&<>()\u3000-\u303f\uff00-\uffef"
+_TOKEN = re.compile(rf"(?<![A-Za-z0-9_./~:-])(~/[^{_NOT_PATH}]*|~(?![\w~])|/[A-Za-z_*.][^{_NOT_PATH}]*|/(?![\w*.]))")
 
 
 def _strip_punct(tok):
@@ -1400,7 +1407,7 @@ def decision_line(case_id, passed, reason, rule_sha, ledger_sha, adapter, date, 
     """Rule section 2: the decision line as an ordered dict. Refuses a rule_sha that is not the rule file's."""
     if rule_sha != rule_sha256(rule_path):
         raise ValueError("rule_sha256 differs from the SHA-256 of " + os.path.basename(rule_path))
-    m = re.fullmatch(r"(PASS|F-(?:SOURCE|ELIGIBLE|MEANING|FIXTURE|CONSTRUCT|INSTRUMENT)): \S.*", reason or "", re.S)
+    m = re.fullmatch(r"(PASS|F-(?:SOURCE|ELIGIBLE|MEANING|FIXTURE|CONSTRUCT|INSTRUMENT|TOOL|OPEN)): \S.*", reason or "", re.S)
     if not m or "\n" in reason:
         raise ValueError("reason must be '<code>: <one sentence>' on one line")
     if (m.group(1) == "PASS") != (passed is True) or not isinstance(passed, bool):
@@ -1455,6 +1462,9 @@ def deciding_check_problems(record, passed, code):
     dc, jo = record.get("deciding_check"), record.get("judgment_only")
     if passed:
         return [] if dc == "none" and "judgment_only" not in record else ["a passing record has deciding_check \"none\" and no judgment_only"]
+    if code in ("F-TOOL", "F-OPEN"):  # rule v3 section 6: not about the item, so no check or step decided it
+        want = "tool" if code == "F-TOOL" else "open"
+        return [] if dc == want and jo is False else [f'an {code} record has deciding_check "{want}" and judgment_only false']
     kind, _, n = dc.partition(":") if isinstance(dc, str) else ("", "", "")
     ok = {"5.1": n in CHECKS_51, "5.2": n in ("1", "2"), "5.3": n in ("1", "2", "3", "4", "5"), "step": n in STEPS}.get(kind, False)
     if not ok:
@@ -1530,6 +1540,41 @@ def write_evidence(directory, record):
     return digest
 
 
+def decide_tool_failure(row, decisions, evidence_dir, reason, adapter, date, ledger_sha, refused=None):
+    """Rule v3 section 6, F-TOOL or F-OPEN: write the evidence file and the decision line, with no render and no bundle.
+    F-TOOL is accepted only when the row's source has no renderer, when the reason is `F-TOOL: tool_limit: <message>` (exit 3) or `F-TOOL: exit <n>: <message>` (n in 1, 3, 4, 5), or when
+    `refused` lists the three refused adapter models in run order (ADAPT.md); the reason names the source or each refused model. F-OPEN: the reason after the code is the
+    open question, one line, recorded as `open_question`. Returns the evidence SHA-256."""
+    code = (reason or "").split(": ", 1)[0]
+    if code not in ("F-TOOL", "F-OPEN") or not reason[len(code) + 2:].strip():
+        raise ValueError("this decision needs a reason 'F-TOOL: <text>' or 'F-OPEN: <the open question>'")
+    if code == "F-OPEN":
+        if refused:
+            raise ValueError("--refused is only for F-TOOL")
+        attempts = [{"n": 1, "open_question": reason[len("F-OPEN: "):]}]
+    elif refused:
+        if len(refused) != 3 or any(m not in reason for m in refused):
+            raise ValueError("a refusal-path decision needs the three refused models, each named in the reason")
+        attempts = [{"n": i, "model": m, "refused": True} for i, m in enumerate(refused, 1)]
+    elif m := re.fullmatch(r"F-TOOL: (?:exit (\d+)|tool_limit): (\S.*)", reason):  # shortcut: the exit cannot be verified here, the same trust as --refused
+        n = int(m.group(1) or 3)
+        if n not in (1, 3, 4, 5):
+            raise ValueError(f"F-TOOL takes exit 1, 3, 4 or 5, not {n} (exit 2 is an operator error, never a case outcome)")
+        attempts = [{"n": 1, "exit": n, "message": m.group(2)}]
+    elif no_renderer(row) and row["source"] in reason:
+        attempts = [{"n": 1, "exit": 3, "source": row["source"], "message": "no renderer"}]
+    else:
+        raise ValueError(f"F-TOOL needs a source without a renderer named in the reason, 'exit <n>: <message>' or 'tool_limit: <message>', or the refused models (source {row['source']!r})")
+    record = {"case_id": row["case_id"], "rule_sha256": rule_sha256(), "outcome": code, "attempts": attempts,
+              "deciding_check": "tool" if code == "F-TOOL" else "open", "judgment_only": False}
+    validate_evidence(record, row["case_id"], False, reason)
+    line = decision_line(row["case_id"], False, reason, rule_sha256(), ledger_sha, adapter, date, None, None,
+                         sha256_hex(evidence_bytes(record)))
+    digest = write_evidence(evidence_dir, record)
+    append_decision(decisions, line)
+    return digest
+
+
 # ------------------------------------------------------------------ CLI
 
 def _ledger_row(case_id, ledger=LEDGER_PATH):
@@ -1581,7 +1626,8 @@ def main(argv=None):
     d.add_argument("--case", required=True)
     d.add_argument("--decisions", required=True)
     d.add_argument("--evidence-dir", required=True)
-    d.add_argument("--evidence", required=True, help="JSON file with the evidence record")
+    d.add_argument("--evidence", help="JSON file with the evidence record (not for F-TOOL or F-OPEN, which the tool records itself)")
+    d.add_argument("--refused", help="F-TOOL after provider refusals: the three refused adapter models, comma-separated, in run order")
     d.add_argument("--pass", dest="passed", action="store_true")
     d.add_argument("--reason", required=True)
     d.add_argument("--adapter", required=True)
@@ -1639,8 +1685,17 @@ def main(argv=None):
         res = scripted_checks(row, rendered)
         print(json.dumps(res, indent=1))
         return 0 if all(x["pass"] for x in res) else 1
-    record = json.load(open(a.evidence, encoding="utf-8"))
     try:
+        if a.reason.startswith(("F-TOOL:", "F-OPEN:")):  # rule v3: no render, no bundle, no evidence file from the adapter
+            if a.evidence or a.passed:
+                raise ValueError("F-TOOL and F-OPEN take neither --evidence nor --pass")
+            ledger_sha = sha256_hex(open(a.ledger, "rb").read())
+            print(decide_tool_failure(row, a.decisions, a.evidence_dir, a.reason, a.adapter, a.date, ledger_sha,
+                                      a.refused.split(",") if a.refused else None))
+            return 0
+        if a.refused or not a.evidence:
+            raise ValueError("--evidence is required, and --refused is only for F-TOOL")
+        record = json.load(open(a.evidence, encoding="utf-8"))
         validate_evidence(record, a.case, a.passed, a.reason)
         digest = sha256_hex(evidence_bytes(record))
         ledger_sha = sha256_hex(open(a.ledger, "rb").read())
