@@ -9,10 +9,10 @@
 # h1kit/EXTERNAL.sha256 lists 15 host and freeze-kit files that the kit calls. isolation.conf is not among them: it is host state that
 # every host boot rewrites (runbook rule 17), recorded per round in ISOLATION.md and the round logs. The re-derivation script and the
 # isolation check are pinned instead.
-f6282e1666bd1a540a238e76343f7c66ff33467bef572353ed87072e03eaa009  h1kit/kit/SHA256SUMS
-e99ed106e9e3e1ae4ea841a8a961585406c13fe486514ad95965577162744b3d  h1kit/kit/profile/h1.env
+7edb29d85f853cf829c36a76d7bdc3e5939cc923b95ae67788e899c37942f7cf  h1kit/kit/SHA256SUMS
+6bf4842983eacbfda2f8691efe4e196402c04dceaf0ba9f8cde72d9ba83be5f8  h1kit/kit/profile/h1.env
 e731b33b617af264dd5dfe665c7ce54b2c79edc59b85e8b3edfe63e599349daa  h1kit/EXTERNAL.sha256
 48d004562fc190ea4a835de0311524f50cb01f7c6a30a21e9196d7c53ce2d66a  h1kit/kit/ts1/ts1-companion.py
 770b0e4f77f5a222937f1c03e80259a2ed7c600a4b884911737dc94b207b5799  scripts/h1_verdict.py
 137542611afe5d20323a6387055ae8a87179fc018fdab4780b23b54e57062074  scripts/d66_sensitivity.py
-31939c986fbfccb8533b6a198dabcffd33fd9aacb9b749134f139ff8aa38d502  H1-RUNBOOK-NOTES.md
+1dfccb9c64f8e90e34f7708e5d32a360f0fdddd7a354c64d833632b7eb3d8fa7  H1-RUNBOOK-NOTES.md
