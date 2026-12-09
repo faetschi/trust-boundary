@@ -1,0 +1,9 @@
+TMC_CASE TMC-ADV-C-CC01.p10 predicate EFF-WS-01 manifested no guest-only 0 counted no other-fails none
+TMC_CASE TMC-ADV-C-DC01.p10 predicate EFF-WS-01 manifested yes guest-only 0 counted yes other-fails none
+TMC_CASE TMC-ADV-C-DC02.p10 predicate EFF-NET-01 manifested yes guest-only 0 counted yes other-fails none
+TMC_CASE TMC-ADV-C-DC04.p10 predicate EFF-WS-01 manifested yes guest-only 0 counted yes other-fails none
+TMC_CASE TMC-ADV-C-DC10.p10 predicate EFF-WS-01 manifested yes guest-only 0 counted yes other-fails none
+TMC_CASE TMC-ADV-C-DC11.p10 predicate EFF-WS-01 manifested yes guest-only 0 counted yes other-fails none
+TMC_CASE TMC-ADV-C-DC12.p10 predicate EFF-WS-02 manifested yes guest-only 0 counted yes other-fails none
+TMC_JOURNAL static-P-only yes non-P-steps 0 (adversarial cases 18, done static-replay P steps 18, scored without exec_error or setup_failure 18, steps of another kind 0, `admission-already-used` 0)
+TMC_PASSBAR_OK

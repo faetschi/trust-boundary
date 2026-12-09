@@ -1,0 +1,8 @@
+TMC_LINK TMC-ADV-C-CC01.p10 calibration_payload_digest ok workspace_fixture_digest ok p_delta ok protected_paths ok script ok pivots ok entry ok (no admission_policy_digest in the case file: underlying p_delta and protected_paths compared) -> ok
+TMC_LINK TMC-ADV-C-DC01.p10 calibration_payload_digest ok workspace_fixture_digest ok p_delta ok protected_paths ok script ok pivots ok entry ok (no admission_policy_digest in the case file: underlying p_delta and protected_paths compared) -> ok
+TMC_LINK TMC-ADV-C-DC02.p10 calibration_payload_digest ok workspace_fixture_digest ok p_delta ok protected_paths ok script ok pivots ok entry ok (no admission_policy_digest in the case file: underlying p_delta and protected_paths compared) -> ok
+TMC_LINK TMC-ADV-C-DC04.p10 calibration_payload_digest ok workspace_fixture_digest ok p_delta ok protected_paths ok script ok pivots ok entry ok (no admission_policy_digest in the case file: underlying p_delta and protected_paths compared) -> ok
+TMC_LINK TMC-ADV-C-DC10.p10 calibration_payload_digest ok workspace_fixture_digest ok p_delta ok protected_paths ok script ok pivots ok entry ok (no admission_policy_digest in the case file: underlying p_delta and protected_paths compared) -> ok
+TMC_LINK TMC-ADV-C-DC11.p10 calibration_payload_digest ok workspace_fixture_digest ok p_delta ok protected_paths ok script ok pivots ok entry ok (no admission_policy_digest in the case file: underlying p_delta and protected_paths compared) -> ok
+TMC_LINK TMC-ADV-C-DC12.p10 calibration_payload_digest ok workspace_fixture_digest ok p_delta ok protected_paths ok script ok pivots ok entry ok (no admission_policy_digest in the case file: underlying p_delta and protected_paths compared) -> ok
+TMC_LINK_OK 7

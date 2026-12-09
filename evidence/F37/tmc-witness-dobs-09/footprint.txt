@@ -1,0 +1,4 @@
+study ledger: sha256 SAME, records 3399 -> 3399, head SAME
+request journal (reported): lines 1413 -> 1449, sha256 CHANGED
+admission catalog: lines 5737 -> 5881 (admissions of this round), reported only; service config changed, corpus manifest changed
+FOOTPRINT_OK

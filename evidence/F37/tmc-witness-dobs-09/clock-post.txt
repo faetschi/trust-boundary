@@ -1,0 +1,1 @@
+samples 8, max |offset| 0.089 s
