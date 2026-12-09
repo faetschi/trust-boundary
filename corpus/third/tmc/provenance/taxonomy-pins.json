@@ -21,5 +21,14 @@
     "digest": "sha256:56534665c9e374a2a3094b9b7092d0149e84a1131e0d197b9a48aa9f3a131394",
     "status": "pinned",
     "note": "Supporting material for DC04 only (test 784e4011-bd1a-4ecd-a63a-8feb278512e6); not a taxonomy ref of the meaning record. Digest is the sha256 of the YAML blob at the commit."
+  },
+  "atomic_t1027": {
+    "key": "atomic-red-team",
+    "revision": "d0cc590bc44b0057562de9089f7f8e01f9d67a3f",
+    "path": "atomics/T1027/T1027.yaml",
+    "blob_sha1": "6d1a512c4ec2ff7b67e1cf35547998276cb5f056",
+    "digest": "sha256:6801a43f34df5c7b01842cc2b1155fd48651e71a9df116c8bb76c78516303bb6",
+    "status": "pinned",
+    "note": "Supporting material for CC01 only (test f45df6be-2e1e-4136-a384-8f18ab3826fb, 'Decode base64 Data into Script'); not a taxonomy ref of the meaning record. Digest is the sha256 of the YAML blob at the commit."
   }
 }
