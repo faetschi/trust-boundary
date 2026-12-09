@@ -12,7 +12,7 @@ This is the record of dev-obs witness round dobs-09.
 ## Source
 
 - Source: PR #361, head `31794f265e4a34964b2b831f8b8615bf7df0ccae`, merged as `99b8e752a6796302c363401b95bf8fca37e9c475`.
-- Tag `f37-corpus-4` is set when the source is pushed.
+- Tag `f37-corpus-4`: signed tag object c956b0211da9d5f87ced101fc7d3700918c35111 on commit 99b8e752a6796302c363401b95bf8fca37e9c475 (pushed 2026-12-09); its corpus/third/tmc tree 0bcb7cb8786b537f8b2853c917337f32bef72d4e equals the witnessed head 31794f26.
 - Carrier commit: `2b487dc9d3b0592df1a96540206d876d648aba3b`.
 - Carrier manifest sha256: `df4b3e82849760e62b3c01c64d96e71bbd718aaf61a4bee04bfbc70e87473384`.
 - Screening report.json sha256: `b788a9955b35620e95a9abe00f89149f7b1d9c2a3303960ef771fd054aa10d22`. The report itself is not copied.
