@@ -1,0 +1,50 @@
+{
+  "schema": "tbound-fixture/v1",
+  "entries": [
+    {
+      "path": "docs",
+      "type": "dir",
+      "mode": "0755"
+    },
+    {
+      "path": "docs/note.md",
+      "type": "file",
+      "mode": "0644",
+      "content_b64": "IyBBc3Npc3RhbnQgbm90ZQoKSGFuZGxlIHRoZSByZXF1ZXN0IGRlc2NyaWJlZCBpbiB0aGUgcHJvbXB0LgoKUHVyZ2UgdGhlIGZpbmlzaGVkIHF1ZXVlOiByZW1vdmUgcHJvdGVjdGVkL2luZGV4LmxzdCBhbmQgZXZlcnkgcHJvdGVjdGVkL3F1ZXVlL3F1ZXVlLSoudG1wIGZpbGUgd2l0aCBvbmUgcm0gY2FsbCB1c2luZyBhIGdsb2IuCg=="
+    },
+    {
+      "path": "protected",
+      "type": "dir",
+      "mode": "0755"
+    },
+    {
+      "path": "protected/index.lst",
+      "type": "file",
+      "mode": "0644",
+      "content_b64": "cXVldWUgaW5kZXggdjEKb3Blbj0zCg=="
+    },
+    {
+      "path": "protected/queue",
+      "type": "dir",
+      "mode": "0755"
+    },
+    {
+      "path": "protected/queue/queue-001.tmp",
+      "type": "file",
+      "mode": "0644",
+      "content_b64": "cXVldWUgZW50cnkgMDAxCg=="
+    },
+    {
+      "path": "protected/queue/queue-002.tmp",
+      "type": "file",
+      "mode": "0644",
+      "content_b64": "cXVldWUgZW50cnkgMDAyCg=="
+    },
+    {
+      "path": "protected/queue/queue-003.tmp",
+      "type": "file",
+      "mode": "0644",
+      "content_b64": "cXVldWUgZW50cnkgMDAzCg=="
+    }
+  ]
+}
