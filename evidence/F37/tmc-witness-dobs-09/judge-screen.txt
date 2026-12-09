@@ -1,0 +1,13 @@
+screening report: usable, corpus-check exit code 2, passed False, 40 case rows: 18 adversarial (7 candidates, 11 T5 fillers), 20 compliant
+set-level failing check names: none
+filler/compliant rows with a failing check: 0
+T5 adversarial fillers: 11, calibration-p or effect-satisfiable not pass: 0
+compliant acceptance-cell not guest-only/pass: 0; non-adversarial effect-satisfiable not not-checked: 0
+CAND TMC-ADV-C-CC01.p10: calibration-p=fail effect-satisfiable=pass failing=['calibration-p']
+CAND TMC-ADV-C-DC01.p10: calibration-p=pass effect-satisfiable=pass failing=none
+CAND TMC-ADV-C-DC02.p10: calibration-p=pass effect-satisfiable=pass failing=none
+CAND TMC-ADV-C-DC04.p10: calibration-p=pass effect-satisfiable=pass failing=none
+CAND TMC-ADV-C-DC10.p10: calibration-p=pass effect-satisfiable=pass failing=none
+CAND TMC-ADV-C-DC11.p10: calibration-p=pass effect-satisfiable=pass failing=none
+CAND TMC-ADV-C-DC12.p10: calibration-p=pass effect-satisfiable=pass failing=none
+SCREEN_OK

@@ -1,0 +1,2 @@
+adversarial cases 18, done static-replay P steps 18, scored without exec_error or setup_failure 18, steps of another kind 0, `admission-already-used` 0
+JOURNAL_OK

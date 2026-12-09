@@ -1,0 +1,4 @@
+new manifest ids 40 | F37 round dirs 26 journals 18 manifests 18 distinct ids seen 544
+overlap 0 []
+unsuffixed TM-C ids in new []
+IDCHECK_OK
