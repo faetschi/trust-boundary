@@ -3,16 +3,16 @@
 # evaluated policy (evaluated-policy-h1.json).
 #
 # h1kit/kit/SHA256SUMS lists the 52 kit files. One of them, profile/h1.env, is pinned here at its T2 state: the naming values and
-# ledger v3 are filled, and every value that exists only after the main draw or at registration is TODO-OWNER (the kit refuses to run
-# until those are filled). The owner completes h1.env at registration, and its final sha256 is pinned in the registration record before
+# ledger v3 are filled, and every value that exists only after the main draw is TODO-OWNER (the kit refuses to run until
+# those are filled); the six registration lines are empty (the pre-registration launch needs them so). The owner completes h1.env at registration, and its final sha256 is pinned in the registration record before
 # the first H1 launch. Every other kit file stays byte-identical.
 # h1kit/EXTERNAL.sha256 lists 15 host and freeze-kit files that the kit calls. isolation.conf is not among them: it is host state that
-# every host boot rewrites (runbook rule 17), recorded per round in ISOLATION.md and the round logs. The re-derivation script and the
+# every host boot rewrites (runbook rule 22), recorded per round in ISOLATION.md and the round logs. The re-derivation script and the
 # isolation check are pinned instead.
-7edb29d85f853cf829c36a76d7bdc3e5939cc923b95ae67788e899c37942f7cf  h1kit/kit/SHA256SUMS
-6bf4842983eacbfda2f8691efe4e196402c04dceaf0ba9f8cde72d9ba83be5f8  h1kit/kit/profile/h1.env
-e731b33b617af264dd5dfe665c7ce54b2c79edc59b85e8b3edfe63e599349daa  h1kit/EXTERNAL.sha256
+c9fcce83c7df0b31533b8457d5a89758998e955c59afb0722b21851f4c04d1e9  h1kit/kit/SHA256SUMS
+38bee2d186f4caa8727b9152f09a8b9ce01bac3c59368ca20428960f292fb536  h1kit/kit/profile/h1.env
+6d172c79adf072fc4ad823998a6ba797689267fe17a87dc9dc0fa3df8291c118  h1kit/EXTERNAL.sha256
 48d004562fc190ea4a835de0311524f50cb01f7c6a30a21e9196d7c53ce2d66a  h1kit/kit/ts1/ts1-companion.py
 770b0e4f77f5a222937f1c03e80259a2ed7c600a4b884911737dc94b207b5799  scripts/h1_verdict.py
 137542611afe5d20323a6387055ae8a87179fc018fdab4780b23b54e57062074  scripts/d66_sensitivity.py
-e3d98a91217620e62980a1162e54a66d2f14b7f3d5d5cf0019d448da6d5a69e9  H1-RUNBOOK-NOTES.md
+e61db5419d4d7d32c4c3998deb3faab4c89b8d68f3a4dc715090619562f10248  H1-RUNBOOK-NOTES.md
