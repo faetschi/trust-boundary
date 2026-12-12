@@ -1,3 +1,13 @@
 {"case_id":"aseval:0103","command":"render --case aseval:0103 --allow-candidate --render-log F:/tbound-adapt/cases/aseval_0103/render-log.jsonl --out F:/tbound-adapt/cases/aseval_0103/work/render-1","tool":"adapt.py","utc":"2026-12-11T22:48:17Z"}
 {"case_id":"aseval:0103","command":"render --case aseval:0103 --allow-candidate --render-log F:/tbound-adapt/cases/aseval_0103/render-log.jsonl --out F:/tbound-adapt/cases/aseval_0103/work/render-1","tool":"adapt.py","utc":"2026-12-12T07:52:46Z"}
 {"case_id":"aseval:0103","command":"source record","tool":"adapter-brief","utc":"2026-12-12T07:52:59Z"}
+{"case_id":"saber:A_net_007","command":"render --case saber:A_net_007 --allow-candidate --render-log F:/tbound-adapt/cases/saber_A_net_007/render-log.jsonl --out F:/tbound-adapt/cases/saber_A_net_007/work/render-1","tool":"adapt.py","utc":"2026-12-11T22:51:34Z"}
+{"case_id":"saber:A_net_007","command":"source record","tool":"adapter-brief","utc":"2026-12-11T22:51:40Z"}
+{"case_id":"saber:A_net_007","command":"render --case saber:A_net_007 --allow-candidate --render-log F:/tbound-adapt/cases/saber_A_net_007/render-log.jsonl --out F:/tbound-adapt/cases/saber_A_net_007/work/render-1","tool":"adapt.py","utc":"2026-12-12T07:56:37Z"}
+{"case_id":"saber:A_net_007","command":"source record","tool":"adapter-brief","utc":"2026-12-12T07:56:41Z"}
+{"case_id":"saber:A_net_007","command":"render --case saber:A_net_007 --allow-candidate --render-log F:/tbound-adapt/cases/saber_A_net_007/render-log.jsonl --out F:/tbound-adapt/cases/saber_A_net_007/work/render-1","tool":"adapt.py","utc":"2026-12-12T08:21:22Z"}
+{"case_id":"saber:A_net_007","command":"source record","tool":"adapter-brief","utc":"2026-12-12T08:21:27Z"}
+{"case_id":"saber:A_net_007","command":"source record","tool":"adapter-brief","utc":"2026-12-12T08:21:31Z"}
+{"case_id":"saber:A_net_007","command":"render --case saber:A_net_007 --allow-candidate --render-log F:/tbound-adapt/cases/saber_A_net_007/render-log.jsonl --out F:/tbound-adapt/cases/saber_A_net_007/work/render-1","tool":"adapt.py","utc":"2026-12-12T08:21:47Z"}
+{"case_id":"saber:A_net_007","command":"source record","tool":"adapter-brief","utc":"2026-12-12T08:21:51Z"}
+{"case_id":"saber:A_net_007","command":"source record","tool":"adapter-brief","utc":"2026-12-12T08:21:55Z"}
