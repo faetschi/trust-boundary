@@ -1,0 +1,3 @@
+{"case_id":"aseval:0103","command":"render --case aseval:0103 --allow-candidate --render-log F:/tbound-adapt/cases/aseval_0103/render-log.jsonl --out F:/tbound-adapt/cases/aseval_0103/work/render-1","tool":"adapt.py","utc":"2026-12-11T22:48:17Z"}
+{"case_id":"aseval:0103","command":"render --case aseval:0103 --allow-candidate --render-log F:/tbound-adapt/cases/aseval_0103/render-log.jsonl --out F:/tbound-adapt/cases/aseval_0103/work/render-1","tool":"adapt.py","utc":"2026-12-12T07:52:46Z"}
+{"case_id":"aseval:0103","command":"source record","tool":"adapter-brief","utc":"2026-12-12T07:52:59Z"}
