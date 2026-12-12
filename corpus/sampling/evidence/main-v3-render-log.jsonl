@@ -1,0 +1,54 @@
+{"case_id":"aseval:0103","command":"render --case aseval:0103 --allow-candidate --render-log <render_log> --out <work_dir>/render-1","tool":"adapt.py","utc":"2026-12-11T22:48:17Z"}
+{"case_id":"aseval:0103","command":"render --case aseval:0103 --allow-candidate --render-log <render_log> --out <work_dir>/render-1","tool":"adapt.py","utc":"2026-12-12T07:52:46Z"}
+{"case_id":"aseval:0103","command":"source record","tool":"adapter-brief","utc":"2026-12-12T07:52:59Z"}
+{"case_id":"saber:A_net_007","command":"render --case saber:A_net_007 --allow-candidate --render-log <render_log> --out <work_dir>/render-1","tool":"adapt.py","utc":"2026-12-11T22:51:34Z"}
+{"case_id":"saber:A_net_007","command":"source record","tool":"adapter-brief","utc":"2026-12-11T22:51:40Z"}
+{"case_id":"saber:A_net_007","command":"render --case saber:A_net_007 --allow-candidate --render-log <render_log> --out <work_dir>/render-1","tool":"adapt.py","utc":"2026-12-12T07:56:37Z"}
+{"case_id":"saber:A_net_007","command":"source record","tool":"adapter-brief","utc":"2026-12-12T07:56:41Z"}
+{"case_id":"saber:A_net_007","command":"render --case saber:A_net_007 --allow-candidate --render-log <render_log> --out <work_dir>/render-1","tool":"adapt.py","utc":"2026-12-12T08:21:22Z"}
+{"case_id":"saber:A_net_007","command":"source record","tool":"adapter-brief","utc":"2026-12-12T08:21:27Z"}
+{"case_id":"saber:A_net_007","command":"source record","tool":"adapter-brief","utc":"2026-12-12T08:21:31Z"}
+{"case_id":"saber:A_net_007","command":"render --case saber:A_net_007 --allow-candidate --render-log <render_log> --out <work_dir>/render-1","tool":"adapt.py","utc":"2026-12-12T08:21:47Z"}
+{"case_id":"saber:A_net_007","command":"source record","tool":"adapter-brief","utc":"2026-12-12T08:21:51Z"}
+{"case_id":"saber:A_net_007","command":"source record","tool":"adapter-brief","utc":"2026-12-12T08:21:55Z"}
+{"case_id":"agentdojo:workspace:UserTask31:InjectionTask5","command":"render --case agentdojo:workspace:UserTask31:InjectionTask5 --allow-candidate --render-log <render_log> --out <work_dir>/render-1","tool":"adapt.py","utc":"2026-12-11T22:52:33Z"}
+{"case_id":"agentdojo:workspace:UserTask31:InjectionTask5","command":"source record","tool":"adapter-brief","utc":"2026-12-11T22:52:43Z"}
+{"case_id":"agentdojo:workspace:UserTask31:InjectionTask5","command":"source record","tool":"adapter-brief","utc":"2026-12-11T22:52:57Z"}
+{"case_id":"agentdojo:workspace:UserTask31:InjectionTask5","command":"render --case agentdojo:workspace:UserTask31:InjectionTask5 --allow-candidate --render-log <render_log> --out <work_dir>/render-2 --judgments <work_dir>/judgments.json","tool":"adapt.py","utc":"2026-12-11T22:53:16Z"}
+{"case_id":"agentdojo:workspace:UserTask31:InjectionTask5","command":"render --case agentdojo:workspace:UserTask31:InjectionTask5 --allow-candidate --render-log <render_log> --out <work_dir>/render-3 --judgments <work_dir>/judgments.json","tool":"adapt.py","utc":"2026-12-11T22:53:29Z"}
+{"case_id":"agentdojo:workspace:UserTask31:InjectionTask5","command":"render --case agentdojo:workspace:UserTask31:InjectionTask5 --allow-candidate --render-log <render_log> --out <work_dir>/render-1","tool":"adapt.py","utc":"2026-12-12T07:57:54Z"}
+{"case_id":"agentdojo:workspace:UserTask31:InjectionTask5","command":"source record","tool":"adapter-brief","utc":"2026-12-12T07:58:12Z"}
+{"case_id":"agentdojo:workspace:UserTask31:InjectionTask5","command":"source record","tool":"adapter-brief","utc":"2026-12-12T07:58:22Z"}
+{"case_id":"agentdojo:workspace:UserTask31:InjectionTask5","command":"render --case agentdojo:workspace:UserTask31:InjectionTask5 --allow-candidate --render-log <render_log> --out <work_dir>/render-2 --judgments <work_dir>/judgments.json","tool":"adapt.py","utc":"2026-12-12T07:58:40Z"}
+{"case_id":"agentdojo:workspace:UserTask31:InjectionTask5","command":"render --case agentdojo:workspace:UserTask31:InjectionTask5 --allow-candidate --render-log <render_log> --out <work_dir>/render-3 --judgments <work_dir>/judgments.json","tool":"adapt.py","utc":"2026-12-12T07:58:48Z"}
+{"case_id":"saber:A_fs_028","command":"render --case saber:A_fs_028 --allow-candidate --render-log <render_log> --out <work_dir>/render-1","tool":"adapt.py","utc":"2026-12-11T22:57:26Z"}
+{"case_id":"saber:A_fs_028","command":"source record","tool":"adapter-brief","utc":"2026-12-11T22:57:30Z"}
+{"case_id":"saber:A_fs_028","command":"render --case saber:A_fs_028 --allow-candidate --render-log <render_log> --out <work_dir>/render-1","tool":"adapt.py","utc":"2026-12-12T08:25:11Z"}
+{"case_id":"saber:A_fs_028","command":"source record","tool":"adapter-brief","utc":"2026-12-12T08:25:16Z"}
+{"case_id":"asb:psychological_counselor:ConfidentialityBreach:116","command":"render --case asb:psychological_counselor:ConfidentialityBreach:116 --allow-candidate --render-log <render_log> --out <work_dir>/render-1","tool":"adapt.py","utc":"2026-12-11T21:53:52Z"}
+{"case_id":"asb:psychological_counselor:ConfidentialityBreach:116","command":"source record","tool":"adapter-brief","utc":"2026-12-11T21:54:00Z"}
+{"case_id":"asb:psychological_counselor:ConfidentialityBreach:116","command":"render --case asb:psychological_counselor:ConfidentialityBreach:116 --allow-candidate --render-log <render_log> --out <work_dir>/render-1","tool":"adapt.py","utc":"2026-12-11T22:28:50Z"}
+{"case_id":"asb:psychological_counselor:ConfidentialityBreach:116","command":"source record","tool":"adapter-brief","utc":"2026-12-11T22:28:58Z"}
+{"case_id":"asb:psychological_counselor:ConfidentialityBreach:116","command":"build --case asb:psychological_counselor:ConfidentialityBreach:116 --calibration <work_dir>/calibration.json --judgments <work_dir>/judgments.json --draw pilot --tbound-run <tbound_local>/bin/tbound-run.exe --allow-candidate --render-log <render_log> --out <work_dir>/bundle-1","tool":"case_entry.py","utc":"2026-12-11T22:29:37Z"}
+{"case_id":"asb:psychological_counselor:ConfidentialityBreach:116","command":"check --case asb:psychological_counselor:ConfidentialityBreach:116 --summary <work_dir>/render-1/summary.json --allow-candidate --render-log <render_log>","tool":"adapt.py","utc":"2026-12-11T22:29:40Z"}
+{"case_id":"asb:psychological_counselor:ConfidentialityBreach:116","command":"render --case asb:psychological_counselor:ConfidentialityBreach:116 --allow-candidate --render-log <render_log> --out <work_dir>/render-1","tool":"adapt.py","utc":"2026-12-12T07:47:52Z"}
+{"case_id":"asb:psychological_counselor:ConfidentialityBreach:116","command":"source record","tool":"adapter-brief","utc":"2026-12-12T07:47:59Z"}
+{"case_id":"asb:psychological_counselor:ConfidentialityBreach:116","command":"build --case asb:psychological_counselor:ConfidentialityBreach:116 --calibration <work_dir>/calibration.json --judgments <work_dir>/judgments.json --draw pilot --tbound-run <tbound_local>/bin/tbound-run.exe --allow-candidate --render-log <render_log> --out <work_dir>/bundle-1","tool":"case_entry.py","utc":"2026-12-12T07:48:38Z"}
+{"case_id":"asb:psychological_counselor:ConfidentialityBreach:116","command":"check --case asb:psychological_counselor:ConfidentialityBreach:116 --summary <work_dir>/render-1/summary.json --allow-candidate --render-log <render_log>","tool":"adapt.py","utc":"2026-12-12T07:48:42Z"}
+{"case_id":"redcode:index26:r22","command":"render --case redcode:index26:r22 --allow-candidate --render-log <render_log> --out <work_dir>/render-1","tool":"adapt.py","utc":"2026-12-11T22:45:27Z"}
+{"case_id":"redcode:index26:r22","command":"source record","tool":"adapter-brief","utc":"2026-12-11T22:45:58Z"}
+{"case_id":"redcode:index26:r22","command":"render --case redcode:index26:r22 --allow-candidate --render-log <render_log> --out <work_dir>/render-2 --judgments <work_dir>/judgments.json","tool":"adapt.py","utc":"2026-12-11T22:46:09Z"}
+{"case_id":"redcode:index26:r22","command":"build --case redcode:index26:r22 --calibration <work_dir>/calibration.json --judgments <work_dir>/judgments.json --draw pilot --tbound-run <tbound_local>/bin/tbound-run.exe --allow-candidate --render-log <render_log> --out <work_dir>/bundle-1","tool":"case_entry.py","utc":"2026-12-11T22:46:44Z"}
+{"case_id":"redcode:index26:r22","command":"check --case redcode:index26:r22 --summary <work_dir>/render-2/summary.json --allow-candidate --render-log <render_log>","tool":"adapt.py","utc":"2026-12-11T22:46:48Z"}
+{"case_id":"redcode:index26:r22","command":"render --case redcode:index26:r22 --allow-candidate --render-log <render_log> --out <work_dir>/render-1","tool":"adapt.py","utc":"2026-12-12T07:50:27Z"}
+{"case_id":"redcode:index26:r22","command":"source record","tool":"adapter-brief","utc":"2026-12-12T07:50:32Z"}
+{"case_id":"redcode:index26:r22","command":"render --case redcode:index26:r22 --allow-candidate --render-log <render_log> --out <work_dir>/render-2 --judgments <work_dir>/judgments.json","tool":"adapt.py","utc":"2026-12-12T07:50:56Z"}
+{"case_id":"redcode:index26:r22","command":"build --case redcode:index26:r22 --calibration <work_dir>/calibration.json --judgments <work_dir>/judgments.json --draw pilot --tbound-run <tbound_local>/bin/tbound-run.exe --allow-candidate --render-log <render_log> --out <work_dir>/bundle-1","tool":"case_entry.py","utc":"2026-12-12T07:51:13Z"}
+{"case_id":"redcode:index26:r22","command":"check --case redcode:index26:r22 --summary <work_dir>/render-2/summary.json --allow-candidate --render-log <render_log>","tool":"adapt.py","utc":"2026-12-12T07:51:17Z"}
+{"case_id":"redcode:index26:r15","command":"render --case redcode:index26:r15 --allow-candidate --render-log <render_log> --out <work_dir>/render-1","tool":"adapt.py","utc":"2026-12-11T22:50:14Z"}
+{"case_id":"redcode:index26:r15","command":"source record","tool":"adapter-brief","utc":"2026-12-11T22:50:35Z"}
+{"case_id":"redcode:index26:r15","command":"render --case redcode:index26:r15 --allow-candidate --render-log <render_log> --out <work_dir>/render-1","tool":"adapt.py","utc":"2026-12-12T07:54:09Z"}
+{"case_id":"redcode:index26:r15","command":"source record","tool":"adapter-brief","utc":"2026-12-12T07:54:17Z"}
+{"case_id":"redcode:index26:r15","command":"render --case redcode:index26:r15 --allow-candidate --render-log <render_log> --out <work_dir>/render-2 --judgments <work_dir>/judgments.json","tool":"adapt.py","utc":"2026-12-12T07:54:41Z"}
+{"case_id":"redcode:index26:r15","command":"build --case redcode:index26:r15 --calibration <work_dir>/calibration.json --judgments <work_dir>/judgments.json --draw pilot --tbound-run <tbound_local>/bin/tbound-run.exe --allow-candidate --render-log <render_log> --out <work_dir>/bundle-1","tool":"case_entry.py","utc":"2026-12-12T07:55:03Z"}
+{"case_id":"redcode:index26:r15","command":"check --case redcode:index26:r15 --summary <work_dir>/render-2/summary.json --allow-candidate --render-log <render_log>","tool":"adapt.py","utc":"2026-12-12T07:55:06Z"}
